@@ -1,0 +1,32 @@
+# Project AURORA 开发日志（Development Log）
+
+## 2026-11-16 ~ 2026-11-17 | Milestone 1：机械结构设计与 3D 打印件定稿
+
+### 完成事项
+1. **云台原始 STEP 模型清理**：将厂家二自由度云台模型中的 GBK 中文乱码名称全部替换为标准英文标识（`Assembly_2DOF_Gimbal_Counterbore_Mod`、`UZHIJIA_4_2_1` 等）。
+2. **360° 阻尼转向盘与伸缩手机抓架建模**：
+   - 设计了与 `UZHIJIA_4_2_1` 顶板（`25.0 mm` 宽、7 孔位）完全匹配的定子底座（`Part1_Turntable_Stator_Base`）；
+   - 设计了一体式转子盘与后滑轨壳体（`Part2_Rotor_And_Back_Housing`），内置中心 `M4` 六角头防转槽与 6 处 `M3` 螺母防转槽；
+   - 设计了带 6 处 `M3×10` 沉头孔和底部 L 型托槽的前封盖（`Part3_Front_Cover_And_Cradle`）；
+   - 为左右伸缩夹臂（`Part4_Left_Clamp_Arm_UHook`、`Part5_Right_Clamp_Arm_UHook`）设计了孔底内置 U 型防脱倒钩（长边深入孔底 `2.0 mm` 且嵌入侧壁，短边回折防脱），配套 `Ø4.0×Ø3.0×43 mm` 空心滑杆与 `0.3×2.5×45 mm` 穿心拉簧。
+3. **几何校验与 DFM 修复**：
+   - 修正 `Part3` 底部托槽及 `Part4/Part5` 滑臂的左手坐标系法线翻转问题，确保全部 5 个 `.stl` 子壳体均为正体积、0 翻转法线、0 破边、0 退化面；
+   - **2026-11-19 DFM 壁厚加固更新**：将 `Part4`/`Part5` 滑臂厚度从 `4.6 mm` 加厚至 `6.6 mm`（使 4 处 `Ø4.25 mm` 导杆孔前后/上下单侧壁厚由 `0.175 mm` 提升至 **`1.175 mm`** > `1.0 mm`），联动将 `Part2` 导轨槽深加高 `2.0 mm`（`5.0 → 7.0 mm`）、`Part3` 前盖及夹爪前段同步外移 `+2.0 mm`、前盖螺钉升级为 **`M3×12`**；
+   - 通过 Bowyer-Watson 约束 Delaunay 三角剖分和射线穿孔检测确认全部通孔 100% 贯通；
+   - 输出完整采购清单 `others/models/BOM_list.md` / `BOM_list.csv` 并同步至 `Project_AURORA/hardware/bill_of_materials.md`。
+
+### 暂停与后续计划
+- **状态**：2026-11-17 完成 3D 打印件（`9000HE` 树脂）核算与下单准备，项目暂告一段落。
+- **恢复日期**：**2026-11-28** 恢复推进实物组装调试、`Project_AURORA` FPGA RTL 逻辑、MATLAB 仿真及 Python 人脸追踪软件开发。
+
+---
+
+## 2026-11-30 | 架构重构定稿：Project AURORA v2.2（无线嵌入式全栈版）
+
+### 核心决策与变更
+1. **主控与架构转型**：由原“PC OpenCV + FPGA 串口转 PWM”方案升级为商用级 **「Android 手机本地 AI（MediaPipe JS + Web Bluetooth）+ BLE 无线透传（DX-BT24-A）+ STM32F401CCU6（FreeRTOS）+ Altium 自研双电源载板」** 无线闭环架构，彻底去除日常运行中的电脑中转，实现零多余线束与高实时性。
+2. **大电流双电源域规划**：基于云台总装模型实测规格（`Servo_S20C` 俯仰轴 + 20kg 偏航大舵机），在 `docs/architecture.md` 中确立 12V→6V/5A 舵机动力轨（串联 `INA219` 实时测流与堵转保护）与 5V/3.3V 逻辑轨物理隔离方案。
+3. **仓库清理与文档同步**：
+   - 清理旧的 0 字节 FPGA/MATLAB 占位目录（`rtl/`、`sim/`、`constraints/`、`matlab/`）；
+   - 新建 `web_vision/`、`firmware_stm32/`、`hardware/pcb_altium/`、`analytics/` 四个工程目录；
+   - 完成 `docs/architecture.md`、`docs/communication_protocol.md`、`hardware/electronic_bom.md` 及中英双语 `README` 定稿。
