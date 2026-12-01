@@ -1,0 +1,42 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+
+# Altium Designer temporary & backup files
+History/
+__Previews/
+Project Logs for */
+*.PrjPcbStructure
+*.SchDocPreview
+*.PcbDocPreview
+
+# STM32CubeIDE / Embedded build outputs
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.list
+*.map
+
+# CAD temporary files
+*.bak.*
+*.lck
+*.log
+
+# Offline MediaPipe WASM & model binaries (downloaded locally)
+Project_AURORA/web_vision/vendor/

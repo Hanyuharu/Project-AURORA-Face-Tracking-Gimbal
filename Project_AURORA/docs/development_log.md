@@ -30,3 +30,21 @@
    - 清理旧的 0 字节 FPGA/MATLAB 占位目录（`rtl/`、`sim/`、`constraints/`、`matlab/`）；
    - 新建 `web_vision/`、`firmware_stm32/`、`hardware/pcb_altium/`、`analytics/` 四个工程目录；
    - 完成 `docs/architecture.md`、`docs/communication_protocol.md`、`hardware/electronic_bom.md` 及中英双语 `README` 定稿。
+
+---
+
+## 2026-12-01 ~ 12-02 | 阶段 1 Day 1：离线 Web AI 视觉追踪与协议闭环落地
+
+### 完成事项
+1. **通信协议规范定稿（`docs/communication_protocol.md`）**：
+   - 锁定 13 字节视觉帧校验算法为 **CRC-8/MAXIM**（`Poly=0x31`，反射多项式 `0x8C`，标准测试向量 `"123456789" -> 0xA1`）；
+   - 统一归一化坐标映射到 **`640×480` 虚拟坐标系**（中心恒为 `(320, 240)`），锁定 BLE 默认透传 UUID（`0xFFE0 / 0xFFE1`）。
+2. **全离线 `web_vision/` 单页应用开发**：
+   - 本地化托管 `@mediapipe/tasks-vision`（WASM 引擎）与 `blaze_face_short_range.tflite` 模型至 `web_vision/vendor/`（加入 `.gitignore`），实现 100% 离线免 VPN 秒开；
+   - 模块化完成 `js/protocol.js`（13 字节小端编解码 + CRC8）、`js/vision.js`（摄像头管理 + 最大人脸锁定 + Canvas 准星/偏移线绘制）、`js/ble.js`（Web Bluetooth 30 Hz 防拥塞发包 + 无硬件模拟模式）、`js/app.js` 及暗黑移动端界面 `index.html / style.css`；
+   - 编写并跑通 Node 自动化协议单测 `test_protocol.mjs`（4/4 通过）。
+3. **跨端真机实测与关键排错记录**：
+   - **电脑 Chrome** 通过 `http://localhost:8000` 零报错跑通；
+   - **小米 15 Pro（Android Chrome）** 通过 USB `adb reverse tcp:8000 tcp:8000` + `http://127.0.0.1:8000` 成功直连；
+   - **关键坑点修复**：在骁龙 8 Elite / Adreno GPU 上 MediaPipe WebGL `GPU` 后端存在静默返回空检测的兼容问题，切换为优先使用 **`CPU` (WASM SIMD)** 后端并将暗光置信度调至 `0.35` 后，小米 15 Pro 识别完全正常；
+   - **PWA 脱离电脑离线运行**：新增 `manifest.webmanifest`、`sw.js`（Service Worker 预缓存全部代码及 9.5 MB WASM/模型）与配套应用图标，在小米 15 Pro（开启 Chrome 桌面快捷方式权限后）成功安装至桌面，拔掉 USB 线实现 100% 脱离电脑离线运行。

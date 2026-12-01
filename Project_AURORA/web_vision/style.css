@@ -1,0 +1,273 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+  min-height: 100vh;
+  padding: 12px;
+}
+
+.topbar {
+  max-width: 760px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.topbar h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.badge {
+  font-size: 0.72rem;
+  background: #1f6feb;
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: #8b949e;
+  margin-top: 2px;
+}
+
+.pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pill-sim {
+  background: rgba(210, 153, 34, 0.2);
+  color: #f2cc60;
+  border: 1px solid rgba(210, 153, 34, 0.45);
+}
+
+.pill-ble {
+  background: rgba(46, 160, 67, 0.2);
+  color: #56d364;
+  border: 1px solid rgba(46, 160, 67, 0.5);
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-stage video,
+.video-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 仅对视频画面做水平镜像，叠加层 canvas 文字保持正向可读 */
+.video-stage video.mirrored {
+  transform: scaleX(-1);
+}
+
+.stage-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 0.9rem;
+  color: #8b949e;
+  padding: 8px 14px;
+  background: rgba(13, 17, 23, 0.75);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stage-hint.hidden {
+  display: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #e6edf3;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1 1 auto;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #238636;
+  border-color: #2ea043;
+}
+
+.btn-danger {
+  background: #da3633;
+  border-color: #f85149;
+}
+
+.btn-accent {
+  background: #1f6feb;
+  border-color: #388bfd;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  padding: 8px 10px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  user-select: none;
+}
+
+.advanced {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  color: #8b949e;
+}
+
+.advanced summary {
+  cursor: pointer;
+}
+
+.uuid-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.uuid-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 140px;
+}
+
+.uuid-row input {
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: monospace;
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.card-label {
+  font-size: 0.74rem;
+  color: #8b949e;
+  margin-bottom: 4px;
+}
+
+.card-value {
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.card-value.ok {
+  color: #56d364;
+}
+
+.card-value.warn {
+  color: #f2cc60;
+}
+
+.muted {
+  color: #8b949e;
+}
+
+.packet-box {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.packet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: #8b949e;
+}
+
+.hex-line {
+  display: block;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  color: #79c0ff;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.status-log {
+  font-size: 0.78rem;
+  color: #8b949e;
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Project AURORA — 离线 AI 人脸追踪</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Project AURORA <span class="badge">v2.2 离线版</span></h1>
+      <p class="subtitle">MediaPipe JS 本地人脸追踪 + 13字节 BLE 协议</p>
+    </div>
+    <span id="bleBadge" class="pill pill-sim">模拟模式</span>
+  </header>
+
+  <main class="container">
+    <!-- 摄像头与叠加画布区域 -->
+    <section class="video-stage">
+      <video id="video" class="mirrored" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="stageHint" class="stage-hint">点击下方「启动摄像头」开始本地 AI 识别</div>
+    </section>
+
+    <!-- 主控制按钮区 -->
+    <section class="controls">
+      <button id="btnStart" class="btn btn-primary">启动摄像头</button>
+      <button id="btnSwitchCam" class="btn" disabled>切换前/后摄</button>
+      <button id="btnBle" class="btn btn-accent">连接 BLE 蓝牙</button>
+      <label class="toggle">
+        <input id="chkMirror" type="checkbox" checked />
+        <span>画面镜像</span>
+      </label>
+    </section>
+
+    <!-- BLE 高级参数（默认折叠，保持界面简洁） -->
+    <details class="advanced">
+      <summary>BLE 模块 UUID 设置（默认适配 DX-BT24 / JDY-23）</summary>
+      <div class="uuid-row">
+        <label>Service UUID <input id="inputServiceUuid" type="text" value="0xFFE0" /></label>
+        <label>Char UUID <input id="inputCharUuid" type="text" value="0xFFE1" /></label>
+      </div>
+    </details>
+
+    <!-- 实时遥测与坐标仪表盘 -->
+    <section class="grid-cards">
+      <div class="card">
+        <div class="card-label">目标状态</div>
+        <div id="valStatus" class="card-value muted">待机</div>
+      </div>
+      <div class="card">
+        <div class="card-label">帧率 / 推理耗时</div>
+        <div id="valPerf" class="card-value">-- fps / -- ms</div>
+      </div>
+      <div class="card">
+        <div class="card-label">虚拟坐标 (640×480)</div>
+        <div id="valCoord" class="card-value">CX: 320, CY: 240</div>
+      </div>
+      <div class="card">
+        <div class="card-label">中心偏移误差</div>
+        <div id="valErr" class="card-value">errX: 0, errY: 0</div>
+      </div>
+    </section>
+
+    <!-- 13 字节协议报文实时监控面板 -->
+    <section class="packet-box">
+      <div class="packet-header">
+        <span>13 字节二进制帧（实时 HEX 监控）</span>
+        <span id="valTxInfo" class="muted">已发 0 帧 · CRC8 --</span>
+      </div>
+      <code id="valHex" class="hex-line">AA 55 00 40 01 F0 00 00 00 00 00 -- 0D</code>
+      <div id="valLog" class="status-log">就绪：等待启动摄像头（离线资源已托管于 ./vendor/）</div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

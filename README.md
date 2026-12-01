@@ -4,7 +4,7 @@
 
 **End-to-End Embedded Vision & Real-Time Servo Tracking Gimbal** *(Android On-Device MediaPipe AI + BLE + STM32F4 FreeRTOS + Custom Altium Dual-Rail PCB + Python Telemetry Analytics)*
 
-> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder) completed; v2.2 Wireless Embedded Architecture & Electronic BOM finalized on **2026-11-30**.
+> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder) completed; **2026-12-02** completed Stage 1 Day 1 (`web_vision/` offline MediaPipe AI + CRC-8/MAXIM 13-byte protocol + standalone PWA verified on PC Chrome & Xiaomi 15 Pro).
 
 ![2-DOF Gimbal & Damped Telescopic Phone Holder Assembly](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
