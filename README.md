@@ -34,13 +34,21 @@ Detailed schematics, pinout, power tree, and binary protocols are documented in 
 
 ---
 
-## 3. Repository Structure
+## 3. On-Device Offline AI Vision & PWA Highlights (Milestone 2 Complete)
+
+* **100% Offline MediaPipe Face Tracking (`web_vision/js/vision.js`)**: Hosts `@mediapipe/tasks-vision` WASM runtime and `blaze_face_short_range.tflite` locally under `web_vision/vendor/` (gitignored), prioritizing **WASM SIMD (`CPU`)** to bypass Android Adreno WebGL texture quirks while automatically locking onto the largest face and rendering a live crosshair, bounding box, and pixel error vector.
+* **Locked 13-Byte Binary Protocol (`web_vision/js/protocol.js`)**: Standardizes camera detections into a `640 × 480` virtual coordinate space (center `(320, 240)`), packs little-endian `uint16` fields with **CRC-8/MAXIM** (`Poly=0x31`, reflected `0x8C`), and ships with automated Node unit tests (`test_protocol.mjs`, 4/4 passing).
+* **Throttled Web Bluetooth & Standalone PWA (`ble.js`, `manifest.webmanifest`, `sw.js`)**: Streams at ~30 Hz over configurable BLE GATT UUIDs (`0xFFE0 / 0xFFE1`) with an automatic no-hardware simulation monitor; Service Worker precaches all code, WASM, and model assets so **Xiaomi 15 Pro** runs completely detached from a PC as an installable home-screen app.
+
+---
+
+## 4. Repository Structure
 
 ```text
 phoneholder_project/
 ├── README.md                              # Project overview (English)
 ├── README_zh.md                           # Project overview (Chinese)
-├── .gitignore                             # Git ignore rules
+├── .gitignore                             # Git ignore rules (excludes web_vision/vendor/)
 ├── others/models/                         # Milestone 1: 3D CAD, printable STLs & mechanical BOM
 │   ├── BOM_list.md                        # Full mechanical BOM, 7-hole alignment & assembly guide
 │   ├── BOM_list.csv                       # Excel-ready BOM table
@@ -50,7 +58,11 @@ phoneholder_project/
 │   └── 04_Scripts_And_Archive/            # Parametric Python STEP/STL generator & audit scripts
 └── Project_AURORA/                        # Embedded control, PCB, web AI vision & analytics
     ├── requirements.txt                   # Python dependencies for simulation & telemetry analysis
-    ├── web_vision/                        # Android Chrome single-page AI tracker (MediaPipe JS + Web BLE)
+    ├── web_vision/                        # Milestone 2: Offline MediaPipe JS + Web BLE standalone PWA
+    │   ├── index.html / style.css         # Mobile-first dark telemetry UI
+    │   ├── manifest.webmanifest / sw.js   # Installable PWA manifest & offline Service Worker
+    │   ├── test_protocol.mjs              # Node automated unit tests for CRC-8/MAXIM & framing
+    │   └── js/                            # Modular ES code: protocol.js, vision.js, ble.js, app.js
     ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS firmware (DMA, PID, FSM, INA219, OLED)
     ├── analytics/                         # Python virtual gimbal PID simulation & CSV benchmark scripts
     ├── hardware/                          # Mechanical BOM, electronic BOM, wiring & Altium PCB project
@@ -68,9 +80,11 @@ phoneholder_project/
 
 ---
 
-## 4. Development Roadmap (Software-First -> Breadboard -> PCB -> Analytics)
+## 5. Development Roadmap & Milestones
 
-1. **Phase 1 — Software & Simulation**: Build the Android Chrome MediaPipe + Web Bluetooth tracker (`web_vision/`), verify filtering/anti-windup PID in Python simulation (`analytics/`), and scaffold the STM32CubeIDE FreeRTOS firmware (`firmware_stm32/`).
-2. **Phase 2 — Breadboard Hardware-in-the-Loop**: Assemble the 3D-printed holder onto the 2-DOF gimbal, tune the `6.0V` servo supply, and validate live wireless BLE face tracking + **VOFA+** PID tuning on breadboard.
-3. **Phase 3 — Custom Altium 2-Layer PCB**: Design schematics & 2-layer layout with isolated `6V/5A` servo rail, `INA219` current sensing, and OLED interface; fabricate, solder, and integrate into a wire-free unit.
-4. **Phase 4 — Quantitative Benchmark & Documentation**: Record 50 Hz telemetry logs across controlled A/B tests, generate RMSE/overshoot/latency/power plots in [`test_results.md`](Project_AURORA/docs/test_results.md), and publish final demo media.
+- [x] **Milestone 1 — Mechanical CAD & Architecture (`milestone-1`)**: 2-DOF gimbal STEP normalization, 360° damped telescopic phone holder STLs, mechanical/electronic BOMs, and v2.2 dual-rail wireless architecture.
+- [x] **Milestone 2 — Offline Web AI Vision & PWA (`milestone-2`)**: Offline MediaPipe JS face tracker, locked 13-byte `CRC-8/MAXIM` protocol with Node unit tests, Web Bluetooth transport + simulator, and standalone PWA verified on PC Chrome & Xiaomi 15 Pro.
+- [ ] **Phase 1 (Remaining) — Simulation & Firmware Scaffold**: Python virtual 2-DOF gimbal PID/FSM simulation (`analytics/`) and STM32CubeIDE FreeRTOS firmware scaffold (`firmware_stm32/`).
+- [ ] **Phase 2 — Breadboard Hardware-in-the-Loop**: Assemble the 3D-printed holder onto the 2-DOF gimbal, tune the `6.0V` servo supply, and validate live wireless BLE face tracking + **VOFA+** PID tuning on breadboard.
+- [ ] **Phase 3 — Custom Altium 2-Layer PCB**: Design schematics & 2-layer layout with isolated `6V/5A` servo rail, `INA219` current sensing, and OLED interface; fabricate, solder, and integrate into a wire-free unit.
+- [ ] **Phase 4 — Quantitative Benchmark & Documentation**: Record 50 Hz telemetry logs across controlled A/B tests, generate RMSE/overshoot/latency/power plots in [`test_results.md`](Project_AURORA/docs/test_results.md), and publish final demo media.

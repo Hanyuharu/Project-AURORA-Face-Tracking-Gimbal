@@ -34,13 +34,21 @@
 
 ---
 
-## 3. 仓库目录结构
+## 3. 手机端全离线 AI 视觉与独立 PWA 成果（Milestone 2 已完成）
+
+* **100% 离线 MediaPipe 人脸追踪（`web_vision/js/vision.js`）**：将 `@mediapipe/tasks-vision` WASM 引擎与 `blaze_face_short_range.tflite` 模型本地托管于 `web_vision/vendor/`（已入 `.gitignore`），优先使用 **WASM SIMD (`CPU`)** 避开部分 Android Adreno GPU 的 WebGL 纹理兼容坑，自动锁定画面中面积最大的人脸并实时绘制中心准星、蓝框与偏移连线。
+* **13 字节二进制通信协议（`web_vision/js/protocol.js`）**：将所有摄像头坐标统一映射至 **`640×480` 虚拟坐标系**（中心恒为 `(320, 240)`），按小端序打包 `uint16` 并附加 **CRC-8/MAXIM** 校验（`Poly=0x31`，反射 `0x8C`），配套 Node 自动化单元测试（`test_protocol.mjs`，4/4 通过）。
+* **Web Bluetooth 透传与脱离电脑独立 PWA（`ble.js`、`manifest.webmanifest`、`sw.js`）**：默认兼容 `0xFFE0 / 0xFFE1`、30 Hz 节流防拥塞，无硬件时自动进入模拟报文监控模式；通过 Service Worker 预缓存全部代码与 9.5 MB WASM/模型，已在 **电脑 Chrome 与小米 15 Pro** 真机验证通过，拔掉 USB 线即可从手机桌面一键离线启动。
+
+---
+
+## 4. 仓库目录结构
 
 ```text
 phoneholder_project/
 ├── README.md                              # 英文版项目首页（GitHub 默认展示）
 ├── README_zh.md                           # 中文版项目说明（本文档）
-├── .gitignore                             # Git 忽略规则
+├── .gitignore                             # Git 忽略规则（已排除 web_vision/vendor/）
 ├── others/models/                         # Milestone 1：3D CAD 模型、可打印 STL 与机械 BOM
 │   ├── BOM_list.md                        # 机械五金 BOM、7 孔核对表与组装指南
 │   ├── BOM_list.csv                       # Excel 采购表格
@@ -50,7 +58,11 @@ phoneholder_project/
 │   └── 04_Scripts_And_Archive/            # 参数化建模与几何校验 Python 脚本
 └── Project_AURORA/                        # 嵌入式控制、自研 PCB、手机 AI 视觉与数据分析工程
     ├── requirements.txt                   # Python 仿真与遥测数据分析依赖
-    ├── web_vision/                        # Android Chrome 单页 AI 视觉追踪（MediaPipe JS + Web BLE）
+    ├── web_vision/                        # Milestone 2：全离线 MediaPipe JS + Web BLE 独立 PWA
+    │   ├── index.html / style.css         # 适配手机与电脑的暗黑遥测界面
+    │   ├── manifest.webmanifest / sw.js   # PWA 桌面应用配置与离线缓存 Service Worker
+    │   ├── test_protocol.mjs              # CRC-8/MAXIM 与 13 字节帧 Node 单元测试
+    │   └── js/                            # 模块化代码：protocol.js / vision.js / ble.js / app.js
     ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS 固件（DMA、PID、FSM、INA219、OLED）
     ├── analytics/                         # Python 虚拟云台 PID 仿真与 CSV 数据分析脚本
     ├── hardware/                          # 机械 BOM、电子件 BOM、接线说明与 Altium PCB 工程
@@ -68,9 +80,11 @@ phoneholder_project/
 
 ---
 
-## 4. 开发路线图（先软后硬 → 面包板实测 → 自研 PCB → 数据分析）
+## 5. 开发路线图与里程碑（Milestones）
 
-1. **阶段 1：纯软件开发与仿真** — 完成手机端 MediaPipe + Web Bluetooth 网页（`web_vision/`）、Python 虚拟云台 PID/滤波仿真（`analytics/`）与 STM32CubeIDE FreeRTOS 工程骨架（`firmware_stm32/`）。
-2. **阶段 2：面包板硬件联调闭环** — 组装 3D 打印抓架与二自由度云台，调准 `6.0V` 舵机供电，在面包板上跑通手机 BLE 无线人脸追踪 + **VOFA+** 实时波形调参。
-3. **阶段 3：Altium 自研双层 PCB 制板集成** — 绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
-4. **阶段 4：量化数据分析与作品集收尾** — 录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。
+- [x] **Milestone 1 — 机械结构与 v2.2 架构定稿（`milestone-1`）**：二自由度云台 STEP 模型清理、360° 阻尼伸缩手机抓架 5 个可打印 STL、机械与电子 BOM 及双电源无线架构定稿。
+- [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。
+- [ ] **阶段 1（剩余）— 仿真与固件骨架**：完成 Python 虚拟云台 PID/滤波/5 状态机仿真（`analytics/`）与 STM32CubeIDE FreeRTOS 工程骨架（`firmware_stm32/`）。
+- [ ] **阶段 2 — 面包板硬件联调闭环**：组装 3D 打印抓架与二自由度云台，调准 `6.0V` 舵机供电，在面包板上跑通手机 BLE 无线人脸追踪 + **VOFA+** 实时波形调参。
+- [ ] **阶段 3 — Altium 自研双层 PCB 制板集成**：绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
+- [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。
