@@ -7,7 +7,7 @@
  *   - 网页/JS 代码走 Network-First + 断网回退缓存（开发调试改代码立即生效，断网也能离线启动）
  */
 
-const CACHE_NAME = 'aurora-vision-v1';
+const CACHE_NAME = 'aurora-vision-v2';
 
 const PRECACHE_ASSETS = [
   './',

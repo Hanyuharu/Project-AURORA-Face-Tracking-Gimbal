@@ -42,7 +42,8 @@ export class VisionEngine {
             delegate,
           },
           runningMode: 'VIDEO',
-          minDetectionConfidence: 0.35,
+          minDetectionConfidence: 0.60,
+          minSuppressionThreshold: 0.3,
         });
         this.delegate = delegate;
         return;
@@ -112,7 +113,13 @@ export class VisionEngine {
 
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
-    const detections = result.detections || [];
+    // 过滤明显误检：排除过小噪点（< 8% 画面）与极端长宽比的非人脸物体
+    const detections = (result.detections || []).filter((d) => {
+      const b = d.boundingBox;
+      if (!b || b.width <= 0 || b.height <= 0) return false;
+      const ratio = b.width / b.height;
+      return b.width / vw >= 0.08 && b.height / vh >= 0.08 && ratio >= 0.55 && ratio <= 1.6;
+    });
 
     // 无人脸：返回安全默认状态
     if (detections.length === 0) {

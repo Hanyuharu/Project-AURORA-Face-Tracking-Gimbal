@@ -48,3 +48,21 @@
    - **小米 15 Pro（Android Chrome）** 通过 USB `adb reverse tcp:8000 tcp:8000` + `http://127.0.0.1:8000` 成功直连；
    - **关键坑点修复**：在骁龙 8 Elite / Adreno GPU 上 MediaPipe WebGL `GPU` 后端存在静默返回空检测的兼容问题，切换为优先使用 **`CPU` (WASM SIMD)** 后端并将暗光置信度调至 `0.35` 后，小米 15 Pro 识别完全正常；
    - **PWA 脱离电脑离线运行**：新增 `manifest.webmanifest`、`sw.js`（Service Worker 预缓存全部代码及 9.5 MB WASM/模型）与配套应用图标，在小米 15 Pro（开启 Chrome 桌面快捷方式权限后）成功安装至桌面，拔掉 USB 线实现 100% 脱离电脑离线运行。
+
+---
+
+## 2026-12-02 | Milestone 3（阶段 1 Day 2）：Python 50 Hz 虚拟云台闭环仿真与网页实时联调
+
+### 完成事项
+1. **Day 1 代码体系复盘与 Miniconda 环境落地**：
+   - 完成 `web_vision/` 全链路数据流（`protocol.js` → `vision.js` → `ble.js` → `app.js` → `sw.js`）精读，配置 Miniconda `aurora` 虚拟环境（Python 3.11 + `numpy` / `pandas` / `matplotlib` / `pyserial`）。
+2. **Python 跨端协议复现与逐字节一致性验证（`analytics/protocol.py`、`test_protocol.py`）**：
+   - 1:1 复现 `CRC-8/MAXIM` 与 13 字节小端帧编解码，5 项单元测试全部通过；
+   - 中心帧 `(320, 240, 120, 120)` 打包结果 `AA 55 01 40 01 F0 00 78 00 78 00 D6 0D` 及单比特篡改报错（`got 0xD6, expected 0x95`）与 JS 端 **100% 逐字节一致**。
+3. **2-DOF 虚拟云台 50 Hz 控制核心与多工况 A/B 仿真（`analytics/gimbal_sim.py`、`run_sim.py`）**：
+   - 建立 20kg 舵机一阶惯性延迟/限速/机械限位物理模型，实现一阶低通滤波 + 死区抗积分饱和 PID + **5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）**；
+   - 跑通 4 组典型工况（阶跃响应、正弦移动追踪、0.8 s 短时遮挡 + 3.5 s 丢失切换、堵转过流 `>3.5 A` 持续 1 s 触发保护与人工复位），生成 A/B 对比图 `analytics/output/aurora_sim_ab_report.png` 与 50 Hz CSV 遥测样本 `analytics/output/sim_telemetry_50hz.csv`。
+4. **网页人脸识别 ↔ Python 虚拟云台 50 Hz 实时闭环联调（`analytics/live_sim_bridge.py`）**：
+   - 用零依赖标准库 `ThreadingHTTPServer` + 独立 50 Hz 控制线程接收 Chrome 真实 13 字节二进制帧，实时验包 CRC8 并驱动虚拟云台；
+   - **关键工程修复**：在 `live_sim_bridge.py` 中加入固定摄像头视场角闭环反馈补偿（将固定摄像头偏移映射为世界角度再减去虚拟云台当前角度），彻底解决开环测试中角度易冲顶限位的问题；
+   - **视觉抗误检升级**：将 `web_vision/js/vision.js` 置信度阈值由 `0.35` 提升至 `0.60`，并增加最小尺寸（`≥8%`）与人脸长宽比（`0.55~1.6`）三重过滤，显著消除背景杂物误检；同步升级 `sw.js` 缓存版本至 `v2`。

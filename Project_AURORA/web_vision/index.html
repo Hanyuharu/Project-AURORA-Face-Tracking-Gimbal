@@ -75,6 +75,38 @@
       <code id="valHex" class="hex-line">AA 55 00 40 01 F0 00 00 00 00 00 -- 0D</code>
       <div id="valLog" class="status-log">就绪：等待启动摄像头（离线资源已托管于 ./vendor/）</div>
     </section>
+
+    <!-- Python 50Hz 虚拟云台实时联调面板（仅在通过 live_sim_bridge.py 启动时自动显示） -->
+    <section id="simPanel" class="sim-box hidden">
+      <div class="packet-header">
+        <span>🤖 Python 50 Hz 虚拟云台实时联调（已直连 13 字节协议）</span>
+        <span id="simRxInfo" class="muted">CRC8 接收: 0 OK / 0 ERR</span>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-stat">
+          <div class="card-label">5 状态机 (FSM)</div>
+          <div id="simFsm" class="card-value ok">IDLE (待机回中)</div>
+        </div>
+        <div class="sim-stat">
+          <div class="card-label">INA219 模拟电流</div>
+          <div id="simCurrent" class="card-value">220 mA</div>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-row">
+          <span>偏航 Yaw (<strong id="simYawText">90.0°</strong>)</span>
+          <div class="bar-track"><div id="simYawFill" class="bar-fill" style="width:50%"></div></div>
+        </div>
+        <div class="bar-row">
+          <span>俯仰 Pitch (<strong id="simPitchText">90.0°</strong>)</span>
+          <div class="bar-track"><div id="simPitchFill" class="bar-fill bar-pitch" style="width:50%"></div></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btnSimStall" class="btn btn-danger">模拟堵转过流 (>3.5A)</button>
+        <button id="btnSimReset" class="btn">保护复位 / 回中</button>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="./js/app.js"></script>

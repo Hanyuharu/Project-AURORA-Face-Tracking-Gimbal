@@ -4,7 +4,7 @@
 
 **End-to-End Embedded Vision & Real-Time Servo Tracking Gimbal** *(Android On-Device MediaPipe AI + BLE + STM32F4 FreeRTOS + Custom Altium Dual-Rail PCB + Python Telemetry Analytics)*
 
-> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder) completed; **2026-12-02** completed Stage 1 Day 1 (`web_vision/` offline MediaPipe AI + CRC-8/MAXIM 13-byte protocol + standalone PWA verified on PC Chrome & Xiaomi 15 Pro).
+> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder), Milestone 2 (`web_vision/` Offline MediaPipe AI + Standalone PWA), and **Milestone 3 (Python Cross-Platform Protocol Tests + 50 Hz Virtual Gimbal PID/5-State FSM A/B Simulation + Live Closed-Loop Web Bridge)** are complete.
 
 ![2-DOF Gimbal & Damped Telescopic Phone Holder Assembly](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -42,7 +42,17 @@ Detailed schematics, pinout, power tree, and binary protocols are documented in 
 
 ---
 
-## 4. Repository Structure
+## 4. Python 50 Hz Virtual Gimbal Simulation & Live Web Bridge (Milestone 3 Complete)
+
+![50 Hz Virtual Gimbal Multi-Scenario A/B Simulation Report](Project_AURORA/analytics/output/aurora_sim_ab_report.png)
+
+* **Bit-Exact JS ↔ Python Protocol Parity (`analytics/protocol.py`, `test_protocol.py`)**: 1:1 Python port of `CRC-8/MAXIM` and 13-byte little-endian framing; center target frame HEX (`AA 55 01 40 01 F0 00 78 00 78 00 D6 0D`) and single-bit corruption rejection match the JS implementation byte-for-byte (5/5 unit tests passing).
+* **50 Hz Control Core & Multi-Scenario A/B Benchmark (`analytics/gimbal_sim.py`, `run_sim.py`)**: Models a 2-DOF 20 kg servo plant (first-order lag, slew-rate & mechanical limits) paired with first-order LPF, deadband anti-windup PID, and the **5-state FSM (`IDLE / SEARCH / TRACK / PREDICT / PROTECT`)** across step response, sinusoidal tracking, 0.8 s occlusion / 3.5 s target-loss recovery, and `>3.5 A` stall protection, exporting a 50 Hz CSV telemetry sample.
+* **Live Closed-Loop Web-to-Python Bridge (`analytics/live_sim_bridge.py`)**: Zero-dependency `ThreadingHTTPServer` + 50 Hz control thread that ingests real 13-byte binary frames from Chrome, applies fixed-webcam FOV closed-loop feedback compensation, and upgrades `vision.js` with triple false-positive filtering (`0.60` confidence, `≥8%` minimum size, and `0.55–1.6` aspect ratio).
+
+---
+
+## 5. Repository Structure
 
 ```text
 phoneholder_project/
@@ -64,7 +74,12 @@ phoneholder_project/
     │   ├── test_protocol.mjs              # Node automated unit tests for CRC-8/MAXIM & framing
     │   └── js/                            # Modular ES code: protocol.js, vision.js, ble.js, app.js
     ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS firmware (DMA, PID, FSM, INA219, OLED)
-    ├── analytics/                         # Python virtual gimbal PID simulation & CSV benchmark scripts
+    ├── analytics/                         # Milestone 3: Python protocol tests, 50 Hz virtual gimbal & live bridge
+    │   ├── protocol.py / test_protocol.py # CRC-8/MAXIM 13-byte cross-platform codec & unit tests
+    │   ├── gimbal_sim.py                  # 2-DOF virtual gimbal plant, LPF, anti-windup PID & 5-state FSM
+    │   ├── run_sim.py                     # 4-scenario A/B benchmark & 50 Hz CSV telemetry export
+    │   ├── live_sim_bridge.py             # Live closed-loop Web Vision <-> 50 Hz Python virtual gimbal bridge
+    │   └── output/                        # A/B comparison waveform plots & 50 Hz CSV sample
     ├── hardware/                          # Mechanical BOM, electronic BOM, wiring & Altium PCB project
     │   ├── bill_of_materials.md           # Mechanical & 3D-print BOM
     │   ├── electronic_bom.md              # Electronic modules, PCB passives & tools BOM
@@ -80,11 +95,12 @@ phoneholder_project/
 
 ---
 
-## 5. Development Roadmap & Milestones
+## 6. Development Roadmap & Milestones
 
 - [x] **Milestone 1 — Mechanical CAD & Architecture (`milestone-1`)**: 2-DOF gimbal STEP normalization, 360° damped telescopic phone holder STLs, mechanical/electronic BOMs, and v2.2 dual-rail wireless architecture.
 - [x] **Milestone 2 — Offline Web AI Vision & PWA (`milestone-2`)**: Offline MediaPipe JS face tracker, locked 13-byte `CRC-8/MAXIM` protocol with Node unit tests, Web Bluetooth transport + simulator, and standalone PWA verified on PC Chrome & Xiaomi 15 Pro.
-- [ ] **Phase 1 (Remaining) — Simulation & Firmware Scaffold**: Python virtual 2-DOF gimbal PID/FSM simulation (`analytics/`) and STM32CubeIDE FreeRTOS firmware scaffold (`firmware_stm32/`).
+- [x] **Milestone 3 — Python 50 Hz Virtual Gimbal & Live Closed-Loop Web Bridge (`milestone-3`)**: Bit-exact JS↔Python protocol verification, 2-DOF 50 Hz LPF/anti-windup PID/5-state FSM A/B simulation report, and live browser-to-Python closed-loop bridge with false-positive filtering.
+- [ ] **Phase 1 (Remaining) — STM32 FreeRTOS Firmware Scaffold**: Create the STM32CubeIDE FreeRTOS project scaffold (`firmware_stm32/`) from `architecture.md` and port the verified control modules to C.
 - [ ] **Phase 2 — Breadboard Hardware-in-the-Loop**: Assemble the 3D-printed holder onto the 2-DOF gimbal, tune the `6.0V` servo supply, and validate live wireless BLE face tracking + **VOFA+** PID tuning on breadboard.
 - [ ] **Phase 3 — Custom Altium 2-Layer PCB**: Design schematics & 2-layer layout with isolated `6V/5A` servo rail, `INA219` current sensing, and OLED interface; fabricate, solder, and integrate into a wire-free unit.
 - [ ] **Phase 4 — Quantitative Benchmark & Documentation**: Record 50 Hz telemetry logs across controlled A/B tests, generate RMSE/overshoot/latency/power plots in [`test_results.md`](Project_AURORA/docs/test_results.md), and publish final demo media.

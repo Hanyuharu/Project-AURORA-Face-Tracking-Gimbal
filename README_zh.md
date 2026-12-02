@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构建模与 3D 打印件定稿）已完成；**2026-12-02** 完成阶段 1 Day 1（`web_vision/` 全离线 MediaPipe AI + `CRC-8/MAXIM` 13 字节协议 + 脱离电脑独立 PWA，已在 PC Chrome 与小米 15 Pro 真机验证通过）。
+> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构建模与 3D 打印件定稿）、Milestone 2（`web_vision/` 全离线 MediaPipe AI + 脱离电脑独立 PWA）与 **Milestone 3（Python 跨端协议单测 + 50 Hz 虚拟云台 PID/5 状态机 A/B 仿真 + 网页实时闭环联调）** 均已完成。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -42,7 +42,17 @@
 
 ---
 
-## 4. 仓库目录结构
+## 4. Python 50 Hz 虚拟云台仿真与网页实时闭环联调（Milestone 3 已完成）
+
+![50 Hz 虚拟云台多工况 A/B 对比仿真报告](Project_AURORA/analytics/output/aurora_sim_ab_report.png)
+
+* **JS ↔ Python 跨端协议逐字节一致（`analytics/protocol.py`、`test_protocol.py`）**：1:1 复现 `CRC-8/MAXIM` 与 13 字节小端编解码，中心帧打包 HEX（`AA 55 01 40 01 F0 00 78 00 78 00 D6 0D`）及单比特篡改校验与 JS 端完全一致（5/5 单测通过）。
+* **50 Hz 控制核心与多工况 A/B 仿真（`analytics/gimbal_sim.py`、`run_sim.py`）**：建立 20kg 舵机一阶惯性/限速/限位物理模型，验证 **一阶低通滤波 + 死区抗积分饱和 PID + 5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）** 在阶跃响应、正弦追踪、0.8 s 短时遮挡预测、3.5 s 丢失巡航及 `>3.5 A` 堵转保护 4 组工况下的闭环表现，并导出 50 Hz CSV 遥测样本。
+* **网页人脸识别 ↔ 虚拟云台实时联调（`analytics/live_sim_bridge.py`）**：零依赖标准库搭建本地 50 Hz 联调桥，实时接收 Chrome 发出的真实 13 字节二进制帧，结合固定摄像头闭环视场角补偿与三重防误检过滤（置信度 `0.60` + 最小尺寸 + 长宽比），在浏览器中直观演示云台跟随、捂脸 `PREDICT/SEARCH` 切换及过流保护复位。
+
+---
+
+## 5. 仓库目录结构
 
 ```text
 phoneholder_project/
@@ -64,7 +74,12 @@ phoneholder_project/
     │   ├── test_protocol.mjs              # CRC-8/MAXIM 与 13 字节帧 Node 单元测试
     │   └── js/                            # 模块化代码：protocol.js / vision.js / ble.js / app.js
     ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS 固件（DMA、PID、FSM、INA219、OLED）
-    ├── analytics/                         # Python 虚拟云台 PID 仿真与 CSV 数据分析脚本
+    ├── analytics/                         # Milestone 3：Python 协议单测、50 Hz 虚拟云台仿真与实时联调桥
+    │   ├── protocol.py / test_protocol.py # CRC-8/MAXIM 13 字节跨端编解码与单元测试
+    │   ├── gimbal_sim.py                  # 2-DOF 虚拟云台模型、一阶滤波、抗饱和 PID 与 5 状态机
+    │   ├── run_sim.py                     # 4 组工况 A/B 对比实验与 50 Hz CSV 遥测导出
+    │   ├── live_sim_bridge.py             # 网页人脸识别 <-> 50 Hz 虚拟云台实时闭环联调桥
+    │   └── output/                        # A/B 对比波形图与 50 Hz CSV 样本
     ├── hardware/                          # 机械 BOM、电子件 BOM、接线说明与 Altium PCB 工程
     │   ├── bill_of_materials.md           # 机械与 3D 打印件 BOM
     │   ├── electronic_bom.md              # 电子模块、PCB 元器件、线材与工具 BOM
@@ -80,11 +95,12 @@ phoneholder_project/
 
 ---
 
-## 5. 开发路线图与里程碑（Milestones）
+## 6. 开发路线图与里程碑（Milestones）
 
 - [x] **Milestone 1 — 机械结构与 v2.2 架构定稿（`milestone-1`）**：二自由度云台 STEP 模型清理、360° 阻尼伸缩手机抓架 5 个可打印 STL、机械与电子 BOM 及双电源无线架构定稿。
 - [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。
-- [ ] **阶段 1（剩余）— 仿真与固件骨架**：完成 Python 虚拟云台 PID/滤波/5 状态机仿真（`analytics/`）与 STM32CubeIDE FreeRTOS 工程骨架（`firmware_stm32/`）。
+- [x] **Milestone 3 — Python 50 Hz 虚拟云台仿真与网页实时闭环联调（`milestone-3`）**：完成 JS↔Python 跨端协议一致性验证、2-DOF 虚拟云台 50 Hz 滤波/抗饱和 PID/5 状态机 A/B 仿真出图，以及浏览器人脸识别直连 Python 虚拟云台的实时闭环联调与抗误检优化。
+- [ ] **阶段 1（剩余）— STM32 FreeRTOS 固件骨架**：基于 `architecture.md` 引脚表搭建 STM32CubeIDE FreeRTOS 工程骨架（`firmware_stm32/`），将已验证的控制算法移植为 C 模块。
 - [ ] **阶段 2 — 面包板硬件联调闭环**：组装 3D 打印抓架与二自由度云台，调准 `6.0V` 舵机供电，在面包板上跑通手机 BLE 无线人脸追踪 + **VOFA+** 实时波形调参。
 - [ ] **阶段 3 — Altium 自研双层 PCB 制板集成**：绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
 - [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。

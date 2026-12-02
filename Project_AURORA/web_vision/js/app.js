@@ -29,6 +29,18 @@ const valHex = document.getElementById('valHex');
 const valTxInfo = document.getElementById('valTxInfo');
 const valLog = document.getElementById('valLog');
 
+// Python 50Hz 虚拟云台联调面板元素（仅在使用 live_sim_bridge.py 时自动激活）
+const simPanel = document.getElementById('simPanel');
+const simRxInfo = document.getElementById('simRxInfo');
+const simFsm = document.getElementById('simFsm');
+const simCurrent = document.getElementById('simCurrent');
+const simYawText = document.getElementById('simYawText');
+const simYawFill = document.getElementById('simYawFill');
+const simPitchText = document.getElementById('simPitchText');
+const simPitchFill = document.getElementById('simPitchFill');
+const btnSimStall = document.getElementById('btnSimStall');
+const btnSimReset = document.getElementById('btnSimReset');
+
 // 实例化核心模块
 const vision = new VisionEngine();
 const ble = new BleClient({
@@ -47,6 +59,64 @@ let facingMode = 'user'; // 'user'=前置, 'environment'=后置
 let fpsFrameCount = 0;
 let fpsLastTs = performance.now();
 let currentFps = 0;
+
+// 本地 Python 虚拟云台桥接状态（离线 PWA 时自动静默关闭，零报错）
+let simBridgeEnabled = true;
+let simBridgeSending = false;
+let simBridgeLastTs = 0;
+let simStallActive = false;
+
+function updateSimUI(snap) {
+  simPanel.classList.remove('hidden');
+  simRxInfo.textContent = `CRC8 接收: ${snap.rx_ok_cnt} OK / ${snap.rx_err_cnt} ERR`;
+  simFsm.textContent = snap.fsm_name;
+  simFsm.className =
+    snap.fsm_state === 4
+      ? 'card-value danger'
+      : snap.fsm_state === 2
+        ? 'card-value ok'
+        : 'card-value warn';
+
+  simCurrent.textContent = `${snap.current_ma} mA`;
+  simCurrent.className = snap.current_ma >= 3500 ? 'card-value danger' : 'card-value';
+
+  simYawText.textContent = `${snap.yaw_deg.toFixed(1)}°`;
+  simPitchText.textContent = `${snap.pitch_deg.toFixed(1)}°`;
+
+  // Yaw 范围 15~165°，Pitch 范围 45~135° 映射为进度条百分比
+  const yawPct = Math.max(0, Math.min(100, ((snap.yaw_deg - 15) / 150) * 100));
+  const pitchPct = Math.max(0, Math.min(100, ((snap.pitch_deg - 45) / 90) * 100));
+  simYawFill.style.width = `${yawPct.toFixed(1)}%`;
+  simPitchFill.style.width = `${pitchPct.toFixed(1)}%`;
+
+  simStallActive = Boolean(snap.stall_fault);
+  btnSimStall.textContent = simStallActive ? '解除模拟堵转' : '模拟堵转过流 (>3.5A)';
+}
+
+async function sendToSimBridge(frame) {
+  if (!simBridgeEnabled || simBridgeSending || ble.isConnected()) return;
+  const now = performance.now();
+  if (now - simBridgeLastTs < 40) return; // 25 Hz 节流发给本地 Python 桥
+  simBridgeLastTs = now;
+  simBridgeSending = true;
+  try {
+    const res = await fetch('/api/frame', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: frame,
+    });
+    if (!res.ok) {
+      simBridgeEnabled = false;
+      return;
+    }
+    const snap = await res.json();
+    updateSimUI(snap);
+  } catch {
+    simBridgeEnabled = false;
+  } finally {
+    simBridgeSending = false;
+  }
+}
 
 function setLog(msg) {
   valLog.textContent = msg;
@@ -82,8 +152,9 @@ function loop() {
     const frame = packVisionFrame(target);
     const check = parseVisionFrame(frame);
 
-    // 4. 发送给 BLE 模块（未连硬件时自动走模拟计数）
+    // 4. 发送给 BLE 模块（未连硬件时自动走模拟计数，并顺手推给本地 Python 虚拟云台桥）
     ble.sendFrame(frame).catch((err) => setLog(`BLE 发送异常: ${err.message}`));
+    sendToSimBridge(frame);
 
     // 5. 刷新界面仪表盘
     if (target.valid) {
@@ -180,6 +251,33 @@ btnBle.addEventListener('click', async () => {
     await ble.connect(inputServiceUuid.value, inputCharUuid.value);
   } catch (err) {
     setLog(`BLE 连接取消或失败: ${err.message}`);
+  }
+});
+
+// 虚拟云台联调按钮：模拟堵转过流 / 保护复位
+btnSimStall.addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stall_fault: !simStallActive }),
+    });
+    if (res.ok) updateSimUI(await res.json());
+  } catch (err) {
+    setLog(`仿真控制异常: ${err.message}`);
+  }
+});
+
+btnSimReset.addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reset: true }),
+    });
+    if (res.ok) updateSimUI(await res.json());
+  } catch (err) {
+    setLog(`仿真复位异常: ${err.message}`);
   }
 });
 
