@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构建模与 3D 打印件定稿）、Milestone 2（`web_vision/` 全离线 MediaPipe AI + 脱离电脑独立 PWA）与 **Milestone 3（Python 跨端协议单测 + 50 Hz 虚拟云台 PID/5 状态机 A/B 仿真 + 网页实时闭环联调）** 均已完成。
+> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构建模与 3D 打印件定稿）、Milestone 2（`web_vision/` 全离线 MediaPipe AI + 脱离电脑独立 PWA）与 **Milestone 3（Python 跨端协议单测 + 50 Hz 虚拟云台 PID/5 状态机 A/B 仿真 + 网页实时闭环联调）** 均已完成；`STM32F401CCU6` FreeRTOS 固件骨架（`AURORA_Gimbal/`）已完成搭建并通过 USB DFU 首次真机点灯验证。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -73,7 +73,7 @@ phoneholder_project/
     │   ├── manifest.webmanifest / sw.js   # PWA 桌面应用配置与离线缓存 Service Worker
     │   ├── test_protocol.mjs              # CRC-8/MAXIM 与 13 字节帧 Node 单元测试
     │   └── js/                            # 模块化代码：protocol.js / vision.js / ble.js / app.js
-    ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS 固件（DMA、PID、FSM、INA219、OLED）
+    ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS 固件工程（AURORA_Gimbal/ 已完成外设初始化与真机 Bring-up）
     ├── analytics/                         # Milestone 3：Python 协议单测、50 Hz 虚拟云台仿真与实时联调桥
     │   ├── protocol.py / test_protocol.py # CRC-8/MAXIM 13 字节跨端编解码与单元测试
     │   ├── gimbal_sim.py                  # 2-DOF 虚拟云台模型、一阶滤波、抗饱和 PID 与 5 状态机
@@ -100,7 +100,7 @@ phoneholder_project/
 - [x] **Milestone 1 — 机械结构与 v2.2 架构定稿（`milestone-1`）**：二自由度云台 STEP 模型清理、360° 阻尼伸缩手机抓架 5 个可打印 STL、机械与电子 BOM 及双电源无线架构定稿。
 - [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。
 - [x] **Milestone 3 — Python 50 Hz 虚拟云台仿真与网页实时闭环联调（`milestone-3`）**：完成 JS↔Python 跨端协议一致性验证、2-DOF 虚拟云台 50 Hz 滤波/抗饱和 PID/5 状态机 A/B 仿真出图，以及浏览器人脸识别直连 Python 虚拟云台的实时闭环联调与抗误检优化。
-- [ ] **阶段 1（剩余）— STM32 FreeRTOS 固件骨架**：基于 `architecture.md` 引脚表搭建 STM32CubeIDE FreeRTOS 工程骨架（`firmware_stm32/`），将已验证的控制算法移植为 C 模块。
+- [ ] **阶段 1（进行中）— STM32 FreeRTOS 固件骨架**：已完成基于 `architecture.md` 的 `STM32F401CCU6` 全外设 CubeMX/CubeIDE 工程骨架搭建（`firmware_stm32/AURORA_Gimbal/`）与 USB DFU 真机 `1 Hz` FreeRTOS 点灯 Bring-up；下一步将已验证的控制算法移植为 C 模块。
 - [ ] **阶段 2 — 面包板硬件联调闭环**：组装 3D 打印抓架与二自由度云台，调准 `6.0V` 舵机供电，在面包板上跑通手机 BLE 无线人脸追踪 + **VOFA+** 实时波形调参。
 - [ ] **阶段 3 — Altium 自研双层 PCB 制板集成**：绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
 - [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。

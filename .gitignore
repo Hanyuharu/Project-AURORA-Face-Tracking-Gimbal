@@ -24,6 +24,7 @@ Project Logs for */
 *.PcbDocPreview
 
 # STM32CubeIDE / Embedded build outputs
+.metadata/
 Debug/
 Release/
 *.o

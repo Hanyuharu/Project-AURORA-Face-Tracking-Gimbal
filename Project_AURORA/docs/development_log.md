@@ -66,3 +66,22 @@
    - 用零依赖标准库 `ThreadingHTTPServer` + 独立 50 Hz 控制线程接收 Chrome 真实 13 字节二进制帧，实时验包 CRC8 并驱动虚拟云台；
    - **关键工程修复**：在 `live_sim_bridge.py` 中加入固定摄像头视场角闭环反馈补偿（将固定摄像头偏移映射为世界角度再减去虚拟云台当前角度），彻底解决开环测试中角度易冲顶限位的问题；
    - **视觉抗误检升级**：将 `web_vision/js/vision.js` 置信度阈值由 `0.35` 提升至 `0.60`，并增加最小尺寸（`≥8%`）与人脸长宽比（`0.55~1.6`）三重过滤，显著消除背景杂物误检；同步升级 `sw.js` 缓存版本至 `v2`。
+
+---
+
+## 2026-12-08 ~ 12-09 | 阶段 1 推进：STM32F401 FreeRTOS 固件骨架与首次真机 Bring-up
+
+### 完成事项
+1. **STM32 开发工具链搭建**：完成独立版 `STM32CubeMX 6.19.0`（`STM32Cube FW_F4 V1.28.3`）、`STM32CubeIDE 2.3.0` 与 `STM32CubeProgrammer 2.24.0` 全套环境部署。
+2. **全引脚外设与时钟树定型（`firmware_stm32/AURORA_Gimbal/AURORA_Gimbal.ioc`）**：
+   - 严格对照 `docs/architecture.md` 配置 `STM32F401CCU6`：外部 `25 MHz` HSE 经 PLL 倍频至 **`84 MHz`**、`SYS` SWD (`PA13/PA14`) + `TIM1` 时基、`FreeRTOS CMSIS_V2`；
+   - `TIM2 CH1/CH2` (`PA0/PA1`) 配置为精确 `50 Hz` 舵机 PWM（`PSC=83, ARR=19999, Pulse=1500 µs`）；
+   - `USART1` (`PA9/PA10`) 开启 `DMA2_Stream2` 循环接收与全局中断（接 BLE），`USART2` (`PA2/PA3`) 开启 `DMA1_Stream6` 发送（接 VOFA+ 遥测）；
+   - `I2C1` (`PB6/PB7`) 配置为 `400 kHz Fast Mode`（OLED + INA219）；
+   - GPIO 配置完成 `PC13` 心跳灯、`PB12` 故障灯、`PB0` 上拉模式键及 `PB1` 上拉下降沿 `EXTI1` 急停中断（优先级 `5`）。
+3. **首次硬件真机点亮（Bring-up）**：
+   - 在 `Core/Src/freertos.c` 的 `StartDefaultTask` 中加入 `PC13` 板载蓝灯 `500 ms` 周期翻转逻辑，在 STM32CubeIDE 中实现 `0 errors` 编译；
+   - 在未焊排针状态下，通过板载 Type-C 接口进入 **USB DFU (`STM32 BOOTLOADER`, Device ID `0x433`)** 成功将 `AURORA_Gimbal.elf` 刷入片内 Flash，实测板载蓝灯以 `1 Hz` 稳定闪烁，验证外部 `25 MHz` 晶振、84 MHz 时钟树与 FreeRTOS 调度器全部正常工作。
+
+### 下一步计划
+- 将已验证的 CRC-8/MAXIM 协议解析、5 状态机与抗饱和 PID 移植为 C 模块写入 `AURORA_Gimbal`；待电烙铁到货焊接排针后，正式进入面包板 BLE + 舵机闭环硬件联调。
