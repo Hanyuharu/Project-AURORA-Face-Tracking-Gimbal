@@ -4,7 +4,7 @@
 
 **End-to-End Embedded Vision & Real-Time Servo Tracking Gimbal** *(Android On-Device MediaPipe AI + BLE + STM32F4 FreeRTOS + Custom Altium Dual-Rail PCB + Python Telemetry Analytics)*
 
-> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder), Milestone 2 (`web_vision/` Offline MediaPipe AI + Standalone PWA), and **Milestone 3 (Python Cross-Platform Protocol Tests + 50 Hz Virtual Gimbal PID/5-State FSM A/B Simulation + Live Closed-Loop Web Bridge)** are complete; the `STM32F401CCU6` FreeRTOS firmware scaffold (`AURORA_Gimbal/`) is initialized and hardware-verified via USB DFU bring-up.
+> **Project Status**: 🚀 Active Development — Milestone 1 (Mechanical CAD & 3D-Printable Holder), Milestone 2 (`web_vision/` Offline MediaPipe AI + Standalone PWA), Milestone 3 (Python 50 Hz Virtual Gimbal Simulation & Live Web Bridge), and **Milestone 4 (`STM32F401CCU6` FreeRTOS 4-Task Real-Time Firmware Core)** are complete and bare-board USB DFU verified; ready for breadboard hardware-in-the-loop testing once pin headers are soldered.
 
 ![2-DOF Gimbal & Damped Telescopic Phone Holder Assembly](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -73,7 +73,8 @@ phoneholder_project/
     │   ├── manifest.webmanifest / sw.js   # Installable PWA manifest & offline Service Worker
     │   ├── test_protocol.mjs              # Node automated unit tests for CRC-8/MAXIM & framing
     │   └── js/                            # Modular ES code: protocol.js, vision.js, ble.js, app.js
-    ├── firmware_stm32/                    # STM32CubeIDE + FreeRTOS firmware (AURORA_Gimbal/ scaffold initialized & hardware bring-up verified)
+    ├── firmware_stm32/                    # Milestone 4: STM32CubeIDE + FreeRTOS 4-task real-time firmware (AURORA_Gimbal/)
+    │   └── AURORA_Gimbal/Core/            # aurora_protocol, aurora_control, aurora_comm (DMA/IDLE), aurora_i2c_dev & freertos.c
     ├── analytics/                         # Milestone 3: Python protocol tests, 50 Hz virtual gimbal & live bridge
     │   ├── protocol.py / test_protocol.py # CRC-8/MAXIM 13-byte cross-platform codec & unit tests
     │   ├── gimbal_sim.py                  # 2-DOF virtual gimbal plant, LPF, anti-windup PID & 5-state FSM
@@ -100,7 +101,7 @@ phoneholder_project/
 - [x] **Milestone 1 — Mechanical CAD & Architecture (`milestone-1`)**: 2-DOF gimbal STEP normalization, 360° damped telescopic phone holder STLs, mechanical/electronic BOMs, and v2.2 dual-rail wireless architecture.
 - [x] **Milestone 2 — Offline Web AI Vision & PWA (`milestone-2`)**: Offline MediaPipe JS face tracker, locked 13-byte `CRC-8/MAXIM` protocol with Node unit tests, Web Bluetooth transport + simulator, and standalone PWA verified on PC Chrome & Xiaomi 15 Pro.
 - [x] **Milestone 3 — Python 50 Hz Virtual Gimbal & Live Closed-Loop Web Bridge (`milestone-3`)**: Bit-exact JS↔Python protocol verification, 2-DOF 50 Hz LPF/anti-windup PID/5-state FSM A/B simulation report, and live browser-to-Python closed-loop bridge with false-positive filtering.
-- [ ] **Phase 1 (In Progress) — STM32 FreeRTOS Firmware Scaffold**: `STM32F401CCU6` CubeMX/CubeIDE FreeRTOS project scaffold (`firmware_stm32/AURORA_Gimbal/`) configured per `architecture.md` and verified via USB DFU 1 Hz heartbeat bring-up; next step is porting the verified control modules to C.
+- [x] **Milestone 4 — STM32F401 FreeRTOS Real-Time Firmware Core (`milestone-4`)**: Complete `STM32F401CCU6` peripheral setup (84 MHz HSE, `TIM2` 50 Hz PWM, `USART1/2` DMA, `I2C1`, `EXTI1`), 4-task FreeRTOS architecture (`Control / Vision_Rx / Monitor / Telemetry`) with `stateMutex` & `visionRxSem`, bit-exact C port of `CRC-8/MAXIM` + LPF/anti-windup PID/5-state FSM, `VOFA+ JustFloat`/CSV DMA telemetry, non-blocking `OLED`/`INA219` I2C probe, and USB DFU bare-board self-test verified (`1 Hz` heartbeat).
 - [ ] **Phase 2 — Breadboard Hardware-in-the-Loop**: Assemble the 3D-printed holder onto the 2-DOF gimbal, tune the `6.0V` servo supply, and validate live wireless BLE face tracking + **VOFA+** PID tuning on breadboard.
 - [ ] **Phase 3 — Custom Altium 2-Layer PCB**: Design schematics & 2-layer layout with isolated `6V/5A` servo rail, `INA219` current sensing, and OLED interface; fabricate, solder, and integrate into a wire-free unit.
 - [ ] **Phase 4 — Quantitative Benchmark & Documentation**: Record 50 Hz telemetry logs across controlled A/B tests, generate RMSE/overshoot/latency/power plots in [`test_results.md`](Project_AURORA/docs/test_results.md), and publish final demo media.

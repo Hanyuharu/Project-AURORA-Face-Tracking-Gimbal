@@ -29,7 +29,7 @@ extern "C" {
 #include "main.h"
 
 /* USER CODE BEGIN Includes */
-
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* USER CODE BEGIN Private defines */
@@ -39,7 +39,9 @@ extern "C" {
 void MX_GPIO_Init(void);
 
 /* USER CODE BEGIN Prototypes */
-
+bool Aurora_Gpio_ConsumeEstopEvent(void);
+bool Aurora_Gpio_IsModeKeyPressed(void);
+void Aurora_Gpio_SetFaultLed(bool on);
 /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

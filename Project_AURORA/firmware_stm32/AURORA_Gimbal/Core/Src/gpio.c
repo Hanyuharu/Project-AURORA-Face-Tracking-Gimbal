@@ -22,7 +22,9 @@
 #include "gpio.h"
 
 /* USER CODE BEGIN 0 */
-
+/* 急停按键 PB1 (EXTI1 下降沿) 中断标志，由 ISR 置位、主任务消费，必须加 volatile */
+static volatile bool     s_estop_irq_flag  = false;
+static volatile uint32_t s_last_estop_tick = 0U;
 /* USER CODE END 0 */
 
 /*----------------------------------------------------------------------------*/
@@ -89,5 +91,43 @@ void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 2 */
+/**
+ * @brief EXTI 外部中断回调（HAL_GPIO_EXTI_IRQHandler 自动调用）
+ *        PB1 配为内部上拉 + 下降沿触发：平时 3.3V，按下接地瞬间产生下降沿触发此函数。
+ */
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  if (GPIO_Pin == GPIO_PIN_1)
+  {
+    uint32_t now = HAL_GetTick();
+    /* 150 ms 简单防抖，过滤机械按键按下时的电平毛刺 */
+    if ((now - s_last_estop_tick) >= 150U)
+    {
+      s_last_estop_tick = now;
+      s_estop_irq_flag  = true;
+    }
+  }
+}
 
+bool Aurora_Gpio_ConsumeEstopEvent(void)
+{
+  if (s_estop_irq_flag)
+  {
+    s_estop_irq_flag = false;
+    return true;
+  }
+  return false;
+}
+
+bool Aurora_Gpio_IsModeKeyPressed(void)
+{
+  /* PB0 内部上拉，按下接地为低电平 (GPIO_PIN_RESET) */
+  return (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_RESET);
+}
+
+void Aurora_Gpio_SetFaultLed(bool on)
+{
+  /* PB12 推挽输出，高电平点亮故障红灯 */
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, on ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
 /* USER CODE END 2 */

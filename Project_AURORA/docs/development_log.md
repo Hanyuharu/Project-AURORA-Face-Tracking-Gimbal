@@ -85,3 +85,24 @@
 
 ### 下一步计划
 - 将已验证的 CRC-8/MAXIM 协议解析、5 状态机与抗饱和 PID 移植为 C 模块写入 `AURORA_Gimbal`；待电烙铁到货焊接排针后，正式进入面包板 BLE + 舵机闭环硬件联调。
+
+---
+
+## 2026-12-09 | Milestone 4：STM32F401CCU6 FreeRTOS 实时控制固件核心完成与真机自检通过
+
+### 完成事项
+1. **协议与 50 Hz 控制核心 C 移植（`aurora_protocol.c/.h`、`aurora_control.c/.h`）**：
+   - 1:1 移植 `CRC-8/MAXIM`（`Poly=0x31`，反射 `0x8C`）与 13 字节小端视觉帧四关校验，内建开机自检向量（`"123456789" -> 0xA1`、中心帧 `CRC8=0xD6`、单比特篡改拦截）；
+   - 移植一阶低通滤波（`alpha=0.35`）、死区抗积分饱和 PID、5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）及 `0°~180° -> 500~2500 µs` 舵机脉宽换算；
+   - 在 `gpio.c` `USER CODE` 区接入 `PB1 (EXTI1)` 急停中断 150 ms 防抖回调、`PB0` 模式键读取与 `PB12` 故障灯驱动。
+2. **双串口 DMA + IDLE 空闲中断驱动（`aurora_comm.c/.h`）**：
+   - `USART1`（`DMA2_Stream2` Circular + `IDLE` 中断）实现零阻塞 BLE 接收、环形缓冲回卷拷贝、无锁队列与滑动窗口解包（免疫 BLE 粘包/拆包），并具备错误自恢复；
+   - `USART2`（`DMA1_Stream6` Normal）实现 50 Hz 非阻塞 `VOFA+ JustFloat`（36 字节二进制）与 `CSV`（定点整数格式化）双模式遥测输出。
+3. **STM32CubeMX 配置与 FreeRTOS 4 任务总装（`AURORA_Gimbal.ioc`、`freertos.c`）**：
+   - 完成 4 个实时任务（`Control_Task` 50 Hz 最高优先级、`Vision_Rx_Task` 二值信号量事件唤醒、`Monitor_Task` 10 Hz、`Telemetry_Task` 50 Hz）及 `stateMutex` 互斥锁 + `visionRxSem` 二值信号量总装，接入 `TIM2` 两路硬件 PWM 输出。
+4. **I2C1 安全接口层与真机验证（`aurora_i2c_dev.c/.h`）**：
+   - 实现 `OLED (0x3C)` 与 `INA219 (0x40)` 上电 `10 ms` 短超时非阻塞探测（未焊排针/未接外设时零开销跳过，接入即插即用）；
+   - 全部核心模块通过 `gcc -std=c11 -Wall -Wextra -Werror` 本机单测与 STM32CubeIDE `0 errors` 编译，经 Type-C **USB DFU** 刷入 `STM32F401CCU6` 真机实测，`PC13` 板载蓝灯保持稳定 `1 Hz` 闪烁，确认 4 任务调度与开机协议自检全部通过。
+
+### 下一步计划
+- 待焊接排针后，按「`USART2` VOFA+ 波形验证 → `USART1` BLE 手机人脸追踪 → 独立 6V 舵机供电 + `INA219` 闭环实测」顺序进入阶段 2 面包板硬件联调。
