@@ -52,7 +52,15 @@
 
 ---
 
-## 5. 仓库目录结构
+## 5. STM32F401 FreeRTOS 实时控制固件核心（Milestone 4 已完成）
+
+* **全外设与时钟树定型（`AURORA_Gimbal.ioc`、`Core/Src/`）**：外部 `25 MHz` HSE 倍频至 **`84 MHz`**、`TIM1` HAL 时基、`TIM2 CH1/CH2`（`PA0/PA1`）精确 `50 Hz` 舵机 PWM（`1 µs/tick`，`500 ~ 2500 µs`）、`USART1`（`DMA2_Stream2` 环形 + `IDLE` 空闲中断接 BLE）、`USART2`（`DMA1_Stream6` 发遥测）、`I2C1`（`400 kHz` 开漏）及 `PB1` 下降沿 `EXTI1` 硬件急停中断。
+* **三端一致 C 协议与 50 Hz 控制核心（`aurora_protocol.c`、`aurora_control.c`）**：1:1 移植 `CRC-8/MAXIM` 13 字节四关校验（内建 `"123456789" -> 0xA1`、中心帧 `0xD6` 与单比特篡改开机自检）、一阶低通滤波、中心死区抗积分饱和 PID 及 **5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）**。
+* **FreeRTOS 4 任务与零阻塞 DMA / I2C 接口（`freertos.c`、`aurora_comm.c`、`aurora_i2c_dev.c`）**：解耦实现 `Control_Task`（`osDelayUntil` 严格 50 Hz 最高优先级）、`Vision_Rx_Task`（`visionRxSem` 二值信号量事件唤醒 + 滑动窗口免疫 BLE 拆包/粘包）、`Monitor_Task`（10 Hz 按键扫描 + `10 ms` 短超时非阻塞探测 `OLED 0x3C` / `INA219 0x40`）与 `Telemetry_Task`（50 Hz `VOFA+ JustFloat` / 定点 `CSV` DMA 发送），通过 `stateMutex` 互斥锁保护共享状态；STM32CubeIDE `0 errors` 编译并通过 **USB DFU** 裸板真机自检（`PC13` 稳定 `1 Hz` 闪烁）。
+
+---
+
+## 6. 仓库目录结构
 
 ```text
 phoneholder_project/
@@ -96,7 +104,7 @@ phoneholder_project/
 
 ---
 
-## 6. 开发路线图与里程碑（Milestones）
+## 7. 开发路线图与里程碑（Milestones）
 
 - [x] **Milestone 1 — 机械结构与 v2.2 架构定稿（`milestone-1`）**：二自由度云台 STEP 模型清理、360° 阻尼伸缩手机抓架 5 个可打印 STL、机械与电子 BOM 及双电源无线架构定稿。
 - [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。

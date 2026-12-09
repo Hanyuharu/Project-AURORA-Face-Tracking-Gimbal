@@ -52,7 +52,15 @@ Detailed schematics, pinout, power tree, and binary protocols are documented in 
 
 ---
 
-## 5. Repository Structure
+## 5. STM32F401 FreeRTOS Real-Time Firmware Core (Milestone 4 Complete)
+
+* **Full Peripheral & Clock Architecture (`AURORA_Gimbal.ioc`, `Core/Src/`)**: Configured `STM32F401CCU6` at **`84 MHz`** from the external `25 MHz` HSE crystal with `TIM1` HAL timebase, `TIM2 CH1/CH2` (`PA0/PA1`) exact `50 Hz` servo PWM (`1 µs/tick`, `500–2500 µs`), `USART1` (`DMA2_Stream2` circular + `IDLE`) for BLE, `USART2` (`DMA1_Stream6`) for telemetry, `I2C1` (`400 kHz` open-drain), and `PB1` falling-edge `EXTI1` hardware E-stop.
+* **Bit-Exact C Protocol & 50 Hz Control Core (`aurora_protocol.c`, `aurora_control.c`)**: 1:1 C port of `CRC-8/MAXIM` 13-byte framing (with power-on self-test for `"123456789" -> 0xA1`, center frame `CRC8=0xD6`, and single-bit tamper rejection), first-order LPF, deadband anti-windup PID, and the **5-state FSM (`IDLE / SEARCH / TRACK / PREDICT / PROTECT`)**.
+* **4-Task FreeRTOS & Zero-Blocking DMA/I2C (`freertos.c`, `aurora_comm.c`, `aurora_i2c_dev.c`)**: Decoupled `Control_Task` (50 Hz highest priority via `osDelayUntil`), `Vision_Rx_Task` (event-driven via `visionRxSem` binary semaphore with sliding-window sticky/split BLE packet recovery), `Monitor_Task` (10 Hz buttons + non-blocking 10 ms `OLED`/`INA219` I2C probe), and `Telemetry_Task` (50 Hz `VOFA+ JustFloat` / fixed-point `CSV` DMA output) synchronized via `stateMutex`; compiled with `0 errors` and verified on bare `STM32F401CCU6` via **USB DFU** (`1 Hz` self-test pass heartbeat).
+
+---
+
+## 6. Repository Structure
 
 ```text
 phoneholder_project/
@@ -96,7 +104,7 @@ phoneholder_project/
 
 ---
 
-## 6. Development Roadmap & Milestones
+## 7. Development Roadmap & Milestones
 
 - [x] **Milestone 1 — Mechanical CAD & Architecture (`milestone-1`)**: 2-DOF gimbal STEP normalization, 360° damped telescopic phone holder STLs, mechanical/electronic BOMs, and v2.2 dual-rail wireless architecture.
 - [x] **Milestone 2 — Offline Web AI Vision & PWA (`milestone-2`)**: Offline MediaPipe JS face tracker, locked 13-byte `CRC-8/MAXIM` protocol with Node unit tests, Web Bluetooth transport + simulator, and standalone PWA verified on PC Chrome & Xiaomi 15 Pro.
