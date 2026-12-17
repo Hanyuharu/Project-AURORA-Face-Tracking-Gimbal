@@ -3,7 +3,7 @@
  * @brief   Project AURORA v2.2 — 双串口 DMA 通信模块（USART1 BLE 接收 + USART2 遥测发送）
  *
  * 物理链路（与 docs/communication_protocol.md 对齐）：
- *   1. USART1 (PA9/PA10, 115200 8N1) + DMA2_Stream2 (Circular) + IDLE 空闲中断
+ *   1. USART1 (PB6/PB7, 115200 8N1) + DMA2_Stream2 (Circular) + IDLE 空闲中断
  *      -> 零阻塞接收 BLE 13 字节视觉帧，自动处理粘包、拆包与环形缓冲回卷。
  *   2. USART2 (PA2/PA3,  115200 8N1) + DMA1_Stream6 (Normal)
  *      -> 50 Hz 发送 VOFA+ JustFloat 二进制波形或 CSV 日志文本。
@@ -56,6 +56,12 @@ typedef void (*AuroraRxNotifyCb_t)(void);
  * @param notify_cb 可选：在 IDLE 中断收到新字节时触发的唤醒回调（传 NULL 表示不启用）
  */
 void Aurora_Comm_StartVisionRx(AuroraRxNotifyCb_t notify_cb);
+
+/**
+ * @brief 定期检查 USART1 DMA + IDLE 接收是否仍处于活动态；
+ *        若因热插拔杜邦线或总线毛刺导致 DMA 异常中止，则自动清标志并重启接收。
+ */
+void Aurora_Comm_EnsureVisionRxActive(void);
 
 /**
  * @brief  从软件环形缓冲中提取并校验所有完整 13 字节视觉帧（由 Vision_Rx_Task 调用）

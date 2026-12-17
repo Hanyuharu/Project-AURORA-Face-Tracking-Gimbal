@@ -70,10 +70,10 @@ flowchart LR
 | **俯仰轴舵机 (Pitch)** | `PA1` | `TIM2_CH2` | 输出 | `PWM_PITCH` | 50 Hz PWM，串联 `100Ω` 限流保护电阻 |
 | **遥测 & VOFA+ TX** | `PA2` | `USART2_TX` | 输出 | `TEL_UART2_TX` | 接 USB 转 TTL 的 RX（DMA1 Stream6） |
 | **遥测 & VOFA+ RX** | `PA3` | `USART2_RX` | 输入 | `TEL_UART2_RX` | 接 USB 转 TTL 的 TX（预留在线调参） |
-| **视觉接收 (BLE 模块)** | `PA10` | `USART1_RX` | 输入 | `VIS_UART1_RX` | 接 BLE 模块 TX（DMA2 Stream2 + IDLE 中断） |
-| **视觉发送 (BLE 模块)** | `PA9` | `USART1_TX` | 输出 | `VIS_UART1_TX` | 接 BLE 模块 RX（支持 AT 配置或状态回传） |
-| **I2C 总线时钟** | `PB6` | `I2C1_SCL` | 双向 | `I2C1_SCL` | 共挂 OLED (`0x3C`) + INA219 (`0x40`)，加 `4.7kΩ` 上拉 |
-| **I2C 总线数据** | `PB7` | `I2C1_SDA` | 双向 | `I2C1_SDA` | 共挂 OLED (`0x3C`) + INA219 (`0x40`)，加 `4.7kΩ` 上拉 |
+| **视觉接收 (BLE 模块)** | `PB7` | `USART1_RX` | 输入 | `VIS_UART1_RX` | 接 BLE 模块 TX（DMA2 Stream2 + IDLE 中断） |
+| **视觉发送 (BLE 模块)** | `PB6` | `USART1_TX` | 输出 | `VIS_UART1_TX` | 接 BLE 模块 RX（支持 AT 配置或状态回传） |
+| **I2C 总线时钟** | `PB8` | `I2C1_SCL` | 双向 | `I2C1_SCL` | 共挂 OLED (`0x3C`) + INA219 (`0x40`)，加 `4.7kΩ` 上拉 |
+| **I2C 总线数据** | `PB9` | `I2C1_SDA` | 双向 | `I2C1_SDA` | 共挂 OLED (`0x3C`) + INA219 (`0x40`)，加 `4.7kΩ` 上拉 |
 | **模式切换按键** | `PB0` | `GPIO_Input` | 输入 | `KEY_MODE` | 内部上拉，按下接地（切换 追踪/手动/巡航） |
 | **急停/回中按键** | `PB1` | `GPIO_EXTI1` | 输入 | `KEY_ESTOP` | 下降沿外部中断，按下立即回中或解除保护 |
 | **故障/过流指示灯** | `PB12` | `GPIO_Output` | 输出 | `LED_FAULT` | 高电平亮红灯（串 `1kΩ` 电阻） |

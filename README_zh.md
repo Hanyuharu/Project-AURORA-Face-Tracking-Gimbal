@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构建模与 3D 打印件定稿）、Milestone 2（`web_vision/` 全离线 MediaPipe AI + 脱离电脑独立 PWA）、Milestone 3（Python 50 Hz 虚拟云台仿真与网页实时闭环联调）与 **Milestone 4（`STM32F401CCU6` FreeRTOS 4 任务实时控制固件核心）** 均已完成并通过 USB DFU 真机自检；待排针焊接后即可进入面包板硬件闭环联调。
+> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构与 3D 打印件）、Milestone 2（`web_vision/` 离线 MediaPipe AI + 独立 PWA）、Milestone 3（Python 50 Hz 虚拟云台仿真与网页联调）与 Milestone 4（`STM32F401CCU6` FreeRTOS 4 任务实时固件）均已完成；**阶段 2 硬件联调已跑通核心板排针焊接、`XL4015` 6.0V 调压、`DX-BT24` BLE (`115200 bps`) 手机无线 AI 人脸追踪及 50 Hz `VOFA+` 实时控制闭环**，下一步进入 6V 舵机上电空载与机械总装实测。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -56,7 +56,9 @@
 
 * **全外设与时钟树定型（`AURORA_Gimbal.ioc`、`Core/Src/`）**：外部 `25 MHz` HSE 倍频至 **`84 MHz`**、`TIM1` HAL 时基、`TIM2 CH1/CH2`（`PA0/PA1`）精确 `50 Hz` 舵机 PWM（`1 µs/tick`，`500 ~ 2500 µs`）、`USART1`（`DMA2_Stream2` 环形 + `IDLE` 空闲中断接 BLE）、`USART2`（`DMA1_Stream6` 发遥测）、`I2C1`（`400 kHz` 开漏）及 `PB1` 下降沿 `EXTI1` 硬件急停中断。
 * **三端一致 C 协议与 50 Hz 控制核心（`aurora_protocol.c`、`aurora_control.c`）**：1:1 移植 `CRC-8/MAXIM` 13 字节四关校验（内建 `"123456789" -> 0xA1`、中心帧 `0xD6` 与单比特篡改开机自检）、一阶低通滤波、中心死区抗积分饱和 PID 及 **5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）**。
-* **FreeRTOS 4 任务与零阻塞 DMA / I2C 接口（`freertos.c`、`aurora_comm.c`、`aurora_i2c_dev.c`）**：解耦实现 `Control_Task`（`osDelayUntil` 严格 50 Hz 最高优先级）、`Vision_Rx_Task`（`visionRxSem` 二值信号量事件唤醒 + 滑动窗口免疫 BLE 拆包/粘包）、`Monitor_Task`（10 Hz 按键扫描 + `10 ms` 短超时非阻塞探测 `OLED 0x3C` / `INA219 0x40`）与 `Telemetry_Task`（50 Hz `VOFA+ JustFloat` / 定点 `CSV` DMA 发送），通过 `stateMutex` 互斥锁保护共享状态；STM32CubeIDE `0 errors` 编译并通过 **USB DFU** 裸板真机自检（`PC13` 稳定 `1 Hz` 闪烁）。
+* **FreeRTOS 4 任务与零阻塞 DMA / I2C 接口（`freertos.c`、`aurora_comm.c`、`aurora_i2c_dev.c`）**：解耦实现 `Control_Task`（`osDelayUntil` 严格 50 Hz 最高优先级）、`Vision_Rx_Task`（`visionRxSem` 二值信号量事件唤醒 + 滑动窗口免疫 BLE 拆包/粘包 + `200 ms` DMA 自愈巡检）、`Monitor_Task`（10 Hz 按键扫描 + `10 ms` 短超时非阻塞探测 `OLED 0x3C` / `INA219 0x40`）与 `Telemetry_Task`（50 Hz `VOFA+ JustFloat` / 定点 `CSV` DMA 发送），通过 `stateMutex` 互斥锁保护共享状态；已重映射 `USART1` 至 `PB6/PB7`、`I2C1` 至 `PB8/PB9` 并打通 **Android 手机离线 PWA → `DX-BT24` BLE → `STM32F401` → `VOFA+` 50 Hz 实时追踪闭环**。
+
+![手机 BLE 无线 AI 人脸追踪 VOFA+ 50 Hz 实时波形](Project_AURORA/docs/vofa+_ble_track_2026-12-17.jpg)
 
 ---
 
@@ -110,6 +112,6 @@ phoneholder_project/
 - [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。
 - [x] **Milestone 3 — Python 50 Hz 虚拟云台仿真与网页实时闭环联调（`milestone-3`）**：完成 JS↔Python 跨端协议一致性验证、2-DOF 虚拟云台 50 Hz 滤波/抗饱和 PID/5 状态机 A/B 仿真出图，以及浏览器人脸识别直连 Python 虚拟云台的实时闭环联调与抗误检优化。
 - [x] **Milestone 4 — STM32F401 FreeRTOS 实时控制固件核心（`milestone-4`）**：完成 `STM32F401CCU6` 全外设配置（84 MHz HSE、`TIM2` 50 Hz PWM、`USART1/2` DMA、`I2C1`、`EXTI1`）、4 任务 FreeRTOS 架构（`Control / Vision_Rx / Monitor / Telemetry` + `stateMutex` + `visionRxSem`）、`CRC-8/MAXIM` 协议与滤波/抗饱和 PID/5 状态机 C 移植、`VOFA+ JustFloat`/CSV 遥测、非阻塞 `OLED`/`INA219` 探测及 USB DFU 真机 `1 Hz` 自检验证。
-- [ ] **阶段 2 — 面包板硬件联调闭环**：组装 3D 打印抓架与二自由度云台，调准 `6.0V` 舵机供电，在面包板上跑通手机 BLE 无线人脸追踪 + **VOFA+** 实时波形调参。
+- [ ] **阶段 2 — 面包板硬件联调闭环（进行中）**：已完成核心板排针焊接、`XL4015` `6.0V` 空载调压、`DX-BT24` BLE `115200 bps` 无线 AI 人脸追踪与 **VOFA+** 50 Hz 实时闭环；下一步接入两颗 20kg 裸舵机与 3D 打印抓架完成实机 PID 调参。
 - [ ] **阶段 3 — Altium 自研双层 PCB 制板集成**：绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
 - [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。

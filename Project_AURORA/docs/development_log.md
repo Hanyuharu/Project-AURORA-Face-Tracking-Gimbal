@@ -106,3 +106,35 @@
 
 ### 下一步计划
 - 待焊接排针后，按「`USART2` VOFA+ 波形验证 → `USART1` BLE 手机人脸追踪 → 独立 6V 舵机供电 + `INA219` 闭环实测」顺序进入阶段 2 面包板硬件联调。
+
+---
+
+## 2026-12-17 | 阶段 2 关键突破：硬件焊接调压、BLE 无线 AI 人脸追踪全链路闭环跑通
+
+### 完成事项
+1. **核心板排针焊接与电源整定**：
+   - 完成 `STM32F401CCU6`（BlackPill）两侧排针及尾部 4-pin SWD 排针焊接；
+   - 完成 `XL4015E1`（5A 可调降压模块）四端焊盘接线，通过 `12V` 输入与电压表空载将输出端稳定整定至 `6.0V`（待后续接入 20kg 舵机动力轨）。
+2. **打通 `USART2` 50 Hz `VOFA+ JustFloat` 实时波形遥测**：
+   - 将核心板 `A2 (USART2_TX)`、`A3 (USART2_RX)`、`GND` 交叉接入 USB 转 TTL（`COM3`，`115200 bps`，`JustFloat` 协议）；
+   - 成功接收到 50 Hz 连续 8 通道浮点遥测流，在 VOFA+ 1.5.2 中观察到无视觉目标时状态机自动切入 `STATE_SEARCH (fsm_state = 1.0)`，偏航指令 `yaw_cmd_deg` 围绕 `90°` 输出平滑正弦巡航波形：
+
+   ![2026-12-17 VOFA+ 50 Hz 巡航波形实测](vofa+_2026-12-17_20-05-00.png)
+
+3. **`DX-BT24` BLE 模块 AT 配置（`9600 → 115200`）**：
+   - 通过 USB 转 TTL 与 VOFA+ `RawData` 确认模块固件为 `DX-BT24 V2.3.1`（`+NAME=BT24`，出厂默认 `+BAUD=3` 即 `9600 bps`）；
+   - 发送 `AT+BAUD7` + `AT+RESET` 将透传波特率修改并持久化至 **`115200 bps`**，匹配 STM32 `USART1`。
+4. **引脚重映射与 `USART1` DMA 抗热插拔加固**：
+   - 排查 `PA10` 硬件异常后，将 `USART1`（BLE）无冲突重映射至 **`PB6 (TX) / PB7 (RX)`**（开启 `GPIO_PULLUP` 内部上拉），并将 `I2C1` 顺延至 **`PB8 (SCL) / PB9 (SDA)`**，完整保留 `PA11/PA12` 给 USB DFU，同步更新 `usart.c`、`i2c.c`、`AURORA_Gimbal.ioc` 及 `docs/architecture.md`；
+   - 代码全量审查并修复 2 项隐患：在 `aurora_comm.c` 启动与错误回调中补全 `ORE/IDLE` 标志清理并将 `s_dma_old_pos` 补全 `volatile`；新增 `Aurora_Comm_EnsureVisionRxActive()` 并在 `Vision_Rx_Task` 中以 `200 ms` 周期巡检 DMA/IDLE 健康态，彻底防止面包板热插拔毛刺导致接收静默死锁。
+5. **面包板搭建与全链路无线 AI 人脸追踪闭环实测通过**：
+   - 先通过 PC `COM3` 向 `PB7` 注入 25 Hz 大偏移测试帧（`CX=500, CY=100`，`errX=+180, errY=-140`），硬件实测完整验证 **`SEARCH(1) → TRACK(2) → PREDICT(3)`** 状态切换、抗饱和 PID 输出及 `165° / 45°` 软限位保护；
+   - 接入 `DX-BT24` 后，使用 Android 手机离线 PWA（`web_vision/`，47 fps MediaPipe 本地人脸检测）通过 BLE 无线连接 STM32，在 VOFA+ 实时观测到 `fsm_state = 2.0 (STATE_TRACK)`、`errX / errY` 与 `Yaw / Pitch` 双轴目标角度随人脸移动同步追踪：
+
+   ![2026-12-17 面包板 STM32F401 + DX-BT24 + USB-TTL 硬件接线实拍](breadboard_ble_bringup_2026-12-17.jpg)
+
+   ![2026-12-17 手机 BLE 无线 AI 人脸追踪 VOFA+ 50 Hz 实时波形](vofa+_ble_track_2026-12-17.jpg)
+
+### 下一步计划
+- 接上已调准 `6.0V` 的 `XL4015E1` 动力轨与两颗 20kg 裸舵机（`PA0 / PA1`），实测空载回中、跟随方向及（可选 `INA219` `PB8/PB9`）过流保护；
+- 完成 3D 打印手机抓架与二自由度云台机械总装，结合 VOFA+ 波形做实机 PID 调参。

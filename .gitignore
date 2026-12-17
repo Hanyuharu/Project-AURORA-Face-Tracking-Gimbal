@@ -36,6 +36,7 @@ Release/
 *.elf
 *.bin
 *.hex
+*.launch
 
 # CAD temporary files
 *.bak.*

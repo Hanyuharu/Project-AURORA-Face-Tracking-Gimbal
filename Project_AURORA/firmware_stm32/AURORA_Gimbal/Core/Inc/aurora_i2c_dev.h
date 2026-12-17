@@ -3,8 +3,8 @@
  * @brief   Project AURORA v2.2 — I2C1 设备安全接口层（OLED 0x3C + INA219 0x40）
  *
  * 硬件映射（docs/architecture.md）：
- *   I2C1_SCL -> PB6 (AF_OD 开漏 + 外部 4.7kΩ 上拉, 400 kHz Fast Mode)
- *   I2C1_SDA -> PB7 (AF_OD 开漏 + 外部 4.7kΩ 上拉, 400 kHz Fast Mode)
+ *   I2C1_SCL -> PB8 (AF_OD 开漏 + 外部 4.7kΩ 上拉, 400 kHz Fast Mode)
+ *   I2C1_SDA -> PB9 (AF_OD 开漏 + 外部 4.7kΩ 上拉, 400 kHz Fast Mode)
  *
  * 工程防卡死设计：
  *   开机时用短超时 (10 ms) 探测 OLED (0x3C) 与 INA219 (0x40) 是否应答 ACK。

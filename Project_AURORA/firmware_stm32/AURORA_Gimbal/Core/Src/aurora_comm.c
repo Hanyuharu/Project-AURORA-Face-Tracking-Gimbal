@@ -10,8 +10,8 @@
 
 /* ==================== USART1 DMA 接收与软件环形缓冲 ==================== */
 
-static uint8_t  s_uart1_dma_buf[AURORA_UART1_DMA_RX_SIZE];
-static uint16_t s_dma_old_pos = 0U;
+static uint8_t           s_uart1_dma_buf[AURORA_UART1_DMA_RX_SIZE];
+static volatile uint16_t s_dma_old_pos = 0U;
 
 /* 单生产者 (USART1/DMA ISR) - 单消费者 (Vision_Rx_Task) 无锁环形队列 */
 static uint8_t           s_ring_buf[AURORA_UART1_RING_SIZE];
@@ -61,12 +61,13 @@ static void ring_consume(uint16_t count)
   s_ring_tail = (uint16_t)((s_ring_tail + count) % AURORA_UART1_RING_SIZE);
 }
 
-void Aurora_Comm_StartVisionRx(AuroraRxNotifyCb_t notify_cb)
+static void uart1_start_dma_rx_internal(void)
 {
-  s_notify_cb   = notify_cb;
   s_dma_old_pos = 0U;
-  s_ring_head   = 0U;
-  s_ring_tail   = 0U;
+
+  /* 启动前清除可能残留的 ORE/FE/NE/PE/IDLE 标志，避免热插拔毛刺导致 DMA 拒绝启动 */
+  __HAL_UART_CLEAR_OREFLAG(&huart1);
+  __HAL_UART_CLEAR_IDLEFLAG(&huart1);
 
   /* 启动 UART1 的 DMA + IDLE 空闲中断接收（Circular 模式） */
   (void)HAL_UARTEx_ReceiveToIdle_DMA(&huart1, s_uart1_dma_buf, AURORA_UART1_DMA_RX_SIZE);
@@ -75,6 +76,27 @@ void Aurora_Comm_StartVisionRx(AuroraRxNotifyCb_t notify_cb)
   if (huart1.hdmarx != NULL)
   {
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
+  }
+}
+
+void Aurora_Comm_StartVisionRx(AuroraRxNotifyCb_t notify_cb)
+{
+  s_notify_cb = notify_cb;
+  s_ring_head = 0U;
+  s_ring_tail = 0U;
+  uart1_start_dma_rx_internal();
+}
+
+void Aurora_Comm_EnsureVisionRxActive(void)
+{
+  bool rx_active = (huart1.RxState == HAL_UART_STATE_BUSY_RX) &&
+                   (huart1.ReceptionType == HAL_UART_RECEPTION_TOIDLE) &&
+                   ((huart1.Instance->CR3 & USART_CR3_DMAR) != 0U) &&
+                   ((huart1.Instance->CR1 & USART_CR1_IDLEIE) != 0U);
+  if (!rx_active)
+  {
+    (void)HAL_UART_AbortReceive(&huart1);
+    uart1_start_dma_rx_internal();
   }
 }
 
@@ -123,12 +145,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
   if (huart->Instance == USART1)
   {
     s_stats.frame_err_cnt++;
-    s_dma_old_pos = 0U;
-    (void)HAL_UARTEx_ReceiveToIdle_DMA(&huart1, s_uart1_dma_buf, AURORA_UART1_DMA_RX_SIZE);
-    if (huart1.hdmarx != NULL)
-    {
-      __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
-    }
+    uart1_start_dma_rx_internal();
   }
 }
 

@@ -269,8 +269,8 @@ void StartVisionRxTask(void *argument)
   AuroraVisionTarget_t parsed;
   for(;;)
   {
-    /* 事件驱动挂起：无数据时 0% CPU 占用，IDLE 中断一来瞬间唤醒 */
-    if (osSemaphoreAcquire(visionRxSemHandle, osWaitForever) == osOK)
+    /* 事件驱动挂起：IDLE 中断一来瞬间唤醒；每 200 ms 自动巡检一次 DMA 健康态防热插拔卡死 */
+    if (osSemaphoreAcquire(visionRxSemHandle, 200U) == osOK)
     {
       if (Aurora_Comm_ProcessVisionRing(&parsed))
       {
@@ -282,6 +282,10 @@ void StartVisionRxTask(void *argument)
           osMutexRelease(stateMutexHandle);
         }
       }
+    }
+    else
+    {
+      Aurora_Comm_EnsureVisionRxActive();
     }
   }
   /* USER CODE END StartVisionRxTask */
