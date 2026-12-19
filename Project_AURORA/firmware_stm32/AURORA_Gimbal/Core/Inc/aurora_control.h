@@ -16,18 +16,30 @@ extern "C" {
 #include <stdint.h>
 #include "aurora_protocol.h"
 
-/* 舵机机械限位与回中角度（度） */
-#define AURORA_YAW_MIN_DEG      15.0f
-#define AURORA_YAW_MAX_DEG      165.0f
-#define AURORA_YAW_CENTER_DEG   90.0f
+/* 舵机满量程规格（对应 500 ~ 2500 µs 的物理行程，单位：度）
+ * - Yaw  下舵机为 270° 舵机：0° -> 500 µs，135° -> 1500 µs，270° -> 2500 µs
+ * - Pitch 上舵机默认按常规 180° 舵机映射（中位 0° -> 1500 µs，±45° -> 1000 ~ 2000 µs）；
+ *   若实测上舵机为 270° 款（摆角大于 45°），改为 270.0f；若为纯 90° 款，改为 90.0f。
+ */
+#define AURORA_YAW_SERVO_SPAN_DEG   270.0f
+#define AURORA_PITCH_SERVO_SPAN_DEG 180.0f
 
-#define AURORA_PITCH_MIN_DEG    45.0f
-#define AURORA_PITCH_MAX_DEG    135.0f
-#define AURORA_PITCH_CENTER_DEG 90.0f
+/* 舵机软限位与回中角度（度）
+ * - Yaw  保留 270° 全行程 [0°, 270°]，中位 135° (1500 µs)
+ * - Pitch 以垂直朝上为 0° (1500 µs)，运动范围 [-45°, +45°]（共 90°）
+ */
+#define AURORA_YAW_MIN_DEG          0.0f
+#define AURORA_YAW_MAX_DEG          270.0f
+#define AURORA_YAW_CENTER_DEG       135.0f
+
+#define AURORA_PITCH_MIN_DEG        (-45.0f)
+#define AURORA_PITCH_MAX_DEG        45.0f
+#define AURORA_PITCH_CENTER_DEG     0.0f
 
 /* 50 Hz PWM 脉宽范围（单位 µs，对应 TIM2 PSC=83, ARR=19999 -> 1 tick = 1 µs） */
-#define AURORA_SERVO_MIN_US     500U
-#define AURORA_SERVO_MAX_US     2500U
+#define AURORA_SERVO_MIN_US         500U
+#define AURORA_SERVO_CENTER_US      1500U
+#define AURORA_SERVO_MAX_US         2500U
 
 /**
  * @brief 5 状态有限状态机编号（与 architecture.md / VOFA+ 遥测编号一致）
@@ -59,6 +71,7 @@ typedef struct
   float kp;
   float ki;
   float kd;
+  float d_lpf_alpha;
   float deadband_px;
   float integral_limit;
   float output_limit_deg;
@@ -66,6 +79,7 @@ typedef struct
 
   float integral;
   float prev_err;
+  float d_filt;
   bool  has_prev;
 } AuroraPid_t;
 
@@ -96,8 +110,11 @@ typedef struct
   AuroraPid_t      pitch_pid;
 
   AuroraFsmState_t state;
-  float            yaw_cmd_deg;
-  float            pitch_cmd_deg;
+  float            yaw_cmd_deg;    /*!< 内部目标偏航角 [0°, 270°] */
+  float            pitch_cmd_deg;  /*!< 内部目标俯仰角 [-45°, +45°] */
+  float            yaw_out_deg;    /*!< 经输出平滑后的实际偏航角 */
+  float            pitch_out_deg;  /*!< 经输出平滑后的实际俯仰角 */
+  float            out_lpf_alpha;  /*!< 输出平滑一阶低通系数 (0, 1] */
 
   /* 状态计时与预测速度缓存 */
   float            lost_time_s;
@@ -149,7 +166,17 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
                          AuroraCtrlOutput_t *out);
 
 /**
- * @brief  将舵机角度 [0°, 180°] 线性映射为 TIM2 PWM 脉宽 [500 µs, 2500 µs]
+ * @brief  将偏航角 [0°, 270°] 线性映射为 TIM2 PWM 脉宽 [500 µs, 2500 µs]（135° -> 1500 µs）
+ */
+uint16_t Aurora_YawAngleToPulseUs(float yaw_deg);
+
+/**
+ * @brief  将俯仰角 [-45°, +45°]（垂直朝上为 0° -> 1500 µs）映射为 TIM2 PWM 脉宽
+ */
+uint16_t Aurora_PitchAngleToPulseUs(float pitch_deg);
+
+/**
+ * @brief  兼容旧接口：按标准 180° 舵机将 [0°, 180°] 映射为 [500 µs, 2500 µs]
  */
 uint16_t Aurora_AngleToPulseUs(float angle_deg);
 

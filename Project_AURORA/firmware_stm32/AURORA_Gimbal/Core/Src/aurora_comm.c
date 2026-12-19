@@ -260,17 +260,19 @@ size_t Aurora_Comm_PackCsvLine(char *out_buf,
   int32_t cur10 = float_to_tenths(current_ma);
   int32_t pwr10 = float_to_tenths(power_mw);
 
+  int32_t yaw_abs = (yaw10 < 0) ? -yaw10 : yaw10;
+  int32_t pit_abs = (pit10 < 0) ? -pit10 : pit10;
   int32_t cur_abs = (cur10 < 0) ? -cur10 : cur10;
   int32_t pwr_abs = (pwr10 < 0) ? -pwr10 : pwr10;
 
   int n = snprintf(out_buf, out_cap,
-                   "%lu,%d,%d,%d,%d,%d,%d,%ld.%ld,%ld.%ld,%s%ld.%ld,%s%ld.%ld\r\n",
+                   "%lu,%d,%d,%d,%d,%d,%d,%s%ld.%ld,%s%ld.%ld,%s%ld.%ld,%s%ld.%ld\r\n",
                    (unsigned long)timestamp_ms,
                    (int)ctrl_out->fsm_state,
                    valid,
                    cx, cy, err_x, err_y,
-                   (long)(yaw10 / 10), (long)((yaw10 < 0 ? -yaw10 : yaw10) % 10),
-                   (long)(pit10 / 10), (long)((pit10 < 0 ? -pit10 : pit10) % 10),
+                   (yaw10 < 0 ? "-" : ""), (long)(yaw_abs / 10), (long)(yaw_abs % 10),
+                   (pit10 < 0 ? "-" : ""), (long)(pit_abs / 10), (long)(pit_abs % 10),
                    (cur10 < 0 ? "-" : ""), (long)(cur_abs / 10), (long)(cur_abs % 10),
                    (pwr10 < 0 ? "-" : ""), (long)(pwr_abs / 10), (long)(pwr_abs % 10));
 

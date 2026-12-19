@@ -55,14 +55,15 @@ class GimbalPlantConfig:
 
 @dataclass
 class PidConfig:
-    """单轴 PID 与低通滤波参数。"""
-    kp: float = 0.018
-    ki: float = 0.012
-    kd: float = 0.0012
-    deadband_px: float = 5.0          # 中心死区（像素），防止微抖
+    """单轴 PID 与低通滤波参数（与 STM32 aurora_control.c 架构对齐）。"""
+    kp: float = 0.014
+    ki: float = 0.008
+    kd: float = 0.0006
+    d_lpf_alpha: float = 0.25         # 微分项一阶低通滤波系数 (1.0 = 关闭 D 滤波)
+    deadband_px: float = 8.0          # 连续软死区（像素），防止微抖与边界突跳
     integral_limit: float = 120.0     # 积分项绝对值上限
-    output_limit_deg: float = 4.0     # 单步 (20 ms) 最大角度增量 (4°/20ms = 200°/s)
-    lpf_alpha: float = 0.35           # 一阶低通滤波系数 (1.0 = 关闭滤波)
+    output_limit_deg: float = 2.0     # 单步 (20 ms) 最大角度增量 (2°/20ms = 100°/s)
+    lpf_alpha: float = 0.22           # 一阶低通滤波系数 (1.0 = 关闭滤波)
     enable_anti_windup: bool = True   # 是否开启抗积分饱和
 
 
@@ -114,41 +115,49 @@ class PidController:
         self.cfg = cfg
         self.integral = 0.0
         self.prev_err = 0.0
+        self.d_filt = 0.0
         self._has_prev = False
 
     def reset(self) -> None:
         self.integral = 0.0
         self.prev_err = 0.0
+        self.d_filt = 0.0
         self._has_prev = False
 
     def update(self, err_px: float, dt: float) -> float:
-        # 1. 中心死区：误差很小直接输出 0，避免舵机高频微震
+        # 1. 连续软死区：误差很小平滑归零并衰减积分/微分，消除边界 D 项突跳
         if abs(err_px) <= self.cfg.deadband_px:
+            self.integral *= 0.90
+            self.d_filt *= 0.70
             self.prev_err = 0.0
             self._has_prev = True
             return 0.0
 
-        # 2. 比例项 P
-        p_term = self.cfg.kp * err_px
+        eff_err = (err_px - self.cfg.deadband_px) if err_px > 0.0 else (err_px + self.cfg.deadband_px)
 
-        # 3. 微分项 D
+        # 2. 比例项 P
+        p_term = self.cfg.kp * eff_err
+
+        # 3. 带低通滤波的微分项 D
         if self._has_prev and dt > 0.0:
-            d_term = self.cfg.kd * (err_px - self.prev_err) / dt
+            raw_d = self.cfg.kd * (eff_err - self.prev_err) / dt
+            self.d_filt = self.cfg.d_lpf_alpha * raw_d + (1.0 - self.cfg.d_lpf_alpha) * self.d_filt
+            d_term = self.d_filt
         else:
             d_term = 0.0
-        self.prev_err = err_px
+        self.prev_err = eff_err
         self._has_prev = True
 
         # 4. 积分项 I + 抗积分饱和（条件积分 + 积分限幅）
-        candidate_integral = self.integral + err_px * dt
+        candidate_integral = self.integral + eff_err * dt
         if self.cfg.enable_anti_windup:
             candidate_integral = _clamp(
                 candidate_integral, -self.cfg.integral_limit, self.cfg.integral_limit
             )
             raw_out = p_term + self.cfg.ki * candidate_integral + d_term
             # 若输出已饱和且误差继续把积分往饱和方向推，则冻结积分更新
-            saturated_high = raw_out > self.cfg.output_limit_deg and err_px > 0
-            saturated_low = raw_out < -self.cfg.output_limit_deg and err_px < 0
+            saturated_high = raw_out > self.cfg.output_limit_deg and eff_err > 0
+            saturated_low = raw_out < -self.cfg.output_limit_deg and eff_err < 0
             if not (saturated_high or saturated_low):
                 self.integral = candidate_integral
         else:
@@ -169,11 +178,13 @@ class AuroraController:
         yaw_pid_cfg: PidConfig | None = None,
         pitch_pid_cfg: PidConfig | None = None,
         fsm_cfg: FsmConfig | None = None,
+        out_lpf_alpha: float = 1.0,
     ) -> None:
         self.plant_cfg = plant_cfg or GimbalPlantConfig()
         self.yaw_pid_cfg = yaw_pid_cfg or PidConfig()
         self.pitch_pid_cfg = pitch_pid_cfg or PidConfig()
         self.fsm_cfg = fsm_cfg or FsmConfig()
+        self.out_lpf_alpha = _clamp(out_lpf_alpha, 0.05, 1.0)
 
         self.yaw_lpf = LowPassFilter(self.yaw_pid_cfg.lpf_alpha)
         self.pitch_lpf = LowPassFilter(self.pitch_pid_cfg.lpf_alpha)
@@ -183,6 +194,8 @@ class AuroraController:
         self.state = FsmState.IDLE
         self.yaw_cmd = self.plant_cfg.yaw_center
         self.pitch_cmd = self.plant_cfg.pitch_center
+        self.yaw_out = self.plant_cfg.yaw_center
+        self.pitch_out = self.plant_cfg.pitch_center
 
         # 状态计时器与预测速度缓存
         self._lost_time_s = 0.0
@@ -223,10 +236,12 @@ class AuroraController:
 
         if self.state == FsmState.PROTECT:
             # 保护态冻结舵机输出，绝不乱动
+            self.yaw_cmd = self.yaw_out
+            self.pitch_cmd = self.pitch_out
             return {
                 "fsm_state": int(self.state),
-                "yaw_cmd": self.yaw_cmd,
-                "pitch_cmd": self.pitch_cmd,
+                "yaw_cmd": self.yaw_out,
+                "pitch_cmd": self.pitch_out,
                 "pid_out_x": 0.0,
                 "pid_out_y": 0.0,
                 "filt_err_x": 0.0,
@@ -241,11 +256,16 @@ class AuroraController:
 
         # 2. 状态转移逻辑
         if has_face:
-            if self.state != FsmState.TRACK:
+            if self.state == FsmState.PREDICT:
+                self.yaw_pid.integral = 0.0
+                self.pitch_pid.integral = 0.0
+            elif self.state != FsmState.TRACK:
                 self.yaw_pid.reset()
                 self.pitch_pid.reset()
                 self.yaw_lpf.reset()
                 self.pitch_lpf.reset()
+                self.yaw_cmd = self.yaw_out
+                self.pitch_cmd = self.pitch_out
             self.state = FsmState.TRACK
             self._lost_time_s = 0.0
         else:
@@ -303,14 +323,19 @@ class AuroraController:
             self.yaw_cmd += _clamp(target_yaw - self.yaw_cmd, -1.2, 1.2)
             self.pitch_cmd += _clamp(self.plant_cfg.pitch_center - self.pitch_cmd, -1.0, 1.0)
 
-        # 4. 机械限位保护
+        # 4. 机械限位保护与最终输出平滑
         self.yaw_cmd = _clamp(self.yaw_cmd, self.plant_cfg.yaw_min, self.plant_cfg.yaw_max)
         self.pitch_cmd = _clamp(self.pitch_cmd, self.plant_cfg.pitch_min, self.plant_cfg.pitch_max)
 
+        self.yaw_out += self.out_lpf_alpha * (self.yaw_cmd - self.yaw_out)
+        self.pitch_out += self.out_lpf_alpha * (self.pitch_cmd - self.pitch_out)
+        self.yaw_out = _clamp(self.yaw_out, self.plant_cfg.yaw_min, self.plant_cfg.yaw_max)
+        self.pitch_out = _clamp(self.pitch_out, self.plant_cfg.pitch_min, self.plant_cfg.pitch_max)
+
         return {
             "fsm_state": int(self.state),
-            "yaw_cmd": self.yaw_cmd,
-            "pitch_cmd": self.pitch_cmd,
+            "yaw_cmd": self.yaw_out,
+            "pitch_cmd": self.pitch_out,
             "pid_out_x": pid_out_x,
             "pid_out_y": pid_out_y,
             "filt_err_x": filt_err_x,
