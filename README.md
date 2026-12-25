@@ -4,7 +4,7 @@
 
 **End-to-End Embedded Vision & Real-Time Servo Tracking Gimbal** *(Android On-Device MediaPipe AI + BLE + STM32F4 FreeRTOS + Custom Altium Dual-Rail PCB + Python Telemetry Analytics)*
 
-> **Project Status**: 🚀 Active Development — Milestones 1–4 (3D-Printable Mechanical Holder, Offline MediaPipe PWA, Python 50 Hz Simulation & Live Bridge, and `STM32F401CCU6` FreeRTOS 4-Task Firmware) are complete; **Phase 2 Hardware Bring-Up has achieved full live wireless gimbal actuation (`Android Offline PWA → DX-BT24 BLE @ 115200 → STM32F401 → XL4015 6.0V Rail → Dual 20 kg Servos` with `270°` Yaw, `±45°` vertical-zero Pitch, and smoothed PID control)**. Next up: mounting the 3D-printed phone clamp for loaded closed-loop tuning and Phase 3 custom Altium PCB layout.
+> **Project Status**: 🚀 Active Development — Milestones 1–5 (3D-Printable Mechanical Holder, Offline MediaPipe PWA, Python 50 Hz Simulation & Live Bridge, `STM32F401CCU6` FreeRTOS 4-Task Firmware, and Altium Designer 26 `100 × 90 mm` Dual-Rail Carrier PCB with SI/PI Analysis & Automated Layout/Routing) are complete; **Phase 2 live wireless gimbal actuation (`Android Offline PWA → DX-BT24 BLE @ 115200 → STM32F401 → XL4015 6.0V Rail → Dual 20 kg Servos`) and Phase 3 PCB design (0 electrical/routing/clearance/drill/antenna DRC errors in AD26) are verified**. Next up: caliper-checking the 4 module footprints, ordering JLCPCB fabrication, soldering/integrating the carrier board, and running Phase 4 quantitative telemetry benchmarks.
 
 ![2-DOF Gimbal & Damped Telescopic Phone Holder Assembly](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -64,7 +64,19 @@ Detailed schematics, pinout, power tree, and binary protocols are documented in 
 
 ---
 
-## 6. Repository Structure
+## 6. Custom Altium Dual-Rail Carrier PCB & SI/PI Engineering (Milestone 5 Complete)
+
+![2026-12-26 Altium Designer 26 2-Layer Dual-Rail Carrier PCB Auto-Layout & Dual GND Pour](Project_AURORA/docs/aurora_pcb_2layer_layout_2026-12-26.png)
+
+* **Modular Plug-In Schematic (`Principle_Graph.SchDoc`)**: Carrier-board design strictly matching `hardware_wiring.md` and `electronic_bom.md` — **40 components, 139 logical pins, 26 nets** (23 named + `NetLED1_A..3_A`) with isolated `12V_IN → XL4015 6V_RAW → INA219 → 6V_SERVO` power rail and `Mini360 +5V / +3V3` logic rail, shared `GND`, `No-ERC` backfeed guards on USB-TTL/SWD power pins, `0805` SMD passives/LEDs, and THT module sockets.
+* **Scripted AD26 Footprint Library & 0-Error ECO (`Create_AURORA_Footprints.pas/.PrjScr` → `AURORA.PcbLib`)**: One-click DelphiScript generates all **15/15 verified footprints** (including polarity-keyed `0805_LED`, `DO-214AC(SMA)`, `DC-005_THT`, `SW_POWER_THT`, `HDR-1x3/1x4/1x6/1x20_2.54mm_THT`, and `XL4015`/`Mini360`/`INA219` modules); synced `LED1–LED3` to `0805_LED` for 100% pin parity and clean ECO import into `AURORA_Carrier.PcbDoc`.
+* **Analytical SI/PI Optimization (`AURORA_SI_PI_Analysis_Report.md`)**: IPC-2221 sizing of `2.50 mm` high-current trunks (`3.70 °C` rise @ 3 A, `11.81 °C < 12 °C` rise and `80.21 mV < 100 mV` drop @ 5 A), 2-layer microstrip impedance (`Z0 = 125.42 Ω` with `100 Ω` series PWM termination), `3W` crosstalk spacing, I2C pull-up edge analysis, `C1–C11` decoupling/`f_SRF`, and JLCPCB 2-layer manufacturing rules matched 1:1 with the script.
+* **Automated 2-Layer Layout, Routing & Dual GND Pour (`AutoLayoutRoute_AURORA.pas/.PrjScr`)**: Builds a **`100.0 × 90.0 mm`** JLCPCB free-tier 2-layer board with exact **`15.24 mm`** non-mirrored BlackPill spacing, **`5.10 mm`** power-domain separation, **186 tracks, 40 vias** (3 parallel 5 A `6V_SERVO` transition vias + 22 GND stitching vias), full dual-sided `GND` solid pours, and idempotent `TInterfaceList` re-run cleanup — hardened live against AD26 `26.12.2` SDK constraints (read-only rule props, `TPolySegment` init, `eReliefConnectToPlane`, `NameAutoposition`, and `(25.4, 25.4) mm` default Main Board Region origin alignment).
+* **Verification & Native AD26 DRC**: Passed automated Python black-box geometry/netlist/parity audit (`tests/verify_aurora_pcb.py`) and native AD26 `Tools → Design Rule Check` (`Design Rule Check - AURORA_Carrier.drc`) with **0 violations across all 17 electrical, short-circuit, unrouted-net, clearance, width, hole-size, hole-to-hole, solder-mask-sliver, board-edge, and net-antenna rules** (only 13 cosmetic silkscreen-text clearances remain before fabrication export).
+
+---
+
+## 7. Repository Structure
 
 ```text
 phoneholder_project/
@@ -97,7 +109,10 @@ phoneholder_project/
     │   ├── bill_of_materials.md           # Mechanical & 3D-print BOM
     │   ├── electronic_bom.md              # Electronic modules, PCB passives & tools BOM
     │   ├── hardware_wiring.md             # Breadboard & carrier-board wiring reference
-    │   └── pcb_altium/                    # Altium Designer schematics, 2-layer PCB & Gerbers
+    │   └── pcb_altium/                    # Milestone 5: Altium Designer 26 project, SI/PI report & automation scripts
+    │       ├── PCB_Project/               # PCB_Project.PrjPcb, Principle_Graph.SchDoc, AURORA.PcbLib, AURORA_Carrier.PcbDoc
+    │       │                              # AURORA_SI_PI_Analysis_Report.md, AD26 .pas/.PrjScr scripts & DRC outputs
+    │       └── tests/verify_aurora_pcb.py # Automated geometry, netlist parity & JLCPCB rule checker
     └── docs/                              # Architecture, binary protocol, dev log & test results
         ├── architecture.md                # Dual-rail power tree, STM32 pinout & FreeRTOS task design
         ├── communication_protocol.md      # 13-byte BLE vision frame & VOFA+/CSV telemetry spec
@@ -108,12 +123,12 @@ phoneholder_project/
 
 ---
 
-## 7. Development Roadmap & Milestones
+## 8. Development Roadmap & Milestones
 
 - [x] **Milestone 1 — Mechanical CAD & Architecture (`milestone-1`)**: 2-DOF gimbal STEP normalization, 360° damped telescopic phone holder STLs, mechanical/electronic BOMs, and v2.2 dual-rail wireless architecture.
 - [x] **Milestone 2 — Offline Web AI Vision & PWA (`milestone-2`)**: Offline MediaPipe JS face tracker, locked 13-byte `CRC-8/MAXIM` protocol with Node unit tests, Web Bluetooth transport + simulator, and standalone PWA verified on PC Chrome & Xiaomi 15 Pro.
 - [x] **Milestone 3 — Python 50 Hz Virtual Gimbal & Live Closed-Loop Web Bridge (`milestone-3`)**: Bit-exact JS↔Python protocol verification, 2-DOF 50 Hz LPF/anti-windup PID/5-state FSM A/B simulation report, and live browser-to-Python closed-loop bridge with false-positive filtering.
 - [x] **Milestone 4 — STM32F401 FreeRTOS Real-Time Firmware Core (`milestone-4`)**: Complete `STM32F401CCU6` peripheral setup (84 MHz HSE, `TIM2` 50 Hz PWM, `USART1/2` DMA, `I2C1`, `EXTI1`), 4-task FreeRTOS architecture (`Control / Vision_Rx / Monitor / Telemetry`) with `stateMutex` & `visionRxSem`, bit-exact C port of `CRC-8/MAXIM` + LPF/anti-windup PID/5-state FSM, `VOFA+ JustFloat`/CSV DMA telemetry, non-blocking `OLED`/`INA219` I2C probe, and USB DFU bare-board self-test verified (`1 Hz` heartbeat).
 - [x] **Phase 2 — Breadboard Hardware & Dual-Servo Bring-Up (Core Verified)**: Completed BlackPill soldering, load-verified `XL4015` `6.0V` rail, live `DX-BT24` wireless AI tracking + **VOFA+** 50 Hz loop, dual 20 kg servo actuation (`270°` Yaw / `±45°` vertical-zero Pitch), and smooth control upgrades; loaded phone-holder fine-tuning follows mechanical clamp mounting.
-- [ ] **Phase 3 — Custom Altium 2-Layer PCB**: Design schematics & 2-layer layout with isolated `6V/5A` servo rail, `INA219` current sensing, and OLED interface; fabricate, solder, and integrate into a wire-free unit.
+- [x] **Milestone 5 — Custom Altium 2-Layer Dual-Rail PCB (`milestone-5`)**: Completed modular plug-in schematic (`40` comps / `139` pins / `26` nets), scripted `15/15` AD26 footprint library (`AURORA.PcbLib`), SI/PI analytical report, `100 × 90 mm` automated layout/routing/dual GND pours (`AutoLayoutRoute_AURORA.pas`), Python parity suite, and **0-electrical-error** native AD26 DRC; caliper check & JLCPCB fabrication order are next.
 - [ ] **Phase 4 — Quantitative Benchmark & Documentation**: Record 50 Hz telemetry logs across controlled A/B tests, generate RMSE/overshoot/latency/power plots in [`test_results.md`](Project_AURORA/docs/test_results.md), and publish final demo media.

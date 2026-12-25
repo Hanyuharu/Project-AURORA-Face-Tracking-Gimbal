@@ -1,0 +1,76 @@
+Protel Design System Design Rule Check
+PCB File : D:\Desktop\phoneholder_project\Project_AURORA\hardware\pcb_altium\PCB_Project\AURORA_Carrier.PcbDoc
+Date     : 12/26/2026
+Time     : 2:16:27 AM
+
+Processing Rule : Clearance Constraint (Gap=9.842mil) (All),(All)
+Rule Violations :0
+
+Processing Rule : Clearance Constraint (Gap=15.748mil) (InNet('12V_RAW') Or InNet('12V_SW') Or InNet('12V_IN') Or InNet('6V_RAW') Or InNet('6V_SERVO')),(All)
+Rule Violations :0
+
+Processing Rule : Short-Circuit Constraint (Allowed=No) (All),(All)
+Rule Violations :0
+
+Processing Rule : Un-Routed Net Constraint ( (All) )
+Rule Violations :0
+
+Processing Rule : Modified Polygon (Allow modified: No), (Allow shelved: No)
+Rule Violations :0
+
+Processing Rule : Width Constraint (Min=19.685mil) (Max=59.055mil) (Preferred=31.496mil) (InNet('+5V') Or InNet('+3V3'))
+Rule Violations :0
+
+Processing Rule : Width Constraint (Min=9.842mil) (Max=157.48mil) (Preferred=11.811mil) (All)
+Rule Violations :0
+
+Processing Rule : Width Constraint (Min=23.622mil) (Max=157.48mil) (Preferred=98.425mil) (InNet('12V_RAW') Or InNet('12V_SW') Or InNet('12V_IN') Or InNet('6V_RAW') Or InNet('6V_SERVO'))
+Rule Violations :0
+
+Processing Rule : Width Constraint (Min=9.842mil) (Max=157.48mil) (Preferred=98.425mil) (InNet('GND'))
+Rule Violations :0
+
+Processing Rule : Routing Topology Rule(Topology=Shortest) (All)
+Rule Violations :0
+
+Processing Rule : Power Plane Connect Rule(Relief Connect )(Expansion=20mil) (Conductor Width=10mil) (Air Gap=10mil) (Entries=4) (All)
+Rule Violations :0
+
+Processing Rule : Hole Size Constraint (Min=11.811mil) (Max=98.425mil) (All)
+Rule Violations :0
+
+Processing Rule : Hole To Hole Clearance (Gap=19.685mil) (All),(All)
+Rule Violations :0
+
+Processing Rule : Minimum Solder Mask Sliver (Gap=3.937mil) (All),(All)
+Rule Violations :0
+
+Processing Rule : Silk to Silk (Clearance=5.906mil) (All),(All)
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "J1" (1733.013mil,673.623mil) on Top Overlay And Track (59.055mil,669.291mil)(2185.039mil,669.291mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "J3" (3731.808mil,432.575mil) on Top Overlay And Track (3704.724mil,461.811mil)(3814.961mil,461.811mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (1.585mil < 5.906mil) Between Text "R2" (2184.655mil,2899.708mil) on Top Overlay And Track (2153.543mil,2899.606mil)(2177.165mil,2899.606mil) on Top Overlay Silk Text to Silk Clearance [1.585mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "R2" (2184.655mil,2899.708mil) on Top Overlay And Track (2208.661mil,2899.606mil)(2240.157mil,2899.606mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "R5" (3245.057mil,3171.396mil) on Top Overlay And Track (3210.63mil,3177.165mil)(3285.433mil,3177.165mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "R5" (3245.057mil,3171.396mil) on Top Overlay And Track (3285.433mil,3177.165mil)(3285.433mil,3200.787mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "R6" (3241.777mil,2972.578mil) on Top Overlay And Track (3210.63mil,2980.315mil)(3285.433mil,2980.315mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "R6" (3241.777mil,2972.578mil) on Top Overlay And Track (3285.433mil,2980.315mil)(3285.433mil,3003.937mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "SW1" (1183.189mil,441.153mil) on Top Overlay And Track (1214.567mil,456.693mil)(1214.567mil,527.559mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "U2" (76.477mil,1614.069mil) on Top Overlay And Track (125.984mil,1608.268mil)(125.984mil,1683.071mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "U2" (76.477mil,1614.069mil) on Top Overlay And Track (125.984mil,1608.268mil)(149.606mil,1608.268mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (Collision < 5.906mil) Between Text "U3" (210.906mil,2596.883mil) on Top Overlay And Track (220.472mil,2604.331mil)(251.969mil,2604.331mil) on Top Overlay Silk Text to Silk Clearance [0mil]
+   Violation between Silk To Silk Clearance Constraint: (1.057mil < 5.906mil) Between Text "U3" (210.906mil,2596.883mil) on Top Overlay And Track (283.465mil,2604.331mil)(307.087mil,2604.331mil) on Top Overlay Silk Text to Silk Clearance [1.057mil]
+Rule Violations :13
+
+Processing Rule : Net Antennae (Tolerance=0mil) (All)
+Rule Violations :0
+
+Processing Rule : Board Clearance Constraint (Gap=0mil) (All)
+Rule Violations :0
+
+Processing Rule : Height Constraint (Min=0mil) (Max=1000mil) (Prefered=500mil) (All)
+Rule Violations :0
+
+
+Violations Detected : 13
+Waived Violations : 0
+Time Elapsed        : 00:00:00

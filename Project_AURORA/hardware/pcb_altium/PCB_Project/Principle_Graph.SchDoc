@@ -1,0 +1,801 @@
+|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|Weight=800|MinorVersion=13|UniqueID=IXWCLMQT
+|RECORD=31|FontIdCount=1|Size1=10|FontName1=Times New Roman|UseMBCS=T|IsBOC=T|HotSpotGridOn=T|HotSpotGridSize=4|SheetStyle=5|SystemFont=1|BorderOn=T|TitleBlockOn=T|SheetNumberSpaceSize=12|AreaColor=16317695|SnapGridOn=T|SnapGridSize=10|VisibleGridOn=T|VisibleGridSize=10|UseCustomSheet=T|CustomX=1600|CustomY=1050|CustomXZones=6|CustomYZones=4|CustomMarginWidth=20|Display_Unit=0
+|RECORD=41|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=CurrentTime|ReadOnlyState=1|UniqueID=LWJUEWDA
+|RECORD=41|IndexInSheet=1|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=CurrentDate|ReadOnlyState=1|UniqueID=OKEYITJU
+|RECORD=41|IndexInSheet=2|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Time|ReadOnlyState=1|UniqueID=VMNSMWAV
+|RECORD=41|IndexInSheet=3|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Date|ReadOnlyState=1|UniqueID=CBRHSOER
+|RECORD=41|IndexInSheet=4|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=DocumentFullPathAndName|ReadOnlyState=1|UniqueID=FFRUZKSI
+|RECORD=41|IndexInSheet=5|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=Principle_Graph.SchDoc|Name=DocumentName|ReadOnlyState=1|UniqueID=MZMRGXFK
+|RECORD=41|IndexInSheet=6|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=ModifiedDate|ReadOnlyState=1|UniqueID=PPVPASVF
+|RECORD=41|IndexInSheet=7|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=ApprovedBy|ReadOnlyState=1|UniqueID=WXQIXCWQ
+|RECORD=41|IndexInSheet=8|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=CheckedBy|ReadOnlyState=1|UniqueID=DYEOVHHF
+|RECORD=41|IndexInSheet=9|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=Project AURORA|Name=Author|ReadOnlyState=1|UniqueID=GGCMSVXQ
+|RECORD=41|IndexInSheet=10|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=Project AURORA|Name=CompanyName|ReadOnlyState=1|UniqueID=NCCKBDPC
+|RECORD=41|IndexInSheet=11|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=AURORA Hardware Team|Name=DrawnBy|ReadOnlyState=1|UniqueID=UKASVEDI
+|RECORD=41|IndexInSheet=12|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=AURORA Hardware Team|Name=Engineer|ReadOnlyState=1|UniqueID=XSRQONJB
+|RECORD=41|IndexInSheet=13|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=Project AURORA|Name=Organization|ReadOnlyState=1|UniqueID=EJGIGFJJ
+|RECORD=41|IndexInSheet=14|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Address1|ReadOnlyState=1|UniqueID=HJIUAZNX
+|RECORD=41|IndexInSheet=15|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Address2|ReadOnlyState=1|UniqueID=ORHTXAUJ
+|RECORD=41|IndexInSheet=16|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Address3|ReadOnlyState=1|UniqueID=VHZDPCVJ
+|RECORD=41|IndexInSheet=17|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Address4|ReadOnlyState=1|UniqueID=YZAQKEAJ
+|RECORD=41|IndexInSheet=18|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=Project AURORA v2.2 Carrier Board|Name=Title|ReadOnlyState=1|UniqueID=FMBUKILK
+|RECORD=41|IndexInSheet=19|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=AURORA-PCB-01|Name=DocumentNumber|ReadOnlyState=1|UniqueID=MCCZEAYW
+|RECORD=41|IndexInSheet=20|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=v2.2|Name=Revision|ReadOnlyState=1|UniqueID=PCTJIAHL
+|RECORD=41|IndexInSheet=21|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=1|Name=SheetNumber|ReadOnlyState=1|UniqueID=WOHNSYJH
+|RECORD=41|IndexInSheet=22|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=1|Name=SheetTotal|ReadOnlyState=1|UniqueID=ZOCQZVQP
+|RECORD=41|IndexInSheet=23|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Rule|ReadOnlyState=1|UniqueID=GHGNNQWI
+|RECORD=41|IndexInSheet=24|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=ImagePath|ReadOnlyState=1|UniqueID=NTFUNDMF
+|RECORD=41|IndexInSheet=25|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=PCB_Project|Name=ProjectName|ReadOnlyState=1|UniqueID=QNSIZCKU
+|RECORD=41|IndexInSheet=26|OwnerPartId=-1|Color=8388608|FontID=1|IsHidden=T|Text=*|Name=Application_BuildNumber|ReadOnlyState=1|UniqueID=XHIFVKME
+|RECORD=4|Location.X=50|Location.Y=980|FontID=1|Color=8388608|Text=ZONE 1: POWER INPUT & REVERSE-POLARITY PROTECTION (12V -> 12V_IN)|UniqueID=ACZWEHHY
+|RECORD=4|Location.X=50|Location.Y=650|FontID=1|Color=8388608|Text=ZONE 2: DUAL BUCK REGULATORS (6V SERVO / 5V LOGIC) & INA219 CURRENT MONITOR|UniqueID=HMIKJYYH
+|RECORD=4|Location.X=460|Location.Y=410|FontID=1|Color=8388608|Text=ZONE 2B: MODE / E-STOP KEYS & FAULT LED|UniqueID=OGBOTSLS
+|RECORD=4|Location.X=670|Location.Y=980|FontID=1|Color=8388608|Text=ZONE 3: STM32F401CCU6 BLACKPILL CARRIER SOCKETS & SUPPORT|UniqueID=RUXOOWYY
+|RECORD=4|Location.X=1120|Location.Y=980|FontID=1|Color=8388608|Text=ZONE 4: YAW / PITCH SERVO HEADERS & BULK / DECOUPLING CAPS|UniqueID=YWISKBVQ
+|RECORD=4|Location.X=1120|Location.Y=490|FontID=1|Color=8388608|Text=ZONE 5: BLE, OLED I2C, USB-TTL & ST-LINK SWD INTERFACES|UniqueID=FNCWXSXS
+|RECORD=1|LibReference=DC-005|ComponentDescription=12V DC Barrel Jack (5.5x2.1mm THT)|PartCount=2|DisplayModeCount=1|Location.X=50|Location.Y=840|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=IFSGRWKA
+|RECORD=14|OwnerIndex=34|OwnerPartId=1|Location.X=50|Location.Y=840|Corner.X=130|Corner.Y=920|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=34|OwnerPartId=1|Location.X=130|Location.Y=900|PinLength=20|PinConglomerate=24|Electrical=4|Name=CENTER(+)|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=34|OwnerPartId=1|Location.X=130|Location.Y=880|PinLength=20|PinConglomerate=24|Electrical=4|Name=SLEEVE(-)|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=34|OwnerPartId=1|Location.X=130|Location.Y=860|PinLength=20|PinConglomerate=24|Electrical=4|Name=SHIELD(-)|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=34|OwnerPartId=1|Location.X=50|Location.Y=930|FontID=1|Color=8388608|Name=Designator|Text=J1|UniqueID=PDSPTRNT
+|RECORD=41|OwnerIndex=34|OwnerPartId=1|Location.X=50|Location.Y=820|FontID=1|Color=8388608|Name=Comment|Text=DC-005 (5.5x2.1mm)|UniqueID=SZBNLMUY
+|RECORD=41|OwnerIndex=34|OwnerPartId=1|Location.X=50|Location.Y=840|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=DC-005_THT|UniqueID=ZBYNHCLZ
+|RECORD=44|OwnerIndex=34|OwnerPartId=1
+|RECORD=45|OwnerIndex=42|OwnerPartId=-1|ModelName=DC-005_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=GYKNUQCR
+|RECORD=46|OwnerIndex=43|OwnerPartId=-1
+|RECORD=48|OwnerIndex=43|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=150|Y1=880|X2=170|Y2=880|UniqueID=JOULNWQP
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=150|Y1=860|X2=170|Y2=860|UniqueID=QMHBJHWU
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=170|Y1=880|X2=170|Y2=860|UniqueID=TKXOEQYF
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=170|Y1=860|X2=170|Y2=820|UniqueID=AHHKUBJC
+|RECORD=29|Location.X=170|Location.Y=860|Size=1|Color=128
+|RECORD=17|Location.X=170|Location.Y=820|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=HTUMUSCW
+|RECORD=1|LibReference=Power_Switch_SPST|ComponentDescription=Master Power Switch (SPST THT)|PartCount=2|DisplayModeCount=1|Location.X=210|Location.Y=890|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=KJRHKIWK
+|RECORD=14|OwnerIndex=52|OwnerPartId=1|Location.X=210|Location.Y=890|Corner.X=270|Corner.Y=910|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=52|OwnerPartId=1|Location.X=210|Location.Y=900|PinLength=20|PinConglomerate=18|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=52|OwnerPartId=1|Location.X=270|Location.Y=900|PinLength=20|PinConglomerate=16|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=52|OwnerPartId=1|Location.X=210|Location.Y=920|FontID=1|Color=8388608|Name=Designator|Text=SW1|UniqueID=RLRLQFSA
+|RECORD=41|OwnerIndex=52|OwnerPartId=1|Location.X=210|Location.Y=870|FontID=1|Color=8388608|Name=Comment|Text=Power_Switch_SPST|UniqueID=YFPMRJXV
+|RECORD=41|OwnerIndex=52|OwnerPartId=1|Location.X=210|Location.Y=890|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=SW_POWER_THT|UniqueID=BITXGLWR
+|RECORD=44|OwnerIndex=52|OwnerPartId=1
+|RECORD=45|OwnerIndex=59|OwnerPartId=-1|ModelName=SW_POWER_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=IQDAYSTM
+|RECORD=46|OwnerIndex=60|OwnerPartId=-1
+|RECORD=48|OwnerIndex=60|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=150|Y1=900|X2=190|Y2=900|UniqueID=LWVWROFF
+|RECORD=25|Location.X=150|Location.Y=900|Orientation=0|FontID=1|Color=128|Text=12V_RAW|UniqueID=SKNCNBPV
+|RECORD=1|LibReference=SS54|ComponentDescription=Reverse-Polarity Schottky Diode 5A/40V|PartCount=2|DisplayModeCount=1|Location.X=350|Location.Y=890|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=ZWDASMSF
+|RECORD=14|OwnerIndex=65|OwnerPartId=1|Location.X=350|Location.Y=890|Corner.X=410|Corner.Y=910|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=65|OwnerPartId=1|Location.X=350|Location.Y=900|PinLength=20|PinConglomerate=18|Electrical=4|Name=A|Designator=A|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=65|OwnerPartId=1|Location.X=410|Location.Y=900|PinLength=20|PinConglomerate=16|Electrical=4|Name=K|Designator=K|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=65|OwnerPartId=1|Location.X=350|Location.Y=920|FontID=1|Color=8388608|Name=Designator|Text=D1|UniqueID=CRXGFHWV
+|RECORD=41|OwnerIndex=65|OwnerPartId=1|Location.X=350|Location.Y=870|FontID=1|Color=8388608|Name=Comment|Text=SS54 (5A/40V)|UniqueID=JZSWJNNL
+|RECORD=41|OwnerIndex=65|OwnerPartId=1|Location.X=350|Location.Y=890|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=DO-214AC(SMA)|UniqueID=QFZRFQOM
+|RECORD=44|OwnerIndex=65|OwnerPartId=1
+|RECORD=45|OwnerIndex=72|OwnerPartId=-1|ModelName=DO-214AC(SMA)|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=TPWZAQYV
+|RECORD=46|OwnerIndex=73|OwnerPartId=-1
+|RECORD=48|OwnerIndex=73|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=290|Y1=900|X2=330|Y2=900|UniqueID=AEVIYNBO
+|RECORD=25|Location.X=290|Location.Y=900|Orientation=0|FontID=1|Color=128|Text=12V_SW|UniqueID=DAOTSHIS
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=430|Y1=900|X2=440|Y2=900|UniqueID=KMOLRDSY
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=440|Y1=900|X2=520|Y2=900|UniqueID=RUQAOWVG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=520|Y1=900|X2=600|Y2=900|UniqueID=UOQRZVOB
+|RECORD=29|Location.X=440|Location.Y=900|Size=1|Color=128
+|RECORD=29|Location.X=520|Location.Y=900|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=440|Y1=900|X2=440|Y2=930|UniqueID=BLZXOQTW
+|RECORD=17|Location.X=440|Location.Y=930|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=12V_IN|UniqueID=EZUXSFZR
+|RECORD=1|LibReference=CAP_ELEC|ComponentDescription=12V Input Bulk Capacitor (place adjacent to D1.K / buck inputs)|PartCount=2|DisplayModeCount=1|Location.X=430|Location.Y=800|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=LDSMISTJ
+|RECORD=14|OwnerIndex=85|OwnerPartId=1|Location.X=430|Location.Y=800|Corner.X=450|Corner.Y=840|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=85|OwnerPartId=1|Location.X=440|Location.Y=840|PinLength=20|PinConglomerate=17|Electrical=4|Name=+|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=85|OwnerPartId=1|Location.X=440|Location.Y=800|PinLength=20|PinConglomerate=19|Electrical=4|Name=-|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=85|OwnerPartId=1|Location.X=450|Location.Y=830|FontID=1|Color=8388608|Name=Designator|Text=C2|UniqueID=SJYRBZHS
+|RECORD=41|OwnerIndex=85|OwnerPartId=1|Location.X=450|Location.Y=810|FontID=1|Color=8388608|Name=Comment|Text=470uF/25V|UniqueID=VVWWGISB
+|RECORD=41|OwnerIndex=85|OwnerPartId=1|Location.X=430|Location.Y=800|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=CAP_ELEC_D8_P3.5_THT|UniqueID=CMKVVWNH
+|RECORD=44|OwnerIndex=85|OwnerPartId=1
+|RECORD=45|OwnerIndex=92|OwnerPartId=-1|ModelName=CAP_ELEC_D8_P3.5_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=JUACBIDN
+|RECORD=46|OwnerIndex=93|OwnerPartId=-1
+|RECORD=48|OwnerIndex=93|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=440|Y1=900|X2=440|Y2=860|UniqueID=MMLCGZBJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=440|Y1=780|X2=440|Y2=750|UniqueID=TINHBUXY
+|RECORD=17|Location.X=440|Location.Y=750|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=WMSINWCP
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to U2/U3 12V_IN input)|PartCount=2|DisplayModeCount=1|Location.X=510|Location.Y=800|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=DDSIWKZT
+|RECORD=14|OwnerIndex=99|OwnerPartId=1|Location.X=510|Location.Y=800|Corner.X=530|Corner.Y=840|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=99|OwnerPartId=1|Location.X=520|Location.Y=840|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=99|OwnerPartId=1|Location.X=520|Location.Y=800|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=99|OwnerPartId=1|Location.X=530|Location.Y=830|FontID=1|Color=8388608|Name=Designator|Text=C3|UniqueID=KFSFLTLS
+|RECORD=41|OwnerIndex=99|OwnerPartId=1|Location.X=530|Location.Y=810|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=NLDRIWYP
+|RECORD=41|OwnerIndex=99|OwnerPartId=1|Location.X=510|Location.Y=800|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=UTSFPVBM
+|RECORD=41|OwnerIndex=99|OwnerPartId=1|Location.X=510|Location.Y=800|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to U2/U3 12V_IN input|UniqueID=XFLFHDCV
+|RECORD=44|OwnerIndex=99|OwnerPartId=1
+|RECORD=45|OwnerIndex=107|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=EIROUXER
+|RECORD=46|OwnerIndex=108|OwnerPartId=-1
+|RECORD=48|OwnerIndex=108|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=520|Y1=900|X2=520|Y2=860|UniqueID=LSGAOODV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=520|Y1=780|X2=520|Y2=750|UniqueID=OWPTBWOL
+|RECORD=17|Location.X=520|Location.Y=750|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=VIGJYWPX
+|RECORD=1|LibReference=RES_0805|ComponentDescription=12V Power Indicator Limiting Resistor|PartCount=2|DisplayModeCount=1|Location.X=590|Location.Y=830|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=CHPNRPKB
+|RECORD=14|OwnerIndex=114|OwnerPartId=1|Location.X=590|Location.Y=830|Corner.X=610|Corner.Y=870|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=114|OwnerPartId=1|Location.X=600|Location.Y=870|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=114|OwnerPartId=1|Location.X=600|Location.Y=830|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=114|OwnerPartId=1|Location.X=610|Location.Y=860|FontID=1|Color=8388608|Name=Designator|Text=R9|UniqueID=FLXNBVAX
+|RECORD=41|OwnerIndex=114|OwnerPartId=1|Location.X=610|Location.Y=840|FontID=1|Color=8388608|Name=Comment|Text=10k|UniqueID=MPYXWJTI
+|RECORD=41|OwnerIndex=114|OwnerPartId=1|Location.X=590|Location.Y=830|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=PBDSLYFE
+|RECORD=44|OwnerIndex=114|OwnerPartId=1
+|RECORD=45|OwnerIndex=121|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=WBOHISEI
+|RECORD=46|OwnerIndex=122|OwnerPartId=-1
+|RECORD=48|OwnerIndex=122|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=600|Y1=900|X2=600|Y2=890|UniqueID=DQZROATN
+|RECORD=1|LibReference=LED_0805|ComponentDescription=12V Input Power Indicator LED|PartCount=2|DisplayModeCount=1|Location.X=590|Location.Y=750|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=GEUXMMSV
+|RECORD=14|OwnerIndex=126|OwnerPartId=1|Location.X=590|Location.Y=750|Corner.X=610|Corner.Y=780|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=126|OwnerPartId=1|Location.X=600|Location.Y=780|PinLength=20|PinConglomerate=17|Electrical=4|Name=A|Designator=A|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=126|OwnerPartId=1|Location.X=600|Location.Y=750|PinLength=20|PinConglomerate=19|Electrical=4|Name=K|Designator=K|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=126|OwnerPartId=1|Location.X=610|Location.Y=770|FontID=1|Color=8388608|Name=Designator|Text=LED1|UniqueID=NMEJKHKE
+|RECORD=41|OwnerIndex=126|OwnerPartId=1|Location.X=610|Location.Y=750|FontID=1|Color=8388608|Name=Comment|Text=LED_GREEN|UniqueID=UCHFAKVZ
+|RECORD=41|OwnerIndex=126|OwnerPartId=1|Location.X=590|Location.Y=750|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=XYHZYEIB
+|RECORD=44|OwnerIndex=126|OwnerPartId=1
+|RECORD=45|OwnerIndex=133|OwnerPartId=-1|ModelName=0805_LED|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=EJJHZPZV
+|RECORD=46|OwnerIndex=134|OwnerPartId=-1
+|RECORD=48|OwnerIndex=134|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=600|Y1=810|X2=600|Y2=800|UniqueID=HJDUDNUD
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=600|Y1=730|X2=600|Y2=710|UniqueID=OLRGFBKP
+|RECORD=17|Location.X=600|Location.Y=710|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=VVRPOGJH
+|RECORD=1|LibReference=XL4015_5A_Module|ComponentDescription=6.0V High-Current Servo Buck Module (adjust to 6.0V before servo connect)|PartCount=2|DisplayModeCount=1|Location.X=110|Location.Y=490|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=YHSFKTVE
+|RECORD=14|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=490|Corner.X=210|Corner.Y=610|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=580|PinLength=20|PinConglomerate=26|Electrical=4|Name=IN+|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=520|PinLength=20|PinConglomerate=26|Electrical=4|Name=IN-|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=140|OwnerPartId=1|Location.X=210|Location.Y=580|PinLength=20|PinConglomerate=24|Electrical=4|Name=OUT+|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=140|OwnerPartId=1|Location.X=210|Location.Y=520|PinLength=20|PinConglomerate=24|Electrical=4|Name=OUT-|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=620|FontID=1|Color=8388608|Name=Designator|Text=U2|UniqueID=FOXJVCQW
+|RECORD=41|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=470|FontID=1|Color=8388608|Name=Comment|Text=XL4015_5A_Module|UniqueID=IWECIQTW
+|RECORD=41|OwnerIndex=140|OwnerPartId=1|Location.X=110|Location.Y=490|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=MOD_XL4015_4P_THT|UniqueID=POAJDBMO
+|RECORD=44|OwnerIndex=140|OwnerPartId=1
+|RECORD=45|OwnerIndex=149|OwnerPartId=-1|ModelName=MOD_XL4015_4P_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=WGYQKPYS
+|RECORD=46|OwnerIndex=150|OwnerPartId=-1
+|RECORD=48|OwnerIndex=150|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=90|Y1=580|X2=70|Y2=580|UniqueID=ZWRVAECV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=70|Y1=580|X2=70|Y2=600|UniqueID=GBEGLFKA
+|RECORD=17|Location.X=70|Location.Y=600|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=12V_IN|UniqueID=NTMVOVYH
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=90|Y1=520|X2=70|Y2=520|UniqueID=QLKKEOLQ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=70|Y1=520|X2=70|Y2=490|UniqueID=XJYJSZAV
+|RECORD=17|Location.X=70|Location.Y=490|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=AIZFVCIE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=230|Y1=520|X2=240|Y2=520|UniqueID=HKODEBPW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=240|Y1=520|X2=240|Y2=490|UniqueID=OWWNYYHB
+|RECORD=17|Location.X=240|Location.Y=490|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=RIKYSPHJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=230|Y1=580|X2=270|Y2=580|UniqueID=YMGQWIFC
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=270|Y1=580|X2=410|Y2=580|UniqueID=FFVBMAER
+|RECORD=29|Location.X=270|Location.Y=580|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=270|Y1=580|X2=270|Y2=610|UniqueID=IVZDTXWT
+|RECORD=17|Location.X=270|Location.Y=610|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_RAW|UniqueID=PPZQWVNP
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to U2 XL4015 6V_RAW output)|PartCount=2|DisplayModeCount=1|Location.X=260|Location.Y=490|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=SREDHEQN
+|RECORD=14|OwnerIndex=167|OwnerPartId=1|Location.X=260|Location.Y=490|Corner.X=280|Corner.Y=530|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=167|OwnerPartId=1|Location.X=270|Location.Y=530|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=167|OwnerPartId=1|Location.X=270|Location.Y=490|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=167|OwnerPartId=1|Location.X=280|Location.Y=520|FontID=1|Color=8388608|Name=Designator|Text=C4|UniqueID=ZLMSAWUK
+|RECORD=41|OwnerIndex=167|OwnerPartId=1|Location.X=280|Location.Y=500|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=GMRMRCJI
+|RECORD=41|OwnerIndex=167|OwnerPartId=1|Location.X=260|Location.Y=490|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=JSRWFMET
+|RECORD=41|OwnerIndex=167|OwnerPartId=1|Location.X=260|Location.Y=490|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to U2 XL4015 6V_RAW output|UniqueID=QKPSYXEV
+|RECORD=44|OwnerIndex=167|OwnerPartId=1
+|RECORD=45|OwnerIndex=175|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=TEJILKJU
+|RECORD=46|OwnerIndex=176|OwnerPartId=-1
+|RECORD=48|OwnerIndex=176|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=270|Y1=580|X2=270|Y2=550|UniqueID=AVRJITMP
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=270|Y1=470|X2=270|Y2=450|UniqueID=HXZQHURH
+|RECORD=17|Location.X=270|Location.Y=450|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=KZSAKWYP
+|RECORD=1|LibReference=INA219_Module|ComponentDescription=INA219 I2C Current/Power Monitor (5.08mm terminal pads in parallel with VIN+/VIN-)|PartCount=2|DisplayModeCount=1|Location.X=430|Location.Y=460|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=RFJSHTOY
+|RECORD=14|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=460|Corner.X=530|Corner.Y=610|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=580|PinLength=20|PinConglomerate=26|Electrical=4|Name=VIN+|Designator=6|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=540|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=500|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=530|Location.Y=580|PinLength=20|PinConglomerate=24|Electrical=4|Name=VIN-|Designator=5|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=530|Location.Y=530|PinLength=20|PinConglomerate=24|Electrical=4|Name=SCL|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=182|OwnerPartId=1|Location.X=530|Location.Y=490|PinLength=20|PinConglomerate=24|Electrical=4|Name=SDA|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=620|FontID=1|Color=8388608|Name=Designator|Text=U4|UniqueID=YDZBKOOI
+|RECORD=41|OwnerIndex=182|OwnerPartId=1|Location.X=440|Location.Y=430|FontID=1|Color=8388608|Name=Comment|Text=INA219_Module|UniqueID=BAABVNTX
+|RECORD=41|OwnerIndex=182|OwnerPartId=1|Location.X=430|Location.Y=460|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=MOD_INA219_6P_TERM_THT|UniqueID=IWPLPBQM
+|RECORD=44|OwnerIndex=182|OwnerPartId=1
+|RECORD=45|OwnerIndex=193|OwnerPartId=-1|ModelName=MOD_INA219_6P_TERM_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=LAFNYGOJ
+|RECORD=46|OwnerIndex=194|OwnerPartId=-1
+|RECORD=48|OwnerIndex=194|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=410|Y1=540|X2=340|Y2=540|UniqueID=SGCQYFLE
+|RECORD=29|Location.X=340|Location.Y=540|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=340|Y1=540|X2=340|Y2=560|UniqueID=ZAJPBTDF
+|RECORD=17|Location.X=340|Location.Y=560|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=CLZFJSKE
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to U4 INA219 VCC (+3V3))|PartCount=2|DisplayModeCount=1|Location.X=330|Location.Y=450|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=JDKPNZRL
+|RECORD=14|OwnerIndex=201|OwnerPartId=1|Location.X=330|Location.Y=450|Corner.X=350|Corner.Y=490|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=201|OwnerPartId=1|Location.X=340|Location.Y=490|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=201|OwnerPartId=1|Location.X=340|Location.Y=450|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=201|OwnerPartId=1|Location.X=350|Location.Y=480|FontID=1|Color=8388608|Name=Designator|Text=C11|UniqueID=MNLXEIPP
+|RECORD=41|OwnerIndex=201|OwnerPartId=1|Location.X=350|Location.Y=460|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=TJWHFQFP
+|RECORD=41|OwnerIndex=201|OwnerPartId=1|Location.X=330|Location.Y=450|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=AQAQFLRA
+|RECORD=41|OwnerIndex=201|OwnerPartId=1|Location.X=330|Location.Y=450|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to U4 INA219 VCC (+3V3)|UniqueID=DERCIOTN
+|RECORD=44|OwnerIndex=201|OwnerPartId=1
+|RECORD=45|OwnerIndex=209|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=KYPRCTXP
+|RECORD=46|OwnerIndex=210|OwnerPartId=-1
+|RECORD=48|OwnerIndex=210|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=340|Y1=540|X2=340|Y2=510|UniqueID=RWUSSDXS
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=340|Y1=430|X2=340|Y2=410|UniqueID=UIYLNMFM
+|RECORD=17|Location.X=340|Location.Y=410|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=BVFYTPNY
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=410|Y1=500|X2=410|Y2=470|UniqueID=EJHKAIMN
+|RECORD=17|Location.X=410|Location.Y=470|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=LVQXLEWW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=550|Y1=580|X2=580|Y2=580|UniqueID=SVRNMOOK
+|RECORD=17|Location.X=580|Location.Y=580|Orientation=0|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_SERVO|UniqueID=VVBBGVQY
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=550|Y1=530|X2=580|Y2=530|UniqueID=CEHAZUDX
+|RECORD=25|Location.X=550|Location.Y=530|Orientation=0|FontID=1|Color=128|Text=I2C1_SCL|UniqueID=JWCVPDIW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=550|Y1=490|X2=580|Y2=490|UniqueID=MUQERUZX
+|RECORD=25|Location.X=550|Location.Y=490|Orientation=0|FontID=1|Color=128|Text=I2C1_SDA|UniqueID=TWVBWXOL
+|RECORD=1|LibReference=Mini360_5V_Module|ComponentDescription=5.0V Logic Buck Module (Mini360 / LM2596 wire-compat)|PartCount=2|DisplayModeCount=1|Location.X=110|Location.Y=240|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=WADUUECC
+|RECORD=14|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=240|Corner.X=210|Corner.Y=360|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=330|PinLength=20|PinConglomerate=26|Electrical=4|Name=IN+|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=270|PinLength=20|PinConglomerate=26|Electrical=4|Name=IN-|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=224|OwnerPartId=1|Location.X=210|Location.Y=330|PinLength=20|PinConglomerate=24|Electrical=4|Name=OUT+|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=224|OwnerPartId=1|Location.X=210|Location.Y=270|PinLength=20|PinConglomerate=24|Electrical=4|Name=OUT-|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=370|FontID=1|Color=8388608|Name=Designator|Text=U3|UniqueID=DDTJPACE
+|RECORD=41|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=220|FontID=1|Color=8388608|Name=Comment|Text=Mini360_5V_Module|UniqueID=KBPPPRCL
+|RECORD=41|OwnerIndex=224|OwnerPartId=1|Location.X=110|Location.Y=240|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=MOD_Mini360_4P_THT|UniqueID=NRPTDSGD
+|RECORD=44|OwnerIndex=224|OwnerPartId=1
+|RECORD=45|OwnerIndex=233|OwnerPartId=-1|ModelName=MOD_Mini360_4P_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=UDPHJZFE
+|RECORD=46|OwnerIndex=234|OwnerPartId=-1
+|RECORD=48|OwnerIndex=234|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=90|Y1=330|X2=70|Y2=330|UniqueID=XJCQTPPL
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=70|Y1=330|X2=70|Y2=350|UniqueID=EAGCBCLO
+|RECORD=17|Location.X=70|Location.Y=350|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=12V_IN|UniqueID=LQAJMJVE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=90|Y1=270|X2=70|Y2=270|UniqueID=OIPOZVQF
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=70|Y1=270|X2=70|Y2=240|UniqueID=VATJQJEU
+|RECORD=17|Location.X=70|Location.Y=240|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=CXKDDIVA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=230|Y1=270|X2=240|Y2=270|UniqueID=FFHCNYPB
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=240|Y1=270|X2=240|Y2=240|UniqueID=MPPOPEMB
+|RECORD=17|Location.X=240|Location.Y=240|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=PJEXXTQF
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=230|Y1=330|X2=280|Y2=330|UniqueID=WLWLMUAV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=280|Y1=330|X2=370|Y2=330|UniqueID=DWLQCRCU
+|RECORD=29|Location.X=280|Location.Y=330|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=280|Y1=330|X2=280|Y2=360|UniqueID=GINTYNRH
+|RECORD=17|Location.X=280|Location.Y=360|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+5V|UniqueID=NSWHZMHS
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to U3 Mini360 +5V output)|PartCount=2|DisplayModeCount=1|Location.X=270|Location.Y=240|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=USSQDRJJ
+|RECORD=14|OwnerIndex=251|OwnerPartId=1|Location.X=270|Location.Y=240|Corner.X=290|Corner.Y=280|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=251|OwnerPartId=1|Location.X=280|Location.Y=280|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=251|OwnerPartId=1|Location.X=280|Location.Y=240|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=251|OwnerPartId=1|Location.X=290|Location.Y=270|FontID=1|Color=8388608|Name=Designator|Text=C7|UniqueID=XGHRABCB
+|RECORD=41|OwnerIndex=251|OwnerPartId=1|Location.X=290|Location.Y=250|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=EXXERFPR
+|RECORD=41|OwnerIndex=251|OwnerPartId=1|Location.X=270|Location.Y=240|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=HZELZOVL
+|RECORD=41|OwnerIndex=251|OwnerPartId=1|Location.X=270|Location.Y=240|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to U3 Mini360 +5V output|UniqueID=OVNAUNVN
+|RECORD=44|OwnerIndex=251|OwnerPartId=1
+|RECORD=45|OwnerIndex=259|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=VJIHEOSL
+|RECORD=46|OwnerIndex=260|OwnerPartId=-1
+|RECORD=48|OwnerIndex=260|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=280|Y1=330|X2=280|Y2=300|UniqueID=YPZSCDNA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=280|Y1=220|X2=280|Y2=200|UniqueID=FGKMUQMZ
+|RECORD=17|Location.X=280|Location.Y=200|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=IOREFQLO
+|RECORD=1|LibReference=RES_0805|ComponentDescription=5V Power Indicator Current-Limiting Resistor|PartCount=2|DisplayModeCount=1|Location.X=360|Location.Y=250|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=PQKZUIEE
+|RECORD=14|OwnerIndex=266|OwnerPartId=1|Location.X=360|Location.Y=250|Corner.X=380|Corner.Y=290|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=266|OwnerPartId=1|Location.X=370|Location.Y=290|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=266|OwnerPartId=1|Location.X=370|Location.Y=250|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=266|OwnerPartId=1|Location.X=380|Location.Y=280|FontID=1|Color=8388608|Name=Designator|Text=R3|UniqueID=WUQYSFFZ
+|RECORD=41|OwnerIndex=266|OwnerPartId=1|Location.X=380|Location.Y=260|FontID=1|Color=8388608|Name=Comment|Text=1k|UniqueID=ZMZKVIEE
+|RECORD=41|OwnerIndex=266|OwnerPartId=1|Location.X=360|Location.Y=250|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=GJNDKZWO
+|RECORD=44|OwnerIndex=266|OwnerPartId=1
+|RECORD=45|OwnerIndex=273|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=NREBLWBR
+|RECORD=46|OwnerIndex=274|OwnerPartId=-1
+|RECORD=48|OwnerIndex=274|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=370|Y1=330|X2=370|Y2=310|UniqueID=QNGNDDJF
+|RECORD=1|LibReference=LED_0805|ComponentDescription=5V Logic Power Indicator LED|PartCount=2|DisplayModeCount=1|Location.X=360|Location.Y=170|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=XBNQWZYZ
+|RECORD=14|OwnerIndex=278|OwnerPartId=1|Location.X=360|Location.Y=170|Corner.X=380|Corner.Y=200|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=278|OwnerPartId=1|Location.X=370|Location.Y=200|PinLength=20|PinConglomerate=17|Electrical=4|Name=A|Designator=A|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=278|OwnerPartId=1|Location.X=370|Location.Y=170|PinLength=20|PinConglomerate=19|Electrical=4|Name=K|Designator=K|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=278|OwnerPartId=1|Location.X=380|Location.Y=190|FontID=1|Color=8388608|Name=Designator|Text=LED2|UniqueID=AMAHXHXB
+|RECORD=41|OwnerIndex=278|OwnerPartId=1|Location.X=380|Location.Y=170|FontID=1|Color=8388608|Name=Comment|Text=LED_GREEN|UniqueID=HAEUKJUS
+|RECORD=41|OwnerIndex=278|OwnerPartId=1|Location.X=360|Location.Y=170|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=OKJKLOPX
+|RECORD=44|OwnerIndex=278|OwnerPartId=1
+|RECORD=45|OwnerIndex=285|OwnerPartId=-1|ModelName=0805_LED|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=RUFACUZL
+|RECORD=46|OwnerIndex=286|OwnerPartId=-1
+|RECORD=48|OwnerIndex=286|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=370|Y1=230|X2=370|Y2=220|UniqueID=YAZKXRXH
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=370|Y1=150|X2=370|Y2=130|UniqueID=BHAVWRCI
+|RECORD=17|Location.X=370|Location.Y=130|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=INQYVCSB
+|RECORD=1|LibReference=RES_0805|ComponentDescription=KEY_MODE Pull-up Resistor to +3V3|PartCount=2|DisplayModeCount=1|Location.X=470|Location.Y=290|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=PDKMCGDS
+|RECORD=14|OwnerIndex=292|OwnerPartId=1|Location.X=470|Location.Y=290|Corner.X=490|Corner.Y=330|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=292|OwnerPartId=1|Location.X=480|Location.Y=330|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=292|OwnerPartId=1|Location.X=480|Location.Y=290|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=292|OwnerPartId=1|Location.X=490|Location.Y=320|FontID=1|Color=8388608|Name=Designator|Text=R7|UniqueID=SBDFWPYM
+|RECORD=41|OwnerIndex=292|OwnerPartId=1|Location.X=490|Location.Y=300|FontID=1|Color=8388608|Name=Comment|Text=10k|UniqueID=ZXPOIFER
+|RECORD=41|OwnerIndex=292|OwnerPartId=1|Location.X=470|Location.Y=290|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=GUOXRWTK
+|RECORD=44|OwnerIndex=292|OwnerPartId=1
+|RECORD=45|OwnerIndex=299|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=JMRMWIKZ
+|RECORD=46|OwnerIndex=300|OwnerPartId=-1
+|RECORD=48|OwnerIndex=300|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=480|Y1=350|X2=480|Y2=370|UniqueID=QUPUDQND
+|RECORD=17|Location.X=480|Location.Y=370|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=TEKRSAWB
+|RECORD=1|LibReference=SW_TACT|ComponentDescription=Mode Toggle Tactile Switch|PartCount=2|DisplayModeCount=1|Location.X=470|Location.Y=180|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=ANEIWLCT
+|RECORD=14|OwnerIndex=305|OwnerPartId=1|Location.X=470|Location.Y=180|Corner.X=490|Corner.Y=220|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=305|OwnerPartId=1|Location.X=480|Location.Y=220|PinLength=20|PinConglomerate=17|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=305|OwnerPartId=1|Location.X=480|Location.Y=180|PinLength=20|PinConglomerate=19|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=305|OwnerPartId=1|Location.X=490|Location.Y=210|FontID=1|Color=8388608|Name=Designator|Text=SW2|UniqueID=HFZHRPXZ
+|RECORD=41|OwnerIndex=305|OwnerPartId=1|Location.X=490|Location.Y=190|FontID=1|Color=8388608|Name=Comment|Text=KEY_MODE (6x6mm)|UniqueID=KHAEUXMU
+|RECORD=41|OwnerIndex=305|OwnerPartId=1|Location.X=470|Location.Y=180|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=SW_TACT_6x6mm_THT|UniqueID=RJMSQFSA
+|RECORD=44|OwnerIndex=305|OwnerPartId=1
+|RECORD=45|OwnerIndex=312|OwnerPartId=-1|ModelName=SW_TACT_6x6mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=YTGTUOGK
+|RECORD=46|OwnerIndex=313|OwnerPartId=-1
+|RECORD=48|OwnerIndex=313|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=480|Y1=270|X2=480|Y2=260|UniqueID=BMTZCRDP
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=480|Y1=260|X2=480|Y2=240|UniqueID=IQVEPWWF
+|RECORD=29|Location.X=480|Location.Y=260|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=480|Y1=260|X2=430|Y2=260|UniqueID=LQEHVEPO
+|RECORD=25|Location.X=430|Location.Y=260|Orientation=0|FontID=1|Color=128|Text=KEY_MODE|UniqueID=SSRVGODX
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=480|Y1=160|X2=480|Y2=140|UniqueID=ZWNGNDQZ
+|RECORD=17|Location.X=480|Location.Y=140|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=CXSPWKDO
+|RECORD=1|LibReference=RES_0805|ComponentDescription=KEY_ESTOP Pull-up Resistor to +3V3|PartCount=2|DisplayModeCount=1|Location.X=610|Location.Y=290|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=JTTBXJXT
+|RECORD=14|OwnerIndex=323|OwnerPartId=1|Location.X=610|Location.Y=290|Corner.X=630|Corner.Y=330|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=323|OwnerPartId=1|Location.X=620|Location.Y=330|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=323|OwnerPartId=1|Location.X=620|Location.Y=290|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=323|OwnerPartId=1|Location.X=630|Location.Y=320|FontID=1|Color=8388608|Name=Designator|Text=R8|UniqueID=MDDRGPPU
+|RECORD=41|OwnerIndex=323|OwnerPartId=1|Location.X=630|Location.Y=300|FontID=1|Color=8388608|Name=Comment|Text=10k|UniqueID=TNNQWDWF
+|RECORD=41|OwnerIndex=323|OwnerPartId=1|Location.X=610|Location.Y=290|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=AABOFUET
+|RECORD=44|OwnerIndex=323|OwnerPartId=1
+|RECORD=45|OwnerIndex=330|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=DSHNTHCF
+|RECORD=46|OwnerIndex=331|OwnerPartId=-1
+|RECORD=48|OwnerIndex=331|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=620|Y1=350|X2=620|Y2=370|UniqueID=KQKDLIMA
+|RECORD=17|Location.X=620|Location.Y=370|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=RQIYNDXH
+|RECORD=1|LibReference=SW_TACT|ComponentDescription=Emergency Stop / Reset Tactile Switch|PartCount=2|DisplayModeCount=1|Location.X=610|Location.Y=180|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=UQBVRIWD
+|RECORD=14|OwnerIndex=336|OwnerPartId=1|Location.X=610|Location.Y=180|Corner.X=630|Corner.Y=220|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=336|OwnerPartId=1|Location.X=620|Location.Y=220|PinLength=20|PinConglomerate=17|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=336|OwnerPartId=1|Location.X=620|Location.Y=180|PinLength=20|PinConglomerate=19|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=336|OwnerPartId=1|Location.X=630|Location.Y=210|FontID=1|Color=8388608|Name=Designator|Text=SW3|UniqueID=BBUGBPRN
+|RECORD=41|OwnerIndex=336|OwnerPartId=1|Location.X=630|Location.Y=190|FontID=1|Color=8388608|Name=Comment|Text=KEY_ESTOP (6x6mm)|UniqueID=EPXIPZPZ
+|RECORD=41|OwnerIndex=336|OwnerPartId=1|Location.X=610|Location.Y=180|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=SW_TACT_6x6mm_THT|UniqueID=LBPSRRRO
+|RECORD=44|OwnerIndex=336|OwnerPartId=1
+|RECORD=45|OwnerIndex=343|OwnerPartId=-1|ModelName=SW_TACT_6x6mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=SXDMENHQ
+|RECORD=46|OwnerIndex=344|OwnerPartId=-1
+|RECORD=48|OwnerIndex=344|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=620|Y1=270|X2=620|Y2=260|UniqueID=VLPGQRTE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=620|Y1=260|X2=620|Y2=240|UniqueID=CSRHZNSR
+|RECORD=29|Location.X=620|Location.Y=260|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=620|Y1=260|X2=560|Y2=260|UniqueID=FWOUEHVW
+|RECORD=25|Location.X=560|Location.Y=260|Orientation=0|FontID=1|Color=128|Text=KEY_ESTOP|UniqueID=MAZNXVZM
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=620|Y1=160|X2=620|Y2=140|UniqueID=TKGDYGSE
+|RECORD=17|Location.X=620|Location.Y=140|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=WAIDMLWZ
+|RECORD=1|LibReference=RES_0805|ComponentDescription=Fault Indicator Current-Limiting Resistor|PartCount=2|DisplayModeCount=1|Location.X=750|Location.Y=290|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=DFFKSKCT
+|RECORD=14|OwnerIndex=354|OwnerPartId=1|Location.X=750|Location.Y=290|Corner.X=770|Corner.Y=330|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=354|OwnerPartId=1|Location.X=760|Location.Y=330|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=354|OwnerPartId=1|Location.X=760|Location.Y=290|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=354|OwnerPartId=1|Location.X=770|Location.Y=320|FontID=1|Color=8388608|Name=Designator|Text=R4|UniqueID=KTHVCIGA
+|RECORD=41|OwnerIndex=354|OwnerPartId=1|Location.X=770|Location.Y=300|FontID=1|Color=8388608|Name=Comment|Text=1k|UniqueID=NXXROIZJ
+|RECORD=41|OwnerIndex=354|OwnerPartId=1|Location.X=750|Location.Y=290|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=UVLKQFRI
+|RECORD=44|OwnerIndex=354|OwnerPartId=1
+|RECORD=45|OwnerIndex=361|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=XVZPKDWQ
+|RECORD=46|OwnerIndex=362|OwnerPartId=-1
+|RECORD=48|OwnerIndex=362|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=760|Y1=350|X2=760|Y2=370|UniqueID=EADMIWEE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=760|Y1=370|X2=700|Y2=370|UniqueID=LAZMILQO
+|RECORD=25|Location.X=700|Location.Y=370|Orientation=0|FontID=1|Color=128|Text=LED_FAULT|UniqueID=OSVUPXHO
+|RECORD=1|LibReference=LED_0805|ComponentDescription=Fault / Overcurrent Indicator LED (PB12)|PartCount=2|DisplayModeCount=1|Location.X=750|Location.Y=190|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=VYMFMUAE
+|RECORD=14|OwnerIndex=368|OwnerPartId=1|Location.X=750|Location.Y=190|Corner.X=770|Corner.Y=220|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=368|OwnerPartId=1|Location.X=760|Location.Y=220|PinLength=20|PinConglomerate=17|Electrical=4|Name=A|Designator=A|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=368|OwnerPartId=1|Location.X=760|Location.Y=190|PinLength=20|PinConglomerate=19|Electrical=4|Name=K|Designator=K|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=368|OwnerPartId=1|Location.X=770|Location.Y=210|FontID=1|Color=8388608|Name=Designator|Text=LED3|UniqueID=CHNXBUEJ
+|RECORD=41|OwnerIndex=368|OwnerPartId=1|Location.X=770|Location.Y=190|FontID=1|Color=8388608|Name=Comment|Text=LED_RED|UniqueID=FVKXJKZI
+|RECORD=41|OwnerIndex=368|OwnerPartId=1|Location.X=750|Location.Y=190|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=MTANMATD
+|RECORD=44|OwnerIndex=368|OwnerPartId=1
+|RECORD=45|OwnerIndex=375|OwnerPartId=-1|ModelName=0805_LED|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=PXWBWSYN
+|RECORD=46|OwnerIndex=376|OwnerPartId=-1
+|RECORD=48|OwnerIndex=376|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=760|Y1=270|X2=760|Y2=240|UniqueID=WPVEIMFJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=760|Y1=170|X2=760|Y2=140|UniqueID=DSYQUAVV
+|RECORD=17|Location.X=760|Location.Y=140|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=GOFLNWGU
+|RECORD=1|LibReference=STM32F401CCU6_BlackPill_L|ComponentDescription=STM32F401CCU6 BlackPill Carrier Female Header (Left 20P)|PartCount=2|DisplayModeCount=1|Location.X=750|Location.Y=500|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=NMYALTHD
+|RECORD=14|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=500|Corner.X=830|Corner.Y=920|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=900|PinLength=20|PinConglomerate=26|Electrical=4|Name=VBAT|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=880|PinLength=20|PinConglomerate=26|Electrical=4|Name=PC13|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=860|PinLength=20|PinConglomerate=26|Electrical=4|Name=PC14|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=840|PinLength=20|PinConglomerate=26|Electrical=4|Name=PC15|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=820|PinLength=20|PinConglomerate=26|Electrical=4|Name=NRST|Designator=5|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=800|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA0|Designator=6|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=780|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA1|Designator=7|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=760|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA2|Designator=8|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=740|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA3|Designator=9|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=720|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA4|Designator=10|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=700|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA5|Designator=11|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=680|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA6|Designator=12|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=660|PinLength=20|PinConglomerate=26|Electrical=4|Name=PA7|Designator=13|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=640|PinLength=20|PinConglomerate=26|Electrical=4|Name=PB0|Designator=14|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=620|PinLength=20|PinConglomerate=26|Electrical=4|Name=PB1|Designator=15|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=600|PinLength=20|PinConglomerate=26|Electrical=4|Name=PB2|Designator=16|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=580|PinLength=20|PinConglomerate=26|Electrical=4|Name=PB10|Designator=17|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=560|PinLength=20|PinConglomerate=26|Electrical=4|Name=3V3|Designator=18|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=540|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=19|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=520|PinLength=20|PinConglomerate=26|Electrical=4|Name=5V|Designator=20|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=930|FontID=1|Color=8388608|Name=Designator|Text=U1_L|UniqueID=QQJARQMM
+|RECORD=41|OwnerIndex=382|OwnerPartId=1|Location.X=710|Location.Y=480|FontID=1|Color=8388608|Name=Comment|Text=STM32F401CCU6_BlackPill|UniqueID=XOORBUWX
+|RECORD=41|OwnerIndex=382|OwnerPartId=1|Location.X=750|Location.Y=500|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x20_2.54mm_THT|UniqueID=ENLAGNBA
+|RECORD=44|OwnerIndex=382|OwnerPartId=1
+|RECORD=45|OwnerIndex=407|OwnerPartId=-1|ModelName=HDR-1x20_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=HPQQFNAQ
+|RECORD=46|OwnerIndex=408|OwnerPartId=-1
+|RECORD=48|OwnerIndex=408|OwnerPartId=-1
+|RECORD=43|Location.X=730|Location.Y=900|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=ODLMWHYP
+|RECORD=43|Location.X=730|Location.Y=880|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=VVTXCAFF
+|RECORD=43|Location.X=730|Location.Y=860|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=YRNHVMNI
+|RECORD=43|Location.X=730|Location.Y=840|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=FMGRTRKC
+|RECORD=43|Location.X=730|Location.Y=820|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=ISSPFFFQ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=800|X2=670|Y2=800|UniqueID=POAMNSLN
+|RECORD=25|Location.X=670|Location.Y=800|Orientation=0|FontID=1|Color=128|Text=PWM_YAW_MCU|UniqueID=WWSWJSAH
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=780|X2=670|Y2=780|UniqueID=ZSFZYJLR
+|RECORD=25|Location.X=670|Location.Y=780|Orientation=0|FontID=1|Color=128|Text=PWM_PITCH_MCU|UniqueID=GHBUYIPC
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=760|X2=670|Y2=760|UniqueID=NFHRQWBZ
+|RECORD=25|Location.X=670|Location.Y=760|Orientation=0|FontID=1|Color=128|Text=TEL_UART2_TX|UniqueID=QVPDLQOT
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=740|X2=670|Y2=740|UniqueID=XBOJLIUU
+|RECORD=25|Location.X=670|Location.Y=740|Orientation=0|FontID=1|Color=128|Text=TEL_UART2_RX|UniqueID=ASWXWEKI
+|RECORD=43|Location.X=730|Location.Y=720|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=HGGTZTGY
+|RECORD=43|Location.X=730|Location.Y=700|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=OOKIBFBD
+|RECORD=43|Location.X=730|Location.Y=680|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=RUMPHNEX
+|RECORD=43|Location.X=730|Location.Y=660|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=YSHVWKNB
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=640|X2=670|Y2=640|UniqueID=BDTZMTJX
+|RECORD=25|Location.X=670|Location.Y=640|Orientation=0|FontID=1|Color=128|Text=KEY_MODE|UniqueID=IVHHROKU
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=620|X2=670|Y2=620|UniqueID=PLJCHNTT
+|RECORD=25|Location.X=670|Location.Y=620|Orientation=0|FontID=1|Color=128|Text=KEY_ESTOP|UniqueID=STHNDBHV
+|RECORD=43|Location.X=730|Location.Y=600|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=ZRTDQWSC
+|RECORD=43|Location.X=730|Location.Y=580|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=GIXFGWWA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=560|X2=670|Y2=560|UniqueID=JOZGOBEP
+|RECORD=17|Location.X=670|Location.Y=560|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=QIIVTBFG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=540|X2=640|Y2=540|UniqueID=TSEWPCIJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=640|Y1=540|X2=640|Y2=500|UniqueID=ATYOXNAW
+|RECORD=17|Location.X=640|Location.Y=500|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=HNCEXXYM
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=730|Y1=520|X2=690|Y2=520|UniqueID=KLDRVFAP
+|RECORD=17|Location.X=690|Location.Y=520|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+5V|UniqueID=RTYLDGCM
+|RECORD=1|LibReference=STM32F401CCU6_BlackPill_R|ComponentDescription=STM32F401CCU6 BlackPill Carrier Female Header (Right 20P)|PartCount=2|DisplayModeCount=1|Location.X=890|Location.Y=500|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=UZVASDUZ
+|RECORD=14|OwnerIndex=441|OwnerPartId=1|Location.X=890|Location.Y=500|Corner.X=970|Corner.Y=920|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=900|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB9|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=880|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB8|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=860|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB7|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=840|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB6|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=820|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB5|Designator=5|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=800|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB4|Designator=6|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=780|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB3|Designator=7|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=760|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA15|Designator=8|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=740|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA12|Designator=9|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=720|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA11|Designator=10|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=700|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA10|Designator=11|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=680|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA9|Designator=12|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=660|PinLength=20|PinConglomerate=24|Electrical=4|Name=PA8|Designator=13|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=640|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB15|Designator=14|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=620|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB14|Designator=15|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=600|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB13|Designator=16|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=580|PinLength=20|PinConglomerate=24|Electrical=4|Name=PB12|Designator=17|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=560|PinLength=20|PinConglomerate=24|Electrical=4|Name=3V3|Designator=18|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=540|PinLength=20|PinConglomerate=24|Electrical=4|Name=GND|Designator=19|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=441|OwnerPartId=1|Location.X=970|Location.Y=520|PinLength=20|PinConglomerate=24|Electrical=4|Name=5V|Designator=20|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=441|OwnerPartId=1|Location.X=890|Location.Y=930|FontID=1|Color=8388608|Name=Designator|Text=U1_R|UniqueID=BCNPBNAU
+|RECORD=41|OwnerIndex=441|OwnerPartId=1|Location.X=890|Location.Y=480|FontID=1|Color=8388608|Name=Comment|Text=STM32F401CCU6_BlackPill|UniqueID=IIAPQETN
+|RECORD=41|OwnerIndex=441|OwnerPartId=1|Location.X=890|Location.Y=500|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x20_2.54mm_THT|UniqueID=LWSYDSDJ
+|RECORD=44|OwnerIndex=441|OwnerPartId=1
+|RECORD=45|OwnerIndex=466|OwnerPartId=-1|ModelName=HDR-1x20_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=SSYZZSNR
+|RECORD=46|OwnerIndex=467|OwnerPartId=-1
+|RECORD=48|OwnerIndex=467|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=900|X2=1060|Y2=900|UniqueID=ZALJUUTI
+|RECORD=25|Location.X=1000|Location.Y=900|Orientation=0|FontID=1|Color=128|Text=I2C1_SDA|UniqueID=CPNHBCDK
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=880|X2=1060|Y2=880|UniqueID=JBJCMKUP
+|RECORD=25|Location.X=1000|Location.Y=880|Orientation=0|FontID=1|Color=128|Text=I2C1_SCL|UniqueID=MDQBJFOA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=860|X2=1060|Y2=860|UniqueID=TJGKQMVL
+|RECORD=25|Location.X=1000|Location.Y=860|Orientation=0|FontID=1|Color=128|Text=VIS_UART1_RX|UniqueID=AKFWCIEO
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=840|X2=1060|Y2=840|UniqueID=DQNYWGZN
+|RECORD=25|Location.X=1000|Location.Y=840|Orientation=0|FontID=1|Color=128|Text=VIS_UART1_TX|UniqueID=KARLDEWD
+|RECORD=43|Location.X=990|Location.Y=820|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=RMTOMJVB
+|RECORD=43|Location.X=990|Location.Y=800|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=UONSBRZM
+|RECORD=43|Location.X=990|Location.Y=780|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=BBNEYFET
+|RECORD=43|Location.X=990|Location.Y=760|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=EXEWASWO
+|RECORD=43|Location.X=990|Location.Y=740|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=LTNBDSIC
+|RECORD=43|Location.X=990|Location.Y=720|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=SDGHECMC
+|RECORD=43|Location.X=990|Location.Y=700|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=VBVHOVCT
+|RECORD=43|Location.X=990|Location.Y=680|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=CGAWPBTA
+|RECORD=43|Location.X=990|Location.Y=660|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=FSRQGIBX
+|RECORD=43|Location.X=990|Location.Y=640|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=MOVQGLOY
+|RECORD=43|Location.X=990|Location.Y=620|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=TGHRIJVQ
+|RECORD=43|Location.X=990|Location.Y=600|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=WIPVNEZA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=580|X2=1060|Y2=580|UniqueID=DJCAQOGI
+|RECORD=25|Location.X=1000|Location.Y=580|Orientation=0|FontID=1|Color=128|Text=LED_FAULT|UniqueID=KRVZLPDG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=560|X2=1050|Y2=560|UniqueID=NDIEJMOQ
+|RECORD=17|Location.X=1050|Location.Y=560|Orientation=0|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=UDNDICAE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=540|X2=1080|Y2=540|UniqueID=XRGLRXAB
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1080|Y1=540|X2=1080|Y2=500|UniqueID=EGHTOHAS
+|RECORD=17|Location.X=1080|Location.Y=500|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=LWTPKAVR
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=990|Y1=520|X2=1030|Y2=520|UniqueID=OIDRCQZF
+|RECORD=17|Location.X=1030|Location.Y=520|Orientation=0|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+5V|UniqueID=VAVZTMCF
+|RECORD=1|LibReference=HDR_1x4_SWD|ComponentDescription=Carrier-side 4P SWD Header (jumper to BlackPill tail SWD; verify silkscreen order)|PartCount=2|DisplayModeCount=1|Location.X=830|Location.Y=340|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=CPEFRFRY
+|RECORD=14|OwnerIndex=499|OwnerPartId=1|Location.X=830|Location.Y=340|Corner.X=910|Corner.Y=440|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=499|OwnerPartId=1|Location.X=910|Location.Y=420|PinLength=20|PinConglomerate=24|Electrical=4|Name=3V3|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=499|OwnerPartId=1|Location.X=910|Location.Y=400|PinLength=20|PinConglomerate=24|Electrical=4|Name=SWDIO|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=499|OwnerPartId=1|Location.X=910|Location.Y=380|PinLength=20|PinConglomerate=24|Electrical=4|Name=SWCLK|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=499|OwnerPartId=1|Location.X=910|Location.Y=360|PinLength=20|PinConglomerate=24|Electrical=4|Name=GND|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=499|OwnerPartId=1|Location.X=830|Location.Y=450|FontID=1|Color=8388608|Name=Designator|Text=U1_SWD|UniqueID=FPEVVGBK
+|RECORD=41|OwnerIndex=499|OwnerPartId=1|Location.X=820|Location.Y=320|FontID=1|Color=8388608|Name=Comment|Text=BlackPill_SWD_4P|UniqueID=MHZSCNVG
+|RECORD=41|OwnerIndex=499|OwnerPartId=1|Location.X=830|Location.Y=340|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x4_2.54mm_THT|UniqueID=PPTMIUNH
+|RECORD=44|OwnerIndex=499|OwnerPartId=1
+|RECORD=45|OwnerIndex=508|OwnerPartId=-1|ModelName=HDR-1x4_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=WJTPWSBM
+|RECORD=46|OwnerIndex=509|OwnerPartId=-1
+|RECORD=48|OwnerIndex=509|OwnerPartId=-1
+|RECORD=43|Location.X=930|Location.Y=420|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=DQKLRQYG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=930|Y1=400|X2=990|Y2=400|UniqueID=GURFELRX
+|RECORD=25|Location.X=940|Location.Y=400|Orientation=0|FontID=1|Color=128|Text=SWDIO|UniqueID=NYPYFDCM
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=930|Y1=380|X2=990|Y2=380|UniqueID=QSDRUEMF
+|RECORD=25|Location.X=940|Location.Y=380|Orientation=0|FontID=1|Color=128|Text=SWCLK|UniqueID=XASGJAWQ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=930|Y1=360|X2=950|Y2=360|UniqueID=EZSCPFRS
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=950|Y1=360|X2=950|Y2=330|UniqueID=HZQEZXWA
+|RECORD=17|Location.X=950|Location.Y=330|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=OFVJMOMV
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to U1_L/U1_R BlackPill +3V3)|PartCount=2|DisplayModeCount=1|Location.X=850|Location.Y=190|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=VRSNKNGZ
+|RECORD=14|OwnerIndex=520|OwnerPartId=1|Location.X=850|Location.Y=190|Corner.X=870|Corner.Y=230|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=520|OwnerPartId=1|Location.X=860|Location.Y=230|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=520|OwnerPartId=1|Location.X=860|Location.Y=190|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=520|OwnerPartId=1|Location.X=870|Location.Y=220|FontID=1|Color=8388608|Name=Designator|Text=C9|UniqueID=YVUXVBTO
+|RECORD=41|OwnerIndex=520|OwnerPartId=1|Location.X=870|Location.Y=200|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=FWISVXWF
+|RECORD=41|OwnerIndex=520|OwnerPartId=1|Location.X=850|Location.Y=190|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=IOBFRDXU
+|RECORD=41|OwnerIndex=520|OwnerPartId=1|Location.X=850|Location.Y=190|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to U1_L/U1_R BlackPill +3V3|UniqueID=PGZNHANQ
+|RECORD=44|OwnerIndex=520|OwnerPartId=1
+|RECORD=45|OwnerIndex=528|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=WIMWWDCU
+|RECORD=46|OwnerIndex=529|OwnerPartId=-1
+|RECORD=48|OwnerIndex=529|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=860|Y1=250|X2=860|Y2=260|UniqueID=ZQBGQVBE
+|RECORD=17|Location.X=860|Location.Y=260|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=GJJAVJFV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=860|Y1=170|X2=860|Y2=150|UniqueID=JTGEMEHB
+|RECORD=17|Location.X=860|Location.Y=150|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=QNEXAZWS
+|RECORD=1|LibReference=RES_0805|ComponentDescription=I2C1_SCL Pull-up Resistor to +3V3|PartCount=2|DisplayModeCount=1|Location.X=940|Location.Y=190|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=XZHAYVAS
+|RECORD=14|OwnerIndex=536|OwnerPartId=1|Location.X=940|Location.Y=190|Corner.X=960|Corner.Y=230|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=536|OwnerPartId=1|Location.X=950|Location.Y=230|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=536|OwnerPartId=1|Location.X=950|Location.Y=190|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=536|OwnerPartId=1|Location.X=960|Location.Y=220|FontID=1|Color=8388608|Name=Designator|Text=R5|UniqueID=AEGLKVLS
+|RECORD=41|OwnerIndex=536|OwnerPartId=1|Location.X=960|Location.Y=200|FontID=1|Color=8388608|Name=Comment|Text=4.7k|UniqueID=HEUWONKG
+|RECORD=41|OwnerIndex=536|OwnerPartId=1|Location.X=940|Location.Y=190|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=OSLWCOWF
+|RECORD=44|OwnerIndex=536|OwnerPartId=1
+|RECORD=45|OwnerIndex=543|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=RWAHOJUO
+|RECORD=46|OwnerIndex=544|OwnerPartId=-1
+|RECORD=48|OwnerIndex=544|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=950|Y1=250|X2=950|Y2=260|UniqueID=YCQNRVSU
+|RECORD=17|Location.X=950|Location.Y=260|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=BPKZGPDW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=950|Y1=170|X2=950|Y2=150|UniqueID=IXRBIBSW
+|RECORD=25|Location.X=950|Location.Y=150|Orientation=0|FontID=1|Color=128|Text=I2C1_SCL|UniqueID=PNJKLHQH
+|RECORD=1|LibReference=RES_0805|ComponentDescription=I2C1_SDA Pull-up Resistor to +3V3|PartCount=2|DisplayModeCount=1|Location.X=1010|Location.Y=190|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=SHYXLDMT
+|RECORD=14|OwnerIndex=551|OwnerPartId=1|Location.X=1010|Location.Y=190|Corner.X=1030|Corner.Y=230|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=551|OwnerPartId=1|Location.X=1020|Location.Y=230|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=551|OwnerPartId=1|Location.X=1020|Location.Y=190|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=551|OwnerPartId=1|Location.X=1030|Location.Y=220|FontID=1|Color=8388608|Name=Designator|Text=R6|UniqueID=ZZYFHDAF
+|RECORD=41|OwnerIndex=551|OwnerPartId=1|Location.X=1030|Location.Y=200|FontID=1|Color=8388608|Name=Comment|Text=4.7k|UniqueID=GGXLBMFS
+|RECORD=41|OwnerIndex=551|OwnerPartId=1|Location.X=1010|Location.Y=190|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=JOOADFMJ
+|RECORD=44|OwnerIndex=551|OwnerPartId=1
+|RECORD=45|OwnerIndex=558|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=QKOALTHM
+|RECORD=46|OwnerIndex=559|OwnerPartId=-1
+|RECORD=48|OwnerIndex=559|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1020|Y1=250|X2=1020|Y2=260|UniqueID=TEAPMFYE
+|RECORD=17|Location.X=1020|Location.Y=260|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=ADBONYHX
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1020|Y1=170|X2=1020|Y2=150|UniqueID=HRPUVSTU
+|RECORD=25|Location.X=1020|Location.Y=150|Orientation=0|FontID=1|Color=128|Text=I2C1_SDA|UniqueID=KVPDDVPG
+|RECORD=1|LibReference=RES_0805|ComponentDescription=Yaw Servo PWM Protection Resistor|PartCount=2|DisplayModeCount=1|Location.X=1200|Location.Y=900|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=RNSXJFVE
+|RECORD=14|OwnerIndex=566|OwnerPartId=1|Location.X=1200|Location.Y=900|Corner.X=1240|Corner.Y=920|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=566|OwnerPartId=1|Location.X=1200|Location.Y=910|PinLength=20|PinConglomerate=2|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=566|OwnerPartId=1|Location.X=1240|Location.Y=910|PinLength=20|PinConglomerate=0|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=566|OwnerPartId=1|Location.X=1200|Location.Y=930|FontID=1|Color=8388608|Name=Designator|Text=R1|UniqueID=ULVLIBUT
+|RECORD=41|OwnerIndex=566|OwnerPartId=1|Location.X=1200|Location.Y=880|FontID=1|Color=8388608|Name=Comment|Text=100R|UniqueID=BQJEHGYW
+|RECORD=41|OwnerIndex=566|OwnerPartId=1|Location.X=1200|Location.Y=900|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=ICOYAVHQ
+|RECORD=44|OwnerIndex=566|OwnerPartId=1
+|RECORD=45|OwnerIndex=573|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=LUOIKZBV
+|RECORD=46|OwnerIndex=574|OwnerPartId=-1
+|RECORD=48|OwnerIndex=574|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1180|Y1=910|X2=1120|Y2=910|UniqueID=SOVDKHET
+|RECORD=25|Location.X=1120|Location.Y=910|Orientation=0|FontID=1|Color=128|Text=PWM_YAW_MCU|UniqueID=ZGXAICLX
+|RECORD=1|LibReference=HDR-1x3|ComponentDescription=Yaw Servo Header (270 deg, TIM2_CH1 PWM_YAW)|PartCount=2|DisplayModeCount=1|Location.X=1320|Location.Y=850|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=CZXYALDN
+|RECORD=14|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=850|Corner.X=1400|Corner.Y=930|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=910|PinLength=20|PinConglomerate=26|Electrical=4|Name=SIG|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=890|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=870|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=940|FontID=1|Color=8388608|Name=Designator|Text=J2|UniqueID=JNONVSXO
+|RECORD=41|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=830|FontID=1|Color=8388608|Name=Comment|Text=HDR-1x3 (PWM_YAW)|UniqueID=MDDOFFFK
+|RECORD=41|OwnerIndex=579|OwnerPartId=1|Location.X=1320|Location.Y=850|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x3_2.54mm_THT|UniqueID=TLSGFOYH
+|RECORD=44|OwnerIndex=579|OwnerPartId=1
+|RECORD=45|OwnerIndex=587|OwnerPartId=-1|ModelName=HDR-1x3_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=AWEKKWRO
+|RECORD=46|OwnerIndex=588|OwnerPartId=-1
+|RECORD=48|OwnerIndex=588|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=910|X2=1300|Y2=910|UniqueID=DUSAVJTS
+|RECORD=25|Location.X=1260|Location.Y=910|Orientation=0|FontID=1|Color=128|Text=PWM_YAW|UniqueID=KAQVMWNH
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1300|Y1=890|X2=1260|Y2=890|UniqueID=NYXQIJUV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=890|X2=1260|Y2=870|UniqueID=UMDSXLOU
+|RECORD=29|Location.X=1260|Location.Y=870|Size=1|Color=128
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=870|X2=1220|Y2=870|UniqueID=BVKJREWP
+|RECORD=17|Location.X=1220|Location.Y=870|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_SERVO|UniqueID=EJQLKTHN
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to J2 Yaw Servo 6V_SERVO)|PartCount=2|DisplayModeCount=1|Location.X=1250|Location.Y=790|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=LZTVRIYN
+|RECORD=14|OwnerIndex=598|OwnerPartId=1|Location.X=1250|Location.Y=790|Corner.X=1270|Corner.Y=830|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=598|OwnerPartId=1|Location.X=1260|Location.Y=830|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=598|OwnerPartId=1|Location.X=1260|Location.Y=790|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=598|OwnerPartId=1|Location.X=1220|Location.Y=820|FontID=1|Color=8388608|Name=Designator|Text=C5|UniqueID=SJQFGFWG
+|RECORD=41|OwnerIndex=598|OwnerPartId=1|Location.X=1190|Location.Y=800|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=VFQNNHRI
+|RECORD=41|OwnerIndex=598|OwnerPartId=1|Location.X=1250|Location.Y=790|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=CGFHNZYL
+|RECORD=41|OwnerIndex=598|OwnerPartId=1|Location.X=1250|Location.Y=790|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to J2 Yaw Servo 6V_SERVO|UniqueID=FKUXRZYJ
+|RECORD=44|OwnerIndex=598|OwnerPartId=1
+|RECORD=45|OwnerIndex=606|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=MUHKZPMI
+|RECORD=46|OwnerIndex=607|OwnerPartId=-1
+|RECORD=48|OwnerIndex=607|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=870|X2=1260|Y2=850|UniqueID=TEPPPNDS
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=770|X2=1260|Y2=750|UniqueID=WGBKHXVJ
+|RECORD=17|Location.X=1260|Location.Y=750|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=DZHFMKGI
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1300|Y1=870|X2=1300|Y2=840|UniqueID=KVYWOXUT
+|RECORD=17|Location.X=1300|Location.Y=840|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=NBYMQGLG
+|RECORD=1|LibReference=RES_0805|ComponentDescription=Pitch Servo PWM Protection Resistor|PartCount=2|DisplayModeCount=1|Location.X=1200|Location.Y=640|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=UDMOPBNJ
+|RECORD=14|OwnerIndex=615|OwnerPartId=1|Location.X=1200|Location.Y=640|Corner.X=1240|Corner.Y=660|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=615|OwnerPartId=1|Location.X=1200|Location.Y=650|PinLength=20|PinConglomerate=2|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=615|OwnerPartId=1|Location.X=1240|Location.Y=650|PinLength=20|PinConglomerate=0|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=615|OwnerPartId=1|Location.X=1200|Location.Y=670|FontID=1|Color=8388608|Name=Designator|Text=R2|UniqueID=XLKDIKCI
+|RECORD=41|OwnerIndex=615|OwnerPartId=1|Location.X=1200|Location.Y=620|FontID=1|Color=8388608|Name=Comment|Text=100R|UniqueID=ECUGLEYU
+|RECORD=41|OwnerIndex=615|OwnerPartId=1|Location.X=1200|Location.Y=640|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=LOEEZTYS
+|RECORD=44|OwnerIndex=615|OwnerPartId=1
+|RECORD=45|OwnerIndex=622|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=OGFAZPRZ
+|RECORD=46|OwnerIndex=623|OwnerPartId=-1
+|RECORD=48|OwnerIndex=623|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1180|Y1=650|X2=1120|Y2=650|UniqueID=VSBFRHWW
+|RECORD=25|Location.X=1120|Location.Y=650|Orientation=0|FontID=1|Color=128|Text=PWM_PITCH_MCU|UniqueID=YMRKJPBR
+|RECORD=1|LibReference=HDR-1x3|ComponentDescription=Pitch Servo Header (+/-45 deg, TIM2_CH2 PWM_PITCH)|PartCount=2|DisplayModeCount=1|Location.X=1320|Location.Y=590|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=FNYDHCIV
+|RECORD=14|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=590|Corner.X=1400|Corner.Y=670|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=650|PinLength=20|PinConglomerate=26|Electrical=4|Name=SIG|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=630|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=610|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=680|FontID=1|Color=8388608|Name=Designator|Text=J3|UniqueID=MVFSALTX
+|RECORD=41|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=570|FontID=1|Color=8388608|Name=Comment|Text=HDR-1x3 (PWM_PITCH)|UniqueID=PDKHNMVN
+|RECORD=41|OwnerIndex=628|OwnerPartId=1|Location.X=1320|Location.Y=590|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x3_2.54mm_THT|UniqueID=WTBAOIOP
+|RECORD=44|OwnerIndex=628|OwnerPartId=1
+|RECORD=45|OwnerIndex=636|OwnerPartId=-1|ModelName=HDR-1x3_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=DMFABVTJ
+|RECORD=46|OwnerIndex=637|OwnerPartId=-1
+|RECORD=48|OwnerIndex=637|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=650|X2=1300|Y2=650|UniqueID=GESYZUSH
+|RECORD=25|Location.X=1260|Location.Y=650|Orientation=0|FontID=1|Color=128|Text=PWM_PITCH|UniqueID=NCXWMYNW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1300|Y1=630|X2=1260|Y2=630|UniqueID=QAFPLHDM
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1260|Y1=630|X2=1260|Y2=600|UniqueID=XAHRMGQQ
+|RECORD=17|Location.X=1260|Location.Y=600|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_SERVO|UniqueID=EXCIFJGE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1300|Y1=610|X2=1300|Y2=580|UniqueID=HFDTFHGF
+|RECORD=17|Location.X=1300|Location.Y=580|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=OBMMRFGW
+|RECORD=1|LibReference=CAP_ELEC|ComponentDescription=6V Servo Bulk Capacitor (place adjacent to J2/J3)|PartCount=2|DisplayModeCount=1|Location.X=1450|Location.Y=830|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=VNZBZQOY
+|RECORD=14|OwnerIndex=647|OwnerPartId=1|Location.X=1450|Location.Y=830|Corner.X=1470|Corner.Y=870|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=647|OwnerPartId=1|Location.X=1460|Location.Y=870|PinLength=20|PinConglomerate=17|Electrical=4|Name=+|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=647|OwnerPartId=1|Location.X=1460|Location.Y=830|PinLength=20|PinConglomerate=19|Electrical=4|Name=-|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=647|OwnerPartId=1|Location.X=1470|Location.Y=860|FontID=1|Color=8388608|Name=Designator|Text=C1|UniqueID=YHMCOPEF
+|RECORD=41|OwnerIndex=647|OwnerPartId=1|Location.X=1470|Location.Y=840|FontID=1|Color=8388608|Name=Comment|Text=1000uF/16V|UniqueID=FKPIAJAO
+|RECORD=41|OwnerIndex=647|OwnerPartId=1|Location.X=1450|Location.Y=830|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=CAP_ELEC_D10_P5_THT|UniqueID=IOAOBNVY
+|RECORD=44|OwnerIndex=647|OwnerPartId=1
+|RECORD=45|OwnerIndex=654|OwnerPartId=-1|ModelName=CAP_ELEC_D10_P5_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=POGSOOSL
+|RECORD=46|OwnerIndex=655|OwnerPartId=-1
+|RECORD=48|OwnerIndex=655|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1460|Y1=890|X2=1460|Y2=910|UniqueID=WGSZUJFP
+|RECORD=17|Location.X=1460|Location.Y=910|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_SERVO|UniqueID=ZAWMRYEV
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1460|Y1=810|X2=1460|Y2=790|UniqueID=GFGQKFSE
+|RECORD=17|Location.X=1460|Location.Y=790|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=JBOIQRFO
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to J3 Pitch Servo 6V_SERVO)|PartCount=2|DisplayModeCount=1|Location.X=1450|Location.Y=590|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=QDYTMUFC
+|RECORD=14|OwnerIndex=662|OwnerPartId=1|Location.X=1450|Location.Y=590|Corner.X=1470|Corner.Y=630|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=662|OwnerPartId=1|Location.X=1460|Location.Y=630|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=662|OwnerPartId=1|Location.X=1460|Location.Y=590|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=662|OwnerPartId=1|Location.X=1470|Location.Y=620|FontID=1|Color=8388608|Name=Designator|Text=C6|UniqueID=XTNRYEMF
+|RECORD=41|OwnerIndex=662|OwnerPartId=1|Location.X=1470|Location.Y=600|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=AYHIKHOZ
+|RECORD=41|OwnerIndex=662|OwnerPartId=1|Location.X=1450|Location.Y=590|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=HUFHAAEX
+|RECORD=41|OwnerIndex=662|OwnerPartId=1|Location.X=1450|Location.Y=590|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to J3 Pitch Servo 6V_SERVO|UniqueID=OMJAIAAV
+|RECORD=44|OwnerIndex=662|OwnerPartId=1
+|RECORD=45|OwnerIndex=670|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=RGZNFKSH
+|RECORD=46|OwnerIndex=671|OwnerPartId=-1
+|RECORD=48|OwnerIndex=671|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1460|Y1=650|X2=1460|Y2=670|UniqueID=YGXVTBFW
+|RECORD=17|Location.X=1460|Location.Y=670|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=6V_SERVO|UniqueID=BPZOFMUS
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1460|Y1=570|X2=1460|Y2=550|UniqueID=IFZXOLNW
+|RECORD=17|Location.X=1460|Location.Y=550|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=PVWZYIRX
+|RECORD=1|LibReference=DX-BT24_Socket|ComponentDescription=DX-BT24 BLE 5.0 Transceiver Socket (USART1 PB6/PB7)|PartCount=2|DisplayModeCount=1|Location.X=1180|Location.Y=330|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=SLPKBRPQ
+|RECORD=14|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=330|Corner.X=1260|Corner.Y=450|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=430|PinLength=20|PinConglomerate=26|Electrical=4|Name=STATE|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=410|PinLength=20|PinConglomerate=26|Electrical=4|Name=RXD|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=390|PinLength=20|PinConglomerate=26|Electrical=4|Name=TXD|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=370|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=350|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=5|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=330|PinLength=20|PinConglomerate=26|Electrical=4|Name=EN|Designator=6|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=460|FontID=1|Color=8388608|Name=Designator|Text=J4|UniqueID=ZNTPBWPQ
+|RECORD=41|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=310|FontID=1|Color=8388608|Name=Comment|Text=DX-BT24_Socket|UniqueID=CIQZCRRI
+|RECORD=41|OwnerIndex=678|OwnerPartId=1|Location.X=1180|Location.Y=330|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x6_2.54mm_THT|UniqueID=JCFSREGV
+|RECORD=44|OwnerIndex=678|OwnerPartId=1
+|RECORD=45|OwnerIndex=689|OwnerPartId=-1|ModelName=HDR-1x6_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=QSZBNOTU
+|RECORD=46|OwnerIndex=690|OwnerPartId=-1
+|RECORD=48|OwnerIndex=690|OwnerPartId=-1
+|RECORD=43|Location.X=1160|Location.Y=430|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=TSYXCPLH
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=410|X2=1090|Y2=410|UniqueID=AHODDTID
+|RECORD=25|Location.X=1090|Location.Y=410|Orientation=0|FontID=1|Color=128|Text=VIS_UART1_TX|UniqueID=HHNEJVJX
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=390|X2=1090|Y2=390|UniqueID=KFSRRMJD
+|RECORD=25|Location.X=1090|Location.Y=390|Orientation=0|FontID=1|Color=128|Text=VIS_UART1_RX|UniqueID=RTSBRTDC
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=370|X2=1070|Y2=370|UniqueID=UPOWBKDZ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1070|Y1=370|X2=1070|Y2=310|UniqueID=BWDEAJAV
+|RECORD=17|Location.X=1070|Location.Y=310|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=IWTXNDEO
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=350|X2=1120|Y2=350|UniqueID=LIVPPKYN
+|RECORD=17|Location.X=1120|Location.Y=350|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+5V|UniqueID=SGQNFJQI
+|RECORD=43|Location.X=1160|Location.Y=330|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=ZULBZBIJ
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to J4 DX-BT24 BLE +5V)|PartCount=2|DisplayModeCount=1|Location.X=1280|Location.Y=330|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=CXJQEESA
+|RECORD=14|OwnerIndex=704|OwnerPartId=1|Location.X=1280|Location.Y=330|Corner.X=1300|Corner.Y=370|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=704|OwnerPartId=1|Location.X=1290|Location.Y=370|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=704|OwnerPartId=1|Location.X=1290|Location.Y=330|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=704|OwnerPartId=1|Location.X=1300|Location.Y=360|FontID=1|Color=8388608|Name=Designator|Text=C8|UniqueID=JJLCYESE
+|RECORD=41|OwnerIndex=704|OwnerPartId=1|Location.X=1300|Location.Y=340|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=MRRXCJCM
+|RECORD=41|OwnerIndex=704|OwnerPartId=1|Location.X=1280|Location.Y=330|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=TTZCTFQA
+|RECORD=41|OwnerIndex=704|OwnerPartId=1|Location.X=1280|Location.Y=330|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to J4 DX-BT24 BLE +5V|UniqueID=AKDKUUXW
+|RECORD=44|OwnerIndex=704|OwnerPartId=1
+|RECORD=45|OwnerIndex=712|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=DSKOUIWS
+|RECORD=46|OwnerIndex=713|OwnerPartId=-1
+|RECORD=48|OwnerIndex=713|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1290|Y1=390|X2=1290|Y2=410|UniqueID=KWYDYOPE
+|RECORD=17|Location.X=1290|Location.Y=410|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+5V|UniqueID=NQSPTKEB
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1290|Y1=310|X2=1290|Y2=290|UniqueID=UUQONLIS
+|RECORD=17|Location.X=1290|Location.Y=290|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=BJPISRCX
+|RECORD=1|LibReference=OLED_096_I2C|ComponentDescription=0.96-inch SSD1306 OLED I2C Socket (verify GND-VCC-SCL-SDA silkscreen)|PartCount=2|DisplayModeCount=1|Location.X=1400|Location.Y=350|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=EFTJJWYE
+|RECORD=14|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=350|Corner.X=1480|Corner.Y=450|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=430|PinLength=20|PinConglomerate=26|Electrical=4|Name=SDA|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=410|PinLength=20|PinConglomerate=26|Electrical=4|Name=SCL|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=390|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=370|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=460|FontID=1|Color=8388608|Name=Designator|Text=J5|UniqueID=LVOAKXOR
+|RECORD=41|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=330|FontID=1|Color=8388608|Name=Comment|Text=OLED_096_I2C|UniqueID=SZNCZOKV
+|RECORD=41|OwnerIndex=720|OwnerPartId=1|Location.X=1400|Location.Y=350|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x4_2.54mm_THT|UniqueID=VVXWIKCY
+|RECORD=44|OwnerIndex=720|OwnerPartId=1
+|RECORD=45|OwnerIndex=729|OwnerPartId=-1|ModelName=HDR-1x4_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=CWENAUTS
+|RECORD=46|OwnerIndex=730|OwnerPartId=-1
+|RECORD=48|OwnerIndex=730|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=430|X2=1330|Y2=430|UniqueID=FKZDSCET
+|RECORD=25|Location.X=1330|Location.Y=430|Orientation=0|FontID=1|Color=128|Text=I2C1_SDA|UniqueID=MMWPYWOQ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=410|X2=1330|Y2=410|UniqueID=TUGVFUYX
+|RECORD=25|Location.X=1330|Location.Y=410|Orientation=0|FontID=1|Color=128|Text=I2C1_SCL|UniqueID=WEVCCZWC
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=390|X2=1340|Y2=390|UniqueID=DFSCQQBC
+|RECORD=17|Location.X=1340|Location.Y=390|Orientation=2|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=GZSLGJJA
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=370|X2=1360|Y2=370|UniqueID=NLAVSTSG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1360|Y1=370|X2=1360|Y2=330|UniqueID=UJIYJAVS
+|RECORD=17|Location.X=1360|Location.Y=330|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=XTNLYTZV
+|RECORD=1|LibReference=CAP_0805|ComponentDescription=High-Freq Decoupling Capacitor (Close to J5 OLED +3V3)|PartCount=2|DisplayModeCount=1|Location.X=1510|Location.Y=360|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=EEYKRUAD
+|RECORD=14|OwnerIndex=742|OwnerPartId=1|Location.X=1510|Location.Y=360|Corner.X=1530|Corner.Y=400|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=742|OwnerPartId=1|Location.X=1520|Location.Y=400|PinLength=20|PinConglomerate=1|Electrical=4|Name=1|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=742|OwnerPartId=1|Location.X=1520|Location.Y=360|PinLength=20|PinConglomerate=3|Electrical=4|Name=2|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=742|OwnerPartId=1|Location.X=1530|Location.Y=390|FontID=1|Color=8388608|Name=Designator|Text=C10|UniqueID=LQCQHVNM
+|RECORD=41|OwnerIndex=742|OwnerPartId=1|Location.X=1530|Location.Y=370|FontID=1|Color=8388608|Name=Comment|Text=100nF/50V|UniqueID=OSULDVKU
+|RECORD=41|OwnerIndex=742|OwnerPartId=1|Location.X=1510|Location.Y=360|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=0805|UniqueID=VUBNEPSO
+|RECORD=41|OwnerIndex=742|OwnerPartId=1|Location.X=1510|Location.Y=360|FontID=1|Color=8388608|IsHidden=T|Name=Placement|Text=Close to J5 OLED +3V3|UniqueID=YQWHQHWZ
+|RECORD=44|OwnerIndex=742|OwnerPartId=1
+|RECORD=45|OwnerIndex=750|OwnerPartId=-1|ModelName=0805|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=FTUHJVHC
+|RECORD=46|OwnerIndex=751|OwnerPartId=-1
+|RECORD=48|OwnerIndex=751|OwnerPartId=-1
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1520|Y1=420|X2=1520|Y2=440|UniqueID=MVWWPACV
+|RECORD=17|Location.X=1520|Location.Y=440|Orientation=1|Style=2|ShowNetName=T|FontID=1|Color=128|Text=+3V3|UniqueID=PROIKDPW
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1520|Y1=340|X2=1520|Y2=320|UniqueID=WZTMQNBJ
+|RECORD=17|Location.X=1520|Location.Y=320|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=DYAFMDOI
+|RECORD=1|LibReference=USB_TTL_UART2|ComponentDescription=USB-TTL Debug Header (CH340G/CP2102 USART2; VCC No-ERC prevents PC 5V backfeed)|PartCount=2|DisplayModeCount=1|Location.X=1180|Location.Y=170|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=GEXLEUMG
+|RECORD=14|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=170|Corner.X=1260|Corner.Y=270|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=250|PinLength=20|PinConglomerate=26|Electrical=4|Name=VCC|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=230|PinLength=20|PinConglomerate=26|Electrical=4|Name=TXD|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=210|PinLength=20|PinConglomerate=26|Electrical=4|Name=RXD|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=190|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=280|FontID=1|Color=8388608|Name=Designator|Text=J6|UniqueID=NOIZEBEQ
+|RECORD=41|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=150|FontID=1|Color=8388608|Name=Comment|Text=USB_TTL_UART2|UniqueID=QWVGBGUI
+|RECORD=41|OwnerIndex=758|OwnerPartId=1|Location.X=1180|Location.Y=170|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x4_2.54mm_THT|UniqueID=XORIPCZL
+|RECORD=44|OwnerIndex=758|OwnerPartId=1
+|RECORD=45|OwnerIndex=767|OwnerPartId=-1|ModelName=HDR-1x4_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=EDBWXYFW
+|RECORD=46|OwnerIndex=768|OwnerPartId=-1
+|RECORD=48|OwnerIndex=768|OwnerPartId=-1
+|RECORD=43|Location.X=1160|Location.Y=250|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=HZMJHSDR
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=230|X2=1090|Y2=230|UniqueID=OVFUHYJH
+|RECORD=25|Location.X=1090|Location.Y=230|Orientation=0|FontID=1|Color=128|Text=TEL_UART2_RX|UniqueID=RHKSIZEF
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=210|X2=1090|Y2=210|UniqueID=YRITGNVX
+|RECORD=25|Location.X=1090|Location.Y=210|Orientation=0|FontID=1|Color=128|Text=TEL_UART2_TX|UniqueID=FGGONGTG
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1160|Y1=190|X2=1140|Y2=190|UniqueID=IYISHOAJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1140|Y1=190|X2=1140|Y2=160|UniqueID=PGDBOXHC
+|RECORD=17|Location.X=1140|Location.Y=160|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=WUWLGNPJ
+|RECORD=1|LibReference=STLINK_V2_SWD|ComponentDescription=ST-Link V2 SWD Header (3V3 No-ERC prevents dual-LDO contention)|PartCount=2|DisplayModeCount=1|Location.X=1400|Location.Y=170|CurrentPartId=1|SourceLibraryName=AURORA_Carrier.SchLib|UniqueID=ZABLNYCF
+|RECORD=14|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=170|Corner.X=1480|Corner.Y=270|LineWidth=1|Color=128|AreaColor=11599871|IsSolid=T
+|RECORD=2|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=250|PinLength=20|PinConglomerate=26|Electrical=4|Name=3V3|Designator=1|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=230|PinLength=20|PinConglomerate=26|Electrical=4|Name=SWDIO|Designator=2|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=210|PinLength=20|PinConglomerate=26|Electrical=4|Name=SWCLK|Designator=3|SwapIdPin=0|SwapIdPart=0
+|RECORD=2|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=190|PinLength=20|PinConglomerate=26|Electrical=4|Name=GND|Designator=4|SwapIdPin=0|SwapIdPart=0
+|RECORD=34|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=280|FontID=1|Color=8388608|Name=Designator|Text=J7|UniqueID=GJFVEXFI
+|RECORD=41|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=150|FontID=1|Color=8388608|Name=Comment|Text=STLINK_V2_SWD|UniqueID=JTWTQYLX
+|RECORD=41|OwnerIndex=779|OwnerPartId=1|Location.X=1400|Location.Y=170|FontID=1|Color=8388608|IsHidden=T|Name=Footprint|Text=HDR-1x4_2.54mm_THT|UniqueID=QBYTQSFC
+|RECORD=44|OwnerIndex=779|OwnerPartId=1
+|RECORD=45|OwnerIndex=788|OwnerPartId=-1|ModelName=HDR-1x4_2.54mm_THT|ModelType=PCBLIB|DatafileCount=0|IsCurrent=T|UniqueID=XLWCCSVP
+|RECORD=46|OwnerIndex=789|OwnerPartId=-1
+|RECORD=48|OwnerIndex=789|OwnerPartId=-1
+|RECORD=43|Location.X=1380|Location.Y=250|Orientation=0|Color=255|Symbol=Thin Cross|IsActive=T|UniqueID=AGLPQVRN
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=230|X2=1330|Y2=230|UniqueID=HGTZCWVZ
+|RECORD=25|Location.X=1330|Location.Y=230|Orientation=0|FontID=1|Color=128|Text=SWDIO|UniqueID=OWFLOEJE
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=210|X2=1330|Y2=210|UniqueID=RGASVWPD
+|RECORD=25|Location.X=1330|Location.Y=210|Orientation=0|FontID=1|Color=128|Text=SWCLK|UniqueID=YSWJNYVJ
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1380|Y1=190|X2=1360|Y2=190|UniqueID=BLOLTRMX
+|RECORD=27|LineWidth=1|Color=8388608|LocationCount=2|X1=1360|Y1=190|X2=1360|Y2=160|UniqueID=IXPJMQDV
+|RECORD=17|Location.X=1360|Location.Y=160|Orientation=3|Style=4|ShowNetName=T|FontID=1|Color=128|Text=GND|UniqueID=PXSVNHOW

@@ -165,3 +165,31 @@
 ### 下一步计划
 - 安装 3D 打印 360° 阻尼伸缩手机抓架，完成真机夹持闭环跟随与实载 PID 微调；
 - 启动阶段 3：绘制 Altium 双层双电源载板（集成 `INA219` 测流、`1000µF` 储能滤波与 `OLED` 接口），彻底告别面包板飞线。
+
+---
+
+## 2026-12-25 ~ 12-26 | Milestone 5（阶段 3）：Altium Designer 26 双电源载板原理图、封装库、SI/PI 解析优化与全自动布局布线落地
+
+### 完成事项
+1. **现成模块插装载板原理图（`hardware/pcb_altium/PCB_Project/Principle_Graph.SchDoc`）**：
+   - 严格对照面包板实测接线（`hardware_wiring.md`）与物料清单（`electronic_bom.md`）完成 “板插” 载板原理图，承载 `STM32F401CCU6`（BlackPill）、`DX-BT24` BLE、`XL4015` 6V 降压、`Mini360/LM2596` 5V 降压、`0.96 寸 OLED`、`INA219`、`USB-TTL` 与 `ST-Link V2`；
+   - 共计 **40 个器件 / 139 个逻辑引脚 / 26 条网络（23 条命名网络 + `NetLED1_A..NetLED3_A`）**；实现双电源域物理隔离（`J1` `DC-005` → `SW1` → `D1` `SS54` → `12V_IN` 分两路至 `6V_RAW` → `INA219` 高边串联 → `6V_SERVO` 与 `+5V`/`+3V3` 逻辑轨），全板 `GND` 共地，USB-TTL `VCC` 与 ST-Link `3V3` 配置 `No-ERC` 防倒灌；贴片阻容/LED 均标为 `0805`，接插件/电解电容/按键/开关均为直插封装。
+2. **AD26 一键封装库生成与 0 报错 ECO 导入（`Create_AURORA_Footprints.pas/.PrjScr` → `AURORA.PcbLib`）**：
+   - 编写 Altium DelphiScript 一键生成全部 **15/15 个封装**（含区分正负极 `A/K` 焊盘的 `0805_LED` 与 `DO-214AC(SMA)`、`CAP_ELEC_D8_P3.5_THT`、`CAP_ELEC_D10_P5_THT`、`HDR-1x3/1x4/1x6/1x20_2.54mm_THT`、`MOD_INA219_6P_TERM_THT`、`SW_TACT_6x6mm_THT`、`DC-005_THT`、`SW_POWER_THT`、`MOD_XL4015_4P_THT`、`MOD_Mini360_4P_THT`）；
+   - 同步将原理图中 `LED1~LED3` 映射至 `0805_LED`，完成 40 器件 / 139 引脚 100% 匹配校验，并在 AD26 中以 **0 错误** 通过 `Design → Update PCB Document` ECO 导入至 `AURORA_Carrier.PcbDoc`。
+3. **SI/PI 解析计算与 JLCPCB 双层板规则报告（`AURORA_SI_PI_Analysis_Report.md`）**：
+   - 基于 IPC-2221 完成 `12V_IN / 6V_RAW / 6V_SERVO / GND` 载流温升与压降推导（`2.50 mm` 干线 3A 温升 `3.70 °C`、5A 温升 `11.81 °C < 12 °C`、压降 `80.21 mV < 100 mV`）；
+   - 完成双层板微带线特征阻抗（`Z0 = 125.42 Ω` 与 `R1=R2=100 Ω` 源端匹配）、`3W` 串扰间距、I2C 上拉边沿、`C1~C11` 退耦与 `f_SRF` 及过孔载流计算，参数与脚本写入的 AD26 规则 100% 一致。
+4. **AD26 全自动布局、布线、规则与双面 GND 铺铜脚本（`AutoLayoutRoute_AURORA.pas/.PrjScr` + `verify_aurora_pcb.py`）**：
+   - 定义 **`100.00 × 90.00 mm`** 双层板（契合 JLCPCB 免费打样上限），40/40 器件无碰撞自动布局（BlackPill `U1_L`/`U1_R` 平行非镜像间距精确 **`15.24 mm`**，大电流动力域与逻辑域物理隔离 **`5.10 mm`**）；
+   - 26/26 网络 100% 自动布通（`186` 段走线 + `40` 颗过孔，含 `6V_SERVO` 3 颗并联 5A 换层过孔与 22 颗 GND 缝合过孔 + 双面 `GND` 实体覆铜），并配套无依赖 Python 自动化几何/连通性/报告一致性验证套件 `tests/verify_aurora_pcb.py`。
+5. **AD26 `26.12.2` 真机脚本调试与原生 DRC 验收**：
+   - 在本机 AD26 实跑中逐一排查并修复全部脚本兼容与布局问题：初始化 `TPolySegment`（`Seg := Board.BoardOutline.Segments[0]`）、移除 AD26 SDK 只读属性赋值（`Rule.Priority` 与 `BoardOutlineClearance.Gap`）、修正枚举名 `eReliefConnect → eReliefConnectToPlane` 与 `NameAutoPos → NameAutoposition`、将板框/图元/铺铜整体对齐至 AD26 默认板区域原点 `(25.4, 25.4) mm`（消除 `1000 mil` 覆铜裁剪与 4 根飞线）、补全 `+5V` 换层过孔 `TopLayer` 短线消除 `Net Antennae`，并将重跑清理容器由 `TList` 改为 `TInterfaceList` 实现真正幂等重跑；
+   - AD26 原生 `Tools → Design Rule Check` 报告（`Project Outputs for PCB_Project/Design Rule Check - AURORA_Carrier.drc/.html`）实测：**全部 17 项电气、短路、未布通、安全间距（含大电流 `15.748 mil`）、线宽、钻孔、孔距、阻焊桥、板边间距与天线规则均为 `0` 违例**（仅余 13 条不影响电气与打样的位号丝印边距提示）。
+
+   ![2026-12-26 Altium 2层双电源载板全自动布局布线与覆铜成品](aurora_pcb_2layer_layout_2026-12-26.png)
+
+### 下一步计划
+- 拿游标卡尺核对 `DC-005 (J1)`、`SW1` 总开关、`XL4015 (U2)`、`Mini360 (U3)` 实物孔距及 `OLED (J5)` / `BLE (J4)` 线序（可选微调 8 个位号文字边距并添加四角 M3 安装孔）；
+- 导出 Gerber + NC Drill `.zip` 提交嘉立创打样、焊接验电并装机告别面包板飞线；
+- 进入阶段 4：录制多组工况 50 Hz 遥测 CSV，生成定量 A/B 追踪精度与功耗分析报告写入 `test_results.md`。

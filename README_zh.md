@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构与 3D 打印件）、Milestone 2（`web_vision/` 离线 MediaPipe AI + 独立 PWA）、Milestone 3（Python 50 Hz 虚拟云台仿真与网页联调）与 Milestone 4（`STM32F401CCU6` FreeRTOS 4 任务实时固件）均已完成；**阶段 2 硬件联调已全链路跑通 `XL4015` `6.0V` 独立供电、双 20kg 舵机实机驱动（`270°` Yaw + 垂直零度 `±45°` Pitch）、`DX-BT24` BLE (`115200 bps`) 手机无线 AI 人脸追踪及丝滑度控制优化**，下一步装上 3D 打印手机抓架完成实载闭环微调并进入 Altium PCB 设计。
+> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构与 3D 打印件）、Milestone 2（`web_vision/` 离线 MediaPipe AI + 独立 PWA）、Milestone 3（Python 50 Hz 虚拟云台仿真与网页联调）、Milestone 4（`STM32F401CCU6` FreeRTOS 4 任务实时固件）与 **Milestone 5（Altium Designer 26 `100 × 90 mm` 双电源载板原理图、封装库、SI/PI 解析报告与全自动布局布线，AD26 原生 DRC 17 项电气/布线/间距/钻孔/天线规则全 `0` 违例）** 均已完成；阶段 2 硬件联调亦已跑通无线双 20kg 舵机闭环。下一步：游标卡尺核对 4 处实物模块孔距 → 嘉立创免费打样焊接装机 → 阶段 4 量化遥测分析。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -64,7 +64,19 @@
 
 ---
 
-## 6. 仓库目录结构
+## 6. Altium 自研双电源载板与 SI/PI 工程成果（Milestone 5 已完成）
+
+![2026-12-26 Altium Designer 26 双层双电源载板全自动布局布线与双面 GND 铺铜成品](Project_AURORA/docs/aurora_pcb_2layer_layout_2026-12-26.png)
+
+* **现成模块插装载板原理图（`Principle_Graph.SchDoc`）**：严格基于 `hardware_wiring.md` 与 `electronic_bom.md` 搭建 “板插” 载板——**40 个器件 / 139 个逻辑引脚 / 26 条网络**（23 条命名网络 + `NetLED1_A..3_A`），实现 `12V_IN → XL4015 6V_RAW → INA219 → 6V_SERVO` 舵机动力轨与 `Mini360 +5V / +3V3` 逻辑轨物理隔离、全板共地、USB-TTL/SWD 电源 `No-ERC` 防倒灌；贴片阻容/LED 统一 `0805`，其余模块/接插件/按键/开关均为直插封装。
+* **AD26 一键封装库与 0 报错 ECO 导入（`Create_AURORA_Footprints.pas/.PrjScr` → `AURORA.PcbLib`）**：通过 DelphiScript 一键生成全部 **15/15 个封装**（含区分正负极 `A/K` 的 `0805_LED` 与 `DO-214AC(SMA)`、`DC-005_THT`、`SW_POWER_THT`、`HDR-1x3/1x4/1x6/1x20_2.54mm_THT` 及 `XL4015`/`Mini360`/`INA219` 模块封装），同步 `LED1–LED3` 至 `0805_LED` 并以 **0 错误** 完成 ECO 导入 `AURORA_Carrier.PcbDoc`。
+* **SI/PI 解析计算与工艺报告（`AURORA_SI_PI_Analysis_Report.md`）**：按 IPC-2221 完成 `2.50 mm` 大电流干线载流温升与压降推导（3 A 温升 `3.70 °C`、5 A 温升 `11.81 °C < 12 °C`、压降 `80.21 mV < 100 mV`）、双层微带线阻抗（`Z0 = 125.42 Ω` 与 `100 Ω` 源端 PWM 匹配）、`3W` 串扰、I2C 上拉边沿、`C1~C11` 退耦与 `f_SRF` 计算，规则参数与脚本 100% 一致。
+* **全自动双层布局布线与双面 GND 覆铜（`AutoLayoutRoute_AURORA.pas/.PrjScr`）**：构建 **`100.0 × 90.0 mm`** 嘉立创免费打样黄金尺寸双层板，BlackPill `U1_L`/`U1_R` 平行非镜像精确间距 **`15.24 mm`**、动力域与逻辑域隔离 **`5.10 mm`**、**186 段走线 + 40 颗过孔**（含 `6V_SERVO` 3 颗并联 5 A 换层过孔 + 22 颗 GND 缝合过孔）、全板双面 `GND` 实体覆铜与 `TInterfaceList` 幂等重跑清理；已完成 AD26 `26.12.2` 真机兼容调试（`TPolySegment` 初始化、只读规则属性、`eReliefConnectToPlane`、`NameAutoposition` 与 `(25.4, 25.4) mm` 板区域原点对齐）。
+* **自动化验证与 AD26 原生 DRC 验收**：通过无依赖 Python 黑盒校验套件（`tests/verify_aurora_pcb.py`）与 AD26 原生 `Tools → Design Rule Check`（`Design Rule Check - AURORA_Carrier.drc`）验证——**全部 17 项电气、短路、未布通、间距、线宽、钻孔、孔距、阻焊桥、板边与天线规则均为 `0` 违例**（仅余 13 条不影响电气与打样的位号丝印边距提示）。
+
+---
+
+## 7. 仓库目录结构
 
 ```text
 phoneholder_project/
@@ -97,7 +109,10 @@ phoneholder_project/
     │   ├── bill_of_materials.md           # 机械与 3D 打印件 BOM
     │   ├── electronic_bom.md              # 电子模块、PCB 元器件、线材与工具 BOM
     │   ├── hardware_wiring.md             # 面包板与载板接线参考
-    │   └── pcb_altium/                    # Altium Designer 原理图、双层 PCB 与 Gerber
+    │   └── pcb_altium/                    # Milestone 5：Altium Designer 26 双层载板工程、SI/PI 报告与脚本
+    │       ├── PCB_Project/               # PCB_Project.PrjPcb、Principle_Graph.SchDoc、AURORA.PcbLib、AURORA_Carrier.PcbDoc
+    │       │                              # AURORA_SI_PI_Analysis_Report.md、AD26 .pas/.PrjScr 脚本与 DRC 报告
+    │       └── tests/verify_aurora_pcb.py # 自动化几何、网表一致性与 JLCPCB 规则校验脚本
     └── docs/                              # 架构文档、通信协议、开发日志与实验报告
         ├── architecture.md                # 双电源域、STM32 引脚分配表与 FreeRTOS 任务设计
         ├── communication_protocol.md      # 13 字节 BLE 视觉协议与 VOFA+/CSV 遥测规范
@@ -108,12 +123,12 @@ phoneholder_project/
 
 ---
 
-## 7. 开发路线图与里程碑（Milestones）
+## 8. 开发路线图与里程碑（Milestones）
 
 - [x] **Milestone 1 — 机械结构与 v2.2 架构定稿（`milestone-1`）**：二自由度云台 STEP 模型清理、360° 阻尼伸缩手机抓架 5 个可打印 STL、机械与电子 BOM 及双电源无线架构定稿。
 - [x] **Milestone 2 — 离线 Web AI 视觉与独立 PWA（`milestone-2`）**：全离线 MediaPipe JS 人脸检测、`CRC-8/MAXIM` 13 字节协议与 Node 单测、Web Bluetooth 透传/模拟监控，以及在电脑 Chrome 与小米 15 Pro 上验证通过的脱离电脑独立 PWA。
 - [x] **Milestone 3 — Python 50 Hz 虚拟云台仿真与网页实时闭环联调（`milestone-3`）**：完成 JS↔Python 跨端协议一致性验证、2-DOF 虚拟云台 50 Hz 滤波/抗饱和 PID/5 状态机 A/B 仿真出图，以及浏览器人脸识别直连 Python 虚拟云台的实时闭环联调与抗误检优化。
 - [x] **Milestone 4 — STM32F401 FreeRTOS 实时控制固件核心（`milestone-4`）**：完成 `STM32F401CCU6` 全外设配置（84 MHz HSE、`TIM2` 50 Hz PWM、`USART1/2` DMA、`I2C1`、`EXTI1`）、4 任务 FreeRTOS 架构（`Control / Vision_Rx / Monitor / Telemetry` + `stateMutex` + `visionRxSem`）、`CRC-8/MAXIM` 协议与滤波/抗饱和 PID/5 状态机 C 移植、`VOFA+ JustFloat`/CSV 遥测、非阻塞 `OLED`/`INA219` 探测及 USB DFU 真机 `1 Hz` 自检验证。
 - [x] **阶段 2 — 面包板硬件与双舵机实机闭环（已完成核心联调）**：完成核心板排针焊接、`XL4015` `6.0V` 稳压实测、`DX-BT24` BLE `115200 bps` 手机无线 AI 追踪、双 20kg 舵机（`270°` Yaw / 垂直零度 `±45°` Pitch）实机驱动与连续软死区/输出平滑优化；后续装上 3D 打印抓架后微调实载 PID。
-- [ ] **阶段 3 — Altium 自研双层 PCB 制板集成**：绘制双电源域原理图与双层 PCB（集成 `INA219` 测流与 OLED 接口），嘉立创打样、焊接验电并装机告别飞线。
+- [x] **Milestone 5 — Altium 自研双层双电源载板（`milestone-5`）**：完成现成模块插装原理图（`40` 器件 / `139` 引脚 / `26` 网络）、`15/15` AD26 一键封装库（`AURORA.PcbLib`）、SI/PI 解析报告、`100 × 90 mm` 全自动布局布线与双面 GND 铺铜脚本（`AutoLayoutRoute_AURORA.pas`）、Python 校验套件及 **AD26 原生 DRC 17 项电气规则全 `0` 违例**；下一步卡尺核对实物孔距并提交嘉立创打样。
 - [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。
