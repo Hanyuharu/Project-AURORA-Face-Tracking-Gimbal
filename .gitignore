@@ -22,6 +22,7 @@ Project Logs for */
 *.PrjPcbStructure
 *.SchDocPreview
 *.PcbDocPreview
+*.Cam
 
 # STM32CubeIDE / Embedded build outputs
 .metadata/

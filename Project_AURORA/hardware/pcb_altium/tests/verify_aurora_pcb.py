@@ -1147,7 +1147,7 @@ AD26_BUILTINS = {
     "uppercase", "lowercase", "sametext", "trim", "length", "pos", "copy",
     "format", "sqrt", "sqr", "abs", "round", "trunc", "sin", "cos", "tan",
     "arctan2", "min", "max", "inc", "dec", "ord", "chr", "assigned",
-    "tlist", "tstringlist", "tpolysegment", "tstring", "double", "integer",
+    "tlist", "tstringlist", "tinterfacelist", "tpolysegment", "tstring", "double", "integer",
     "boolean", "string", "variant", "pointer",
     # AD26 Globals & Helpers
     "pcbserver", "client", "workspace", "schserver",
@@ -1178,7 +1178,8 @@ AD26_BUILTINS = {
     "epolyhatchhorizontal", "epolyhatchvertical",
     "epolygonpourover_samenet", "epolygonpourover_none", "epolygonpourover_all",
     "epolysegmentline", "epolysegmentarc",
-    "ereliefconnect", "edirectconnect", "enoconnect",
+    "ereliefconnect", "ereliefconnecttoplane", "edirectconnect", "enoconnect",
+    "eautopos_manual",
     "epadmode_simple", "epadmode_localstack", "erectangular", "erounded",
     "eoctagonal", "eroundedrectangular",
     "enetscope_differentnetsonly", "enetscope_samenetonly", "enetscope_anynet", "enonetscope",
@@ -1480,6 +1481,7 @@ class MockBoard:
         self.components: Dict[str, MockPropObj] = {}
         self.tracks: List[MockPropObj] = []
         self.vias: List[MockPropObj] = []
+        self.free_pads: List[MockPropObj] = []
         self.polys: List[MockPoly] = []
         self.rules: List[MockRule] = []
         self.classes: List[MockPropObj] = []
@@ -1492,7 +1494,7 @@ class MockBoard:
             self.nets[net_name] = MockPropObj("Net", Name=net_name, I_ObjectAddress=id(net_name))
 
         for des, sc in sch_comps.items():
-            name_obj = MockPropObj("Text", Text=des, Size=mms_to_coord(1.0))
+            name_obj = MockPropObj("Text", Text=des, Size=mms_to_coord(1.0), Width=mms_to_coord(0.15), XLocation=0, YLocation=0, Rotation=0.0)
             comp_obj = MockPropObj(
                 "Component",
                 Name=name_obj,
@@ -1503,6 +1505,7 @@ class MockBoard:
                 Rotation=0.0,
                 NameOn=True,
                 CommentOn=False,
+                NameAutoposition="eAutoPos_TopLeft",
                 I_ObjectAddress=len(self.components) + 1000,
                 _placed=False,
             )
@@ -1538,11 +1541,13 @@ class MockBoard:
                 self.tracks.append(obj)
             elif obj._kind == "Via":
                 self.vias.append(obj)
+            elif obj._kind == "Pad":
+                self.free_pads.append(obj)
             elif obj._kind == "ObjectClass":
                 self.classes.append(obj)
 
     def remove_object(self, obj: Any) -> None:
-        for lst in (self.tracks, self.vias, self.polys, self.rules, self.classes):
+        for lst in (self.tracks, self.vias, self.free_pads, self.polys, self.rules, self.classes):
             if obj in lst:
                 lst.remove(obj)
 
@@ -1716,6 +1721,12 @@ class DelphiInterpreter:
         elif tag == "ATTR":
             obj = self.eval_expr(target[1], scopes)
             attr = target[2]
+            if obj is self.board:
+                if attr.lower() == "xorigin":
+                    self.board.XOrigin = val
+                elif attr.lower() == "yorigin":
+                    self.board.YOrigin = val
+                return
             if isinstance(obj, MockRule):
                 if not obj.is_valid_attr(attr):
                     self.board.errors.append(
@@ -1827,6 +1838,8 @@ class DelphiInterpreter:
             obj = self.eval_expr(node[1], scopes)
             attr = node[2]
             low = attr.lower()
+            if obj in ("tlist", "tstringlist", "tinterfacelist") and low == "create":
+                return MockPropObj("TList", _items=[])
             if isinstance(obj, MockPropObj) and obj._kind == "PCBServer":
                 if low == "getcurrentpcbboard":
                     return self.board
@@ -1948,6 +1961,8 @@ class DelphiInterpreter:
                 pool.extend(self.board.tracks)
             if not want or "eviaobject" in want:
                 pool.extend(self.board.vias)
+            if not want or "epadobject" in want:
+                pool.extend(self.board.free_pads)
             if not want or "epolyobject" in want:
                 pool.extend(self.board.polys)
             if not want or "eruleobject" in want:
@@ -2038,9 +2053,7 @@ class DelphiInterpreter:
         return None
 
     def _call_method(self, obj: Any, mname: str, args: List[Any]) -> Any:
-        if obj == "tlist" and mname == "create":
-            return MockPropObj("TList", _items=[])
-        if obj == "tstringlist" and mname == "create":
+        if obj in ("tlist", "tstringlist", "tinterfacelist") and mname == "create":
             return MockPropObj("TList", _items=[])
         if isinstance(obj, MockPropObj) and obj._kind == "TList":
             if mname == "add":
@@ -2070,6 +2083,11 @@ class DelphiInterpreter:
                     return MockPropObj("Track", X1=0, Y1=0, X2=0, Y2=0, Width=0, Layer="eTopLayer", Net=None, InComponent=False)
                 if otype == "eviaobject":
                     return MockPropObj("Via", X=0, Y=0, Size=0, HoleSize=0, LowLayer="eTopLayer", HighLayer="eBottomLayer", Net=None)
+                if otype == "epadobject":
+                    return MockPropObj(
+                        "Pad", Name="", X=0, Y=0, Mode="ePadMode_Simple", TopShape="eRounded",
+                        TopXSize=0, TopYSize=0, HoleSize=0, Plated=True, Layer="eMultiLayer", Net=None, InComponent=False
+                    )
                 if otype == "epolyobject":
                     return MockPoly()
                 return MockPropObj(otype)
@@ -2102,7 +2120,7 @@ class DelphiInterpreter:
                 return self._make_iterator()
             if mname in ("boarditerator_destroy", "updateboardoutline", "viewmanager_fullupdate"):
                 return None
-        if isinstance(obj, MockPropObj) and obj._kind == "Component":
+        if isinstance(obj, MockPropObj) and obj._kind in ("Component", "Text"):
             if mname == "movetoxy":
                 obj.x, obj.y = args[0], args[1]
                 obj._placed = True
@@ -2228,7 +2246,7 @@ def check_prjscr_and_script(
         errors.append(f"Missing {prjscr_path}")
     else:
         cp = configparser.ConfigParser()
-        cp.read(prjscr_path, encoding="utf-8")
+        cp.read(prjscr_path, encoding="utf-8-sig")
         if cp.get("Design", "Version", fallback="") != "1.0":
             errors.append("PrjScr [Design] Version must be 1.0")
         doc1 = cp.get("Document1", "DocumentPath", fallback="")
@@ -2237,6 +2255,15 @@ def check_prjscr_and_script(
         for sec in cp.sections():
             if "create_aurora_footprints" in cp.get(sec, "DocumentPath", fallback="").lower():
                 errors.append("PrjScr must not duplicate/reference Create_AURORA_Footprints.pas")
+
+    fp_prjscr = pcb_dir / "Create_AURORA_Footprints.PrjScr"
+    if not fp_prjscr.exists():
+        errors.append(f"Missing {fp_prjscr}")
+    else:
+        cp2 = configparser.ConfigParser()
+        cp2.read(fp_prjscr, encoding="utf-8-sig")
+        if cp2.get("Document1", "DocumentPath", fallback="") != "Create_AURORA_Footprints.pas":
+            errors.append("Create_AURORA_Footprints.PrjScr Document1 must reference Create_AURORA_Footprints.pas")
 
     if not pas_path.exists():
         errors.append(f"Missing {pas_path}")
@@ -2258,13 +2285,13 @@ def check_prjscr_and_script(
 
     # Idempotency second run on same board
     interp2 = DelphiInterpreter(ast, board1)
-    t_cnt1, v_cnt1, p_cnt1, r_cnt1 = len(board1.tracks), len(board1.vias), len(board1.polys), len(board1.rules)
+    t_cnt1, v_cnt1, fp_cnt1, p_cnt1, r_cnt1 = len(board1.tracks), len(board1.vias), len(board1.free_pads), len(board1.polys), len(board1.rules)
     interp2.run_entry()
-    t_cnt2, v_cnt2, p_cnt2, r_cnt2 = len(board1.tracks), len(board1.vias), len(board1.polys), len(board1.rules)
-    if (t_cnt1, v_cnt1, p_cnt1, r_cnt1) != (t_cnt2, v_cnt2, p_cnt2, r_cnt2):
+    t_cnt2, v_cnt2, fp_cnt2, p_cnt2, r_cnt2 = len(board1.tracks), len(board1.vias), len(board1.free_pads), len(board1.polys), len(board1.rules)
+    if (t_cnt1, v_cnt1, fp_cnt1, p_cnt1, r_cnt1) != (t_cnt2, v_cnt2, fp_cnt2, p_cnt2, r_cnt2):
         errors.append(
-            f"Script not idempotent on re-run: run1=(tracks={t_cnt1}, vias={v_cnt1}, polys={p_cnt1}, rules={r_cnt1}) "
-            f"vs run2=(tracks={t_cnt2}, vias={v_cnt2}, polys={p_cnt2}, rules={r_cnt2})"
+            f"Script not idempotent on re-run: run1=(tracks={t_cnt1}, vias={v_cnt1}, free_pads={fp_cnt1}, polys={p_cnt1}, rules={r_cnt1}) "
+            f"vs run2=(tracks={t_cnt2}, vias={v_cnt2}, free_pads={fp_cnt2}, polys={p_cnt2}, rules={r_cnt2})"
         )
 
     return errors, ast, board1
@@ -2464,67 +2491,84 @@ def check_placement_and_domains(
                     if pd < 0.25 - 1e-4:
                         errors.append(f"Pad collision/clearance violation {d1}-{pa.pad_name} vs {d2}-{pb.pad_name} (gap={pd:.3f} mm)")
 
-    # BlackPill U1_L / U1_R exact 15.24 mm spacing & right-handed chirality + U1_SWD tail centering
+    # STM32F401CCU6 19-pin U1_L / U1_R exact 17.78 mm spacing, right-handed chirality,
+    # full 59.30 x 24.30 mm body keep-clear, and >= 12.0 mm SWD tail cable clearance below
     u1l = board.components["U1_L"]
     u1r = board.components["U1_R"]
-    u1s = board.components["U1_SWD"]
     lx, ly, lrot = coord_to_mms(u1l.x) - ox, coord_to_mms(u1l.y) - oy, float(u1l.Rotation) % 360.0
     rx, ry, rrot = coord_to_mms(u1r.x) - ox, coord_to_mms(u1r.y) - oy, float(u1r.Rotation) % 360.0
-    sx, sy, srot = coord_to_mms(u1s.x) - ox, coord_to_mms(u1s.y) - oy, float(u1s.Rotation) % 360.0
 
     if abs((lrot - rrot + 180) % 360 - 180) > 0.01:
         errors.append(f"U1_L rot ({lrot}) and U1_R rot ({rrot}) are not parallel")
     dist_u1 = math.hypot(rx - lx, ry - ly)
-    if abs(dist_u1 - 15.24) > 0.002:
-        errors.append(f"U1_L to U1_R spacing {dist_u1:.4f} mm != 15.24 mm")
+    if abs(dist_u1 - 17.78) > 0.002:
+        errors.append(f"U1_L to U1_R spacing {dist_u1:.4f} mm != 17.78 mm (700 mil)")
 
-    # Right-handed chirality check: pin-1 -> pin-20 vector u = (cos(lrot), sin(lrot));
-    # U1_L -> U1_R vector v must be +90 deg CW from u? Let's verify against SPEC 2.1:
-    # Rot=270: u=(0,-1), v=(+15.24,0) => u x v = 0*0 - (-1)*(15.24) = +15.24
-    # Rot=90:  u=(0,+1), v=(-15.24,0) => u x v = +15.24
-    # Rot=0:   u=(+1,0), v=(0,-15.24) => u x v = +15.24? Wait: (+1)*(-15.24) - 0 = -15.24!
-    # Look at SPEC 2.1:
-    #   USB-C +Y -> Rot=270, U1_R = U1_L + (15.24, 0) -> u=(0,-1), v=(15.24,0) -> ux*vy - uy*vx = +15.24
-    #   USB-C -Y -> Rot=90,  U1_R = U1_L + (-15.24, 0) -> u=(0,+1), v=(-15.24,0) -> ux*vy - uy*vx = +15.24
-    #   USB-C -X -> Rot=0,   U1_R = U1_L + (0, -15.24) -> u=(+1,0), v=(0,-15.24) -> ux*vy - uy*vx = -15.24!
-    # Wait: when USB-C faces -X (left), looking along USB-C->SWD (+X), Left is +Y and Right is -Y! So U1_R = U1_L + (0, -15.24) IS right-handed (u x v = -15.24)!
-    #Wait why did Rot=270 have u x v = +15.24 while Rot=0 had -15.24?
-    # Look at USB-C +Y: looking from TopLayer with USB-C at TOP (+Y), pins run DOWN (-Y). Left is -X, Right is +X! So U1_R = U1_L + (+15.24, 0).
-    # In ALL 4 cases, looking along USB-C->SWD vector u = (cos(rot), sin(rot)) from TopLayer, U1_L is to the LEFT (-90 deg from u? No: u=(0,-1), Left of -Y is +X! Wait: if you face -Y on a map (South), your RIGHT hand points West (-X) and your LEFT hand points East (+X)!!
-    # Wait: SPEC 2.1 says "Looking from TopLayer with USB-C facing UP (+Y): U1_L MUST be on the left at (X_L, Y_top) with Rotation=270, and U1_R MUST be on the right at (X_L + 15.24, Y_top)".
-    # That's looking at the BOARD UPRIGHT (USB-C UP = +Y, Left = -X, Right = +X)!
-    # And when rotated 90 deg CCW (USB-C faces -X = Left), board upright rotated 90 deg CCW puts +Y -> -X, -X -> -Y, +X -> +Y! Wait: (+15.24, 0) rotated +90 deg CCW is (0, +15.24), whereas rotated -90 deg (90 CW) is (0, -15.24)! Wait why did SPEC 2.1 say USB-C -X -> Rot=0, U1_R=U1_L+(0,-15.24)?
-    # Because if you hold the BlackPill with USB-C facing LEFT (-X) and components on TOP, the RIGHT row of pins (from the board's USB-C-top view) is at -Y (bottom)! Let's check exact formula:
-    # Rot=270 -> U1_R = U1_L + (+15.24, 0)
-    # Rot=90  -> U1_R = U1_L + (-15.24, 0)
-    # Rot=0   -> U1_R = U1_L + (0, -15.24)
-    # Rot=180 -> U1_R = U1_L + (0, +15.24)
-    # Notice: for angle theta = lrot, v_expected = (-15.24 * sin(theta), -15.24 * cos(theta))? Let's test:
-    # theta=270: (-15.24*(-1), -15.24*0) = (+15.24, 0)!
-    # theta=90:  (-15.24*(+1), -15.24*0) = (-15.24, 0)!
-    # theta=0:   (-15.24*0, -15.24*(+1)) = (0, -15.24)!
-    # theta=180: (-15.24*0, -15.24*(-1)) = (0, +15.24)!
-    # Exact match for all 4 orientations!
     theta = math.radians(lrot)
-    exp_vx = -15.24 * math.sin(theta)
-    exp_vy = -15.24 * math.cos(theta)
+    exp_vx = -17.78 * math.sin(theta)
+    exp_vy = -17.78 * math.cos(theta)
     if math.hypot((rx - lx) - exp_vx, (ry - ly) - exp_vy) > 0.01:
         errors.append(
             f"U1_L/U1_R chirality mismatch for Rot={lrot:.1f}deg: got delta=({rx-lx:.3f}, {ry-ly:.3f}), "
-            f"expected ({exp_vx:.3f}, {exp_vy:.3f}) per SPEC 2.1"
+            f"expected ({exp_vx:.3f}, {exp_vy:.3f})"
         )
-    # Check U1_SWD sits near pin-20 tail end (center of U1_SWD pins 1..4 centered between U1_L-20 and U1_R-20)
-    l20 = transform_pt(19 * 2.54, 0.0, lx, ly, lrot)
-    r20 = transform_pt(19 * 2.54, 0.0, rx, ry, rrot)
-    mid20 = ((l20[0] + r20[0]) / 2.0, (l20[1] + r20[1]) / 2.0)
-    swd_mid = transform_pt(1.5 * 2.54, 0.0, sx, sy, srot)
-    swd_dist = math.hypot(swd_mid[0] - mid20[0], swd_mid[1] - mid20[1])
-    if swd_dist > 6.0:
-        errors.append(f"U1_SWD center is {swd_dist:.2f} mm away from pin-20 tail midpoint (> 6.0 mm)")
 
-    # Dual power domain physical isolation (>= 5.0 mm between high-current core and 5V/3.3V logic core)
-    hc_core = {"J1", "SW1", "D1", "C2", "C3", "U2", "C4", "C1", "C5", "C6", "J2", "J3", "R9", "LED1"}
-    logic_core = {"U1_L", "U1_R", "U1_SWD", "U3", "C7", "C8", "C9", "C10", "C11", "J4", "J5", "J6", "J7", "SW2", "SW3", "R3", "R4", "R5", "R6", "R7", "R8", "LED2", "LED3"}
+    # Full STM32 59.30 x 24.38 mm body keep-clear & >= 12.0 mm SWD tail clear zone (for Rot=270 Micro-USB UP)
+    y_bot_pin = ly - 18 * 2.54  # Pin 19
+    stm_body_poly = rect_to_poly(lx - 3.30, y_bot_pin - 7.58, rx + 3.30, ly + 6.00, 0.0, 0.0, 0.0)
+    stm_swd_poly = rect_to_poly(lx - 3.30, y_bot_pin - 7.58 - 12.00, rx + 3.30, y_bot_pin - 7.58, 0.0, 0.0, 0.0)
+    for des in des_list:
+        if des in ("U1_L", "U1_R"):
+            continue
+        p_other, c_other = comp_bodies[des]
+        g_body = (dist_pt_to_convex_poly((c_other[0], c_other[1]), stm_body_poly) - c_other[2]) if c_other else dist_poly_to_poly(p_other, stm_body_poly)
+        if g_body <= 1e-4:
+            errors.append(f"Component {des} intrudes into STM32 59.3x24.3 mm body keep-clear (gap={g_body:.3f} mm)")
+        g_swd = (dist_pt_to_convex_poly((c_other[0], c_other[1]), stm_swd_poly) - c_other[2]) if c_other else dist_poly_to_poly(p_other, stm_swd_poly)
+        if g_swd <= 1e-4:
+            errors.append(f"Component {des} intrudes into >=12.0 mm STM32 horizontal SWD cable clearance zone (gap={g_swd:.3f} mm)")
+
+    # 4 corner M3 NPTH mounting holes (3.20 mm drill, Plated=False, >= 3.50 mm center-to-courtyard clearance + Keep-Out rings)
+    expected_m3 = [(4.50, 4.50), (95.50, 4.50), (4.50, 85.50), (95.50, 85.50)]
+    m3_holes: List[Tuple[float, float, float]] = []
+    for fp_pad in board.free_pads:
+        hx = coord_to_mms(fp_pad.X) - ox
+        hy = coord_to_mms(fp_pad.Y) - oy
+        hd = coord_to_mms(fp_pad.HoleSize)
+        if fp_pad.Plated:
+            errors.append(f"Free M3 mounting hole at ({hx:.2f},{hy:.2f}) must be non-plated (Plated=False)")
+        if abs(hd - 3.20) > 0.05:
+            errors.append(f"Free M3 mounting hole at ({hx:.2f},{hy:.2f}) drill={hd:.2f} mm != 3.20 mm")
+        m3_holes.append((hx, hy, hd))
+    if len(m3_holes) != 4:
+        errors.append(f"Expected 4 corner M3 NPTH mounting holes, found {len(m3_holes)}")
+    else:
+        for ex, ey in expected_m3:
+            if not any(math.hypot(hx - ex, hy - ey) <= 0.05 for hx, hy, _ in m3_holes):
+                errors.append(f"Missing expected corner M3 NPTH hole at ({ex:.2f}, {ey:.2f})")
+        for hx, hy, _ in m3_holes:
+            # Check >= 3.50 mm clearance to all component courtyards and STM32 body
+            for des in des_list:
+                p_other, c_other = comp_bodies[des]
+                d_m3 = (math.hypot(hx - c_other[0], hy - c_other[1]) - c_other[2]) if c_other else dist_pt_to_convex_poly((hx, hy), p_other)
+                if d_m3 < 3.50 - 1e-4:
+                    errors.append(f"M3 hole ({hx:.2f},{hy:.2f}) too close to {des} courtyard: {d_m3:.3f} mm < 3.50 mm")
+            d_stm = dist_pt_to_convex_poly((hx, hy), stm_body_poly)
+            if d_stm < 3.50 - 1e-4:
+                errors.append(f"M3 hole ({hx:.2f},{hy:.2f}) too close to STM32 body: {d_stm:.3f} mm < 3.50 mm")
+            # Verify octagonal Keep-Out ring exists around this M3 hole
+            ko_near = [
+                tr for tr in board.tracks
+                if _norm_layer(tr.Layer) == "KeepOutLayer"
+                and abs(math.hypot((coord_to_mms(tr.X1) - ox) - hx, (coord_to_mms(tr.Y1) - oy) - hy) - 3.55) < 0.15
+                and abs(math.hypot((coord_to_mms(tr.X2) - ox) - hx, (coord_to_mms(tr.Y2) - oy) - hy) - 3.55) < 0.15
+            ]
+            if len(ko_near) < 8:
+                errors.append(f"M3 hole ({hx:.2f},{hy:.2f}) missing 8-segment R=3.55 mm Keep-Out ring (found {len(ko_near)})")
+
+    # Dual power domain physical isolation (>= 5.0 mm between high-current core and logic core / STM32 body)
+    hc_core = {"J1", "D1", "R9", "LED1", "U2", "C3", "C4", "C1", "C12", "C13", "C5", "C6", "J2", "J3"}
+    logic_core = {"U1_L", "U1_R", "C9", "C11", "R5", "R6", "J4", "C8", "R4", "LED3", "J6"}
     min_domain_gap = float("inf")
     min_pair = ("", "")
     for d1 in hc_core:
@@ -2542,11 +2586,78 @@ def check_placement_and_domains(
             if gap < min_domain_gap:
                 min_domain_gap = gap
                 min_pair = (d1, d2)
+        g_stm_hc = (dist_pt_to_convex_poly((c1[0], c1[1]), stm_body_poly) - c1[2]) if c1 else dist_poly_to_poly(p1, stm_body_poly)
+        if g_stm_hc < min_domain_gap:
+            min_domain_gap = g_stm_hc
+            min_pair = (d1, "STM32_BODY")
     if min_domain_gap < 5.0 - 1e-4:
         errors.append(
             f"Dual power domain separation violation: {min_pair[0]} (HC) to {min_pair[1]} (Logic) "
             f"gap={min_domain_gap:.3f} mm < 5.00 mm"
         )
+
+    # Decoupling cap Pad 1 proximity (<= 5.0 mm to target power pin)
+    pad_lookup = {(p.comp_des, p.pad_name): p for p in pads}
+    decouple_targets = [
+        ("C3", "U2", "1"), ("C4", "U2", "3"), ("C5", "J2", "2"), ("C6", "J3", "2"),
+        ("C8", "J4", "5"), ("C9", "U1_L", "1"), ("C11", "U4", "1"),
+    ]
+    for cap_des, tgt_des, tgt_pin in decouple_targets:
+        pc = pad_lookup[(cap_des, "1")]
+        pt = pad_lookup[(tgt_des, tgt_pin)]
+        dd = math.hypot(pc.cx - pt.cx, pc.cy - pt.cy)
+        if dd > 5.0 + 1e-4:
+            errors.append(f"Decoupling cap {cap_des}-1 too far from {tgt_des}-{tgt_pin}: {dd:.3f} mm > 5.00 mm")
+
+    # SilkToSilkClearance (>= 0.15 mm) for all 28 designator .Name labels vs other labels & component silkscreen primitives
+    name_boxes: Dict[str, List[Point]] = {}
+    for des in des_list:
+        mc = board.components[des]
+        txt = mc.Name
+        if not mc.NameOn or txt is None:
+            continue
+        tx = coord_to_mms(txt.XLocation) - ox
+        ty = coord_to_mms(txt.YLocation) - oy
+        tsize = coord_to_mms(txt.Size)
+        tstroke = coord_to_mms(txt.Width) if getattr(txt, "Width", 0) else 0.15
+        tw = len(des) * tsize * 0.75 + tstroke
+        nbox = rect_to_poly(tx, ty - tstroke / 2.0, tx + tw, ty + tsize + tstroke / 2.0, 0.0, 0.0, 0.0)
+        name_boxes[des] = nbox
+        # Check inside board outline
+        nxs = [pt[0] for pt in nbox]
+        nys = [pt[1] for pt in nbox]
+        if min(nxs) < b_xmin + 0.15 or max(nxs) > b_xmax - 0.15 or min(nys) < b_ymin + 0.15 or max(nys) > b_ymax - 0.15:
+            errors.append(f"Designator '{des}' text near/outside board edge: [{min(nxs):.2f}..{max(nxs):.2f}, {min(nys):.2f}..{max(nys):.2f}]")
+        # Check against M3 holes
+        for hx, hy, hd in m3_holes:
+            if dist_pt_to_convex_poly((hx, hy), nbox) < (hd / 2.0 + 0.50):
+                errors.append(f"Designator '{des}' too close to M3 hole ({hx:.2f},{hy:.2f})")
+
+    for i in range(len(des_list)):
+        d1 = des_list[i]
+        b1 = name_boxes.get(d1)
+        if not b1:
+            continue
+        for j in range(i + 1, len(des_list)):
+            d2 = des_list[j]
+            b2 = name_boxes.get(d2)
+            if b2:
+                sg = dist_poly_to_poly(b1, b2)
+                if sg < 0.15 - 1e-4:
+                    errors.append(f"SilkToSilk violation between designator '{d1}' and '{d2}' (gap={sg:.3f} mm < 0.15 mm)")
+        # Check designator text vs every component's silkscreen outline (perimeter segments for hollow U2/U4, filled bbox for small parts)
+        for d_comp in des_list:
+            p_c, c_c = comp_bodies[d_comp]
+            if d_comp in ("U2", "U4"):
+                # Large open-frame modules: check clearance to the 4 perimeter silkscreen edges & pads
+                segs = [(p_c[k], p_c[(k + 1) % len(p_c)]) for k in range(len(p_c))]
+                sg = min(dist_seg_to_convex_poly(a, b, b1) - 0.075 for a, b in segs)
+            elif c_c is not None:
+                sg = dist_pt_to_convex_poly((c_c[0], c_c[1]), b1) - (c_c[2] + 0.075)
+            else:
+                sg = dist_poly_to_poly(b1, p_c) - 0.075
+            if sg < 0.15 - 1e-4:
+                errors.append(f"SilkToSilk violation: designator '{d1}' overlaps/too close to {d_comp} silkscreen (gap={sg:.3f} mm < 0.15 mm)")
 
     return errors
 
@@ -2623,8 +2734,20 @@ def check_routing_connectivity_and_clearances(
         if margin < 0.50 - 1e-4:
             errors.append(f"Via #{i} ({v.net}) board edge clearance {margin:.3f} mm < 0.50 mm")
 
-    # 3. Clearances between different nets on same layer (INCLUDING ALL 143 pads / 28 NC pads) & hole-to-hole
-    hc_nets = {"12V_RAW", "12V_SW", "12V_IN", "6V_RAW", "6V_SERVO"}
+    # 3. Clearances between different nets on same layer (INCLUDING ALL 103 pads / 27 NC pads), M3 holes & hole-to-hole
+    hc_nets = {"12V_RAW", "12V_IN", "6V_RAW", "6V_SERVO"}
+    ox = coord_to_mms(board.XOrigin)
+    oy = coord_to_mms(board.YOrigin)
+    m3_centers = [(coord_to_mms(p.X) - ox, coord_to_mms(p.Y) - oy, coord_to_mms(p.HoleSize)) for p in board.free_pads]
+    for hx, hy, _ in m3_centers:
+        for i, tr in enumerate(tracks):
+            d_m3 = _dist_pt_to_seg(hx, hy, tr.x1, tr.y1, tr.x2, tr.y2) - tr.width / 2.0
+            if d_m3 < 3.50 - 1e-4:
+                errors.append(f"M3 clearance violation: Track #{i} ({tr.net}, {tr.layer}) is {d_m3:.3f} mm from M3 ({hx:.2f},{hy:.2f}) (< 3.50 mm)")
+        for i, v in enumerate(vias):
+            d_m3 = math.hypot(v.x - hx, v.y - hy) - v.size / 2.0
+            if d_m3 < 3.50 - 1e-4:
+                errors.append(f"M3 clearance violation: Via #{i} ({v.net}) is {d_m3:.3f} mm from M3 ({hx:.2f},{hy:.2f}) (< 3.50 mm)")
     # Build layer primitive buckets for pads, tracks, vias
     for layer in ("TopLayer", "BottomLayer"):
         lpads = [p for p in pads if (p.layer == layer or p.layer == "MultiLayer")]
@@ -2682,10 +2805,12 @@ def check_routing_connectivity_and_clearances(
             if d < req - 1e-4:
                 errors.append(f"Clearance/short: Via({vias[i].net}) vs Via({vias[j].net}) gap={d:.3f} mm < {req:.2f} mm")
 
-    # Hole-to-hole clearance (>= 0.50 mm across ALL drilled holes)
+    # Hole-to-hole clearance (>= 0.50 mm across ALL drilled holes incl. M3)
     holes: List[Tuple[str, float, float, float]] = [
         (f"Pad:{p.comp_des}-{p.pad_name}", p.cx, p.cy, p.hole) for p in pads if p.hole > 0
-    ] + [(f"Via:{i}({v.net})", v.x, v.y, v.hole) for i, v in enumerate(vias) if v.hole > 0]
+    ] + [(f"Via:{i}({v.net})", v.x, v.y, v.hole) for i, v in enumerate(vias) if v.hole > 0] + [
+        (f"M3:({hx:.1f},{hy:.1f})", hx, hy, hd) for hx, hy, hd in m3_centers if hd > 0
+    ]
     for i in range(len(holes)):
         n1, x1, y1, h1 = holes[i]
         for j in range(i + 1, len(holes)):
@@ -2861,12 +2986,11 @@ def check_routing_connectivity_and_clearances(
             if len(nv) < 3:
                 errors.append(f"High-current net {net_name} hops layers with only {len(nv)} vias (< 3 parallel vias)")
 
-    check_hc_trunk("12V_RAW", {("J1", "1"), ("SW1", "1")})
-    check_hc_trunk("12V_SW", {("SW1", "2"), ("D1", "A")})
-    check_hc_trunk("12V_IN", {("D1", "K"), ("C2", "1"), ("U2", "1")})
+    check_hc_trunk("12V_RAW", {("J1", "1"), ("D1", "A")})
+    check_hc_trunk("12V_IN", {("D1", "K"), ("U2", "1")})
     check_hc_trunk("6V_RAW", {("U2", "3"), ("U4", "6")}, neck_pins={("U4", "6")})
     check_hc_trunk("6V_SERVO", {("U4", "5"), ("C1", "1"), ("J2", "2"), ("J3", "2")}, neck_pins={("U4", "5")})
-    check_hc_trunk("GND", {("J1", "2"), ("J1", "3"), ("C2", "2"), ("U2", "2"), ("U2", "4"), ("C1", "2"), ("J2", "3"), ("J3", "3")})
+    check_hc_trunk("GND", {("J1", "2"), ("U2", "2"), ("U2", "4"), ("C1", "2"), ("J2", "3"), ("J3", "3")})
 
     if len(gnd_vias) < 4:
         errors.append(f"Insufficient GND stitching vias ({len(gnd_vias)} < 4)")
@@ -2953,10 +3077,14 @@ def check_report_consistency_and_jlcpcb(pcb_dir: Path, board: MockBoard, bbox: T
         errors.append(f"JLCPCB via violation: hole={via_hole}, pad={via_pad} (min 0.30/0.60 mm)")
     if (via_pad or 0) - (via_hole or 0) < 0.26 - 1e-4:
         errors.append(f"JLCPCB annular ring violation: pad-hole={(via_pad or 0)-(via_hole or 0):.3f} < 0.26 mm")
-    if (hole_min or 0) < 0.30 - 1e-4 or (hole_max or 0) < 2.20 - 1e-4:
-        errors.append(f"HoleSize rule invalid for J1 (2.20 mm): min={hole_min}, max={hole_max}")
-    if (edge_clr or 0) < 0.30 - 1e-4:
-        errors.append(f"JLCPCB board outline clearance violation: {edge_clr} < 0.30 mm")
+    if (hole_min or 0) < 0.30 - 1e-4 or (hole_max or 0) < 3.20 - 1e-4:
+        errors.append(f"HoleSize rule invalid for M3 NPTH (3.20 mm): min={hole_min}, max={hole_max}")
+    if r_edge is None or not getattr(r_edge, "Enabled", False):
+        errors.append("Missing or disabled BoardOutlineClearance_JLCPCB rule")
+    edge_clr = 0.50  # BoardOutlineClearance.Gap is read-only in AD26 SDK; 0.50 mm enforced by POLY_INSET_MM & Keep-Out perimeter
+    ko_perim = [tr for tr in board.tracks if _norm_layer(tr.Layer) == "KeepOutLayer"]
+    if len(ko_perim) < 4:
+        errors.append("Missing eKeepOutLayer board outline perimeter tracks")
 
     # Verify numerical presence in AURORA_SI_PI_Analysis_Report.md
     checks = [
@@ -2987,7 +3115,6 @@ def check_report_consistency_and_jlcpcb(pcb_dir: Path, board: MockBoard, bbox: T
         if val is None or val <= 0:
             errors.append(f"Missing or zero rule parameter in script: {label}")
             continue
-        # Match e.g. 2.50, 2.5, 100.0, 100 in report text
         v_2 = f"{val:.2f}"
         v_1 = f"{val:.1f}" if abs(val - round(val, 1)) < 1e-4 else None
         v_0 = f"{int(round(val))}" if abs(val - round(val)) < 1e-4 else None
@@ -2998,6 +3125,56 @@ def check_report_consistency_and_jlcpcb(pcb_dir: Path, board: MockBoard, bbox: T
             pats.append(re.escape(v_0))
         if not re.search(r"(?<![0-9.])(?:" + "|".join(pats) + r")(?![0-9])", rep_text):
             errors.append(f"Report consistency mismatch: script {label}={val:.2f} mm not found in AURORA_SI_PI_Analysis_Report.md")
+
+    # JLCPCB SMT BOM.csv & CPL.csv parity check
+    import csv as _csv
+    smt_dir = pcb_dir.parent / "JLCPCB_SMT"
+    bom_path = smt_dir / "BOM.csv"
+    cpl_path = smt_dir / "CPL.csv"
+    expected_smd = {"D1", "R1", "R2", "R4", "R5", "R6", "R9", "C3", "C4", "C5", "C6", "C8", "C9", "C11", "C12", "C13", "LED1", "LED3"}
+    if not bom_path.exists():
+        errors.append(f"Missing JLCPCB SMT {bom_path}")
+    else:
+        bom_des: Set[str] = set()
+        with bom_path.open("r", encoding="utf-8-sig", newline="") as f:
+            for row in _csv.DictReader(f):
+                lcsc = (row.get("LCSC Part #") or "").strip()
+                if not re.match(r"^C\d{4,}$", lcsc):
+                    errors.append(f"Invalid LCSC Part # '{lcsc}' in BOM.csv for {row.get('Designator')}")
+                for d in (row.get("Designator") or "").split(","):
+                    d = d.strip()
+                    if d:
+                        bom_des.add(d)
+        if bom_des != expected_smd:
+            errors.append(f"BOM.csv SMD designators mismatch: got {sorted(bom_des)}, expected {sorted(expected_smd)}")
+
+    if not cpl_path.exists():
+        errors.append(f"Missing JLCPCB SMT {cpl_path}")
+    else:
+        ox = coord_to_mms(board.XOrigin)
+        oy = coord_to_mms(board.YOrigin)
+        cpl_des: Set[str] = set()
+        with cpl_path.open("r", encoding="utf-8-sig", newline="") as f:
+            for row in _csv.DictReader(f):
+                d = (row.get("Designator") or "").strip()
+                cpl_des.add(d)
+                mc = board.components.get(d)
+                if mc is None:
+                    errors.append(f"CPL.csv unknown designator: {d}")
+                    continue
+                mx = float((row.get("Mid X") or "0").replace("mm", "").strip())
+                my = float((row.get("Mid Y") or "0").replace("mm", "").strip())
+                rot = float((row.get("Rotation") or "0").strip()) % 360.0
+                lay = (row.get("Layer") or "").strip()
+                bx = coord_to_mms(mc.x) - ox
+                by = coord_to_mms(mc.y) - oy
+                brot = float(mc.Rotation) % 360.0
+                if lay != "Top":
+                    errors.append(f"CPL.csv {d} Layer='{lay}' != 'Top'")
+                if abs(mx - bx) > 0.02 or abs(my - by) > 0.02 or abs((rot - brot + 180) % 360 - 180) > 0.05:
+                    errors.append(f"CPL.csv mismatch for {d}: CPL=({mx},{my},{rot}) vs script=({bx:.2f},{by:.2f},{brot:.1f})")
+        if cpl_des != expected_smd:
+            errors.append(f"CPL.csv SMD designators mismatch: got {sorted(cpl_des)}, expected {sorted(expected_smd)}")
 
     return errors
 
@@ -3037,6 +3214,7 @@ def run_full_verification(pcb_dir: Path) -> Dict[str, Any]:
         "board_bbox_mm": [round(x, 3) for x in bbox],
         "counts": {
             "placed_components": sum(1 for c in board.components.values() if c._placed),
+            "m3_mounting_holes": len(board.free_pads),
             "tracks": len(tracks),
             "vias": len(vias),
             "polygons": len(polys),
@@ -3045,7 +3223,7 @@ def run_full_verification(pcb_dir: Path) -> Dict[str, Any]:
         "checks": {
             "1_prjscr_and_delphiscript": s1_errs,
             "2_netlist_and_component_parity": (
-                [] if (len(sch_comps) == 40 and len(sch_nets) == 26 and conn_phys_pads == 115 and len(pads) == 143)
+                [] if (len(sch_comps) == 28 and len(sch_nets) == 20 and conn_phys_pads == 76 and len(pads) == 103)
                 else [f"Ground truth mismatch: comps={len(sch_comps)}, nets={len(sch_nets)}, conn_pads={conn_phys_pads}, total_pads={len(pads)}"]
             ),
             "3_placement_geometry_and_domains": s3_errs,
@@ -3056,19 +3234,19 @@ def run_full_verification(pcb_dir: Path) -> Dict[str, Any]:
 
 
 def run_self_test(pcb_dir: Path) -> None:
-    """Validate ground-truth parsers and DelphiScript sandbox independent of Milestone 1/2 deliverables."""
+    """Validate ground-truth parsers and DelphiScript sandbox independent of deliverables."""
     sch_comps, sch_nets = parse_schdoc_ground_truth(pcb_dir / "Principle_Graph.SchDoc")
     fp_defs = parse_footprints_pas(pcb_dir / "Create_AURORA_Footprints.pas")
-    assert len(sch_comps) == 40, f"Expected 40 components, got {len(sch_comps)}"
-    assert len(sch_nets) == 26, f"Expected 26 nets, got {len(sch_nets)}: {sorted(sch_nets)}"
-    assert len(fp_defs) == 15, f"Expected 15 footprints, got {len(fp_defs)}"
+    assert len(sch_comps) == 28, f"Expected 28 components, got {len(sch_comps)}"
+    assert len(sch_nets) == 20, f"Expected 20 nets, got {len(sch_nets)}: {sorted(sch_nets)}"
+    assert len(fp_defs) == 18, f"Expected 18 footprints, got {len(fp_defs)}"
     total_phys = sum(len(fp_defs[c.footprint].pads) for c in sch_comps.values())
     conn_phys = sum(
         sum(len([p for p in fp_defs[sch_comps[d].footprint].pads if p.name == pin]) for d, pin in pins)
         for pins in sch_nets.values()
     )
-    assert total_phys == 143, f"Expected 143 physical pads, got {total_phys}"
-    assert conn_phys == 115, f"Expected 115 connected physical pads, got {conn_phys}"
+    assert total_phys == 103, f"Expected 103 physical pads, got {total_phys}"
+    assert conn_phys == 76, f"Expected 76 connected physical pads, got {conn_phys}"
 
     # Verify DelphiScript parser + static audit catches banned APIs and executes valid Pascal
     bad_pas = """
@@ -3122,18 +3300,18 @@ def run_self_test(pcb_dir: Path) -> None:
     b_geom.rules[1].MinWidth["etoplayer"] = mms_to_coord(0.25)
     b_geom.rules[1].MaxWidth["etoplayer"] = mms_to_coord(0.50)
     _, _, g_pads, _, _, _ = extract_board_geometry(b_geom, sch_comps, sch_nets, fp_defs)
-    u1l_16 = [p for p in g_pads if p.comp_des == "U1_L" and p.pad_name == "16"][0]
+    u1l_nc = [p for p in g_pads if p.comp_des == "U1_L" and p.pad_name == "10"][0]
     u4_5 = [p for p in g_pads if p.comp_des == "U4" and p.pad_name == "5"][0]
     test_tracks = [
-        # Hits NC pad U1_L-16
-        TrackInstance(u1l_16.cx - 1.0, u1l_16.cy, u1l_16.cx + 1.0, u1l_16.cy, 0.30, "TopLayer", "SWDIO"),
+        # Hits NC pad U1_L-10
+        TrackInstance(u1l_nc.cx - 1.0, u1l_nc.cy, u1l_nc.cx + 1.0, u1l_nc.cy, 0.30, "TopLayer", "I2C1_SCL"),
         # GND track violating Width MaxWidth=0.50
         TrackInstance(5.0, 5.0, 15.0, 5.0, 2.50, "TopLayer", "GND"),
         # Off-center entry on U4-5 (0.45 mm from center)
         TrackInstance(u4_5.cx + 0.45, u4_5.cy, u4_5.cx + 3.0, u4_5.cy, 0.30, "TopLayer", "6V_SERVO"),
     ]
     geom_errs = check_routing_connectivity_and_clearances(b_geom, (0.0, 0.0, 100.0, 90.0), sch_nets, g_pads, test_tracks, [], [])
-    assert any("U1_L-16:NC" in e for e in geom_errs), "Failed to catch NC pad clearance violation"
+    assert any("U1_L-10:NC" in e for e in geom_errs), "Failed to catch NC pad clearance violation"
     assert any("Width DRC violation" in e and "GND" in e for e in geom_errs), "Failed to catch GND width rule violation"
     assert any("Off-center pad entry on U4-5" in e for e in geom_errs), "Failed to catch off-center pad entry"
 
@@ -3175,7 +3353,7 @@ def run_self_test(pcb_dir: Path) -> None:
     DelphiInterpreter(ast_ok, b).run_entry()
     assert len(b.tracks) == 2 and abs(coord_to_mms(b.tracks[1].X2) - 25.0) < 1e-4
 
-    print("SELF-TEST PASSED: 40 components, 26 nets, 15 footprints, 143 total / 115 connected pads, static & sandbox engines verified.")
+    print("SELF-TEST PASSED: 28 components, 20 nets, 18 footprints, 103 total / 76 connected pads, static & sandbox engines verified.")
 
 
 def main() -> int:

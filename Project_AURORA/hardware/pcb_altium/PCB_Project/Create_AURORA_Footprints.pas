@@ -251,11 +251,22 @@ Begin
         Else
             SkippedCount := SkippedCount + 1;
 
-        { 9. HDR-1x20_2.54mm_THT }
+        { 9. HDR-1x20_2.54mm_THT (legacy v2.2 backward-safe) }
         Comp := BeginFootprint(CurrentLib, 'HDR-1x20_2.54mm_THT', 'Pin Header 1x20 2.54mm THT');
         If Comp <> Nil Then
         Begin
             CreateHeaderPads(Comp, 20);
+            LastComp := Comp;
+            CreatedCount := CreatedCount + 1;
+        End
+        Else
+            SkippedCount := SkippedCount + 1;
+
+        { 9b. HDR-1x19_2.54mm_THT (v2.3 real-hardware STM32F401 19-pin socket) }
+        Comp := BeginFootprint(CurrentLib, 'HDR-1x19_2.54mm_THT', 'Pin Header 1x19 2.54mm THT (STM32F401 19P)');
+        If Comp <> Nil Then
+        Begin
+            CreateHeaderPads(Comp, 19);
             LastComp := Comp;
             CreatedCount := CreatedCount + 1;
         End
@@ -316,25 +327,25 @@ Begin
         Else
             SkippedCount := SkippedCount + 1;
 
-        { 14. MOD_XL4015_4P_THT (VERIFY HOLE SPACING WITH CALIPER) }
-        Comp := BeginFootprint(CurrentLib, 'MOD_XL4015_4P_THT', 'XL4015 5A Buck Module 4P THT (Verify with caliper)');
+        { 14. MOD_XL4015_4P_THT (v2.3 hardware-calibrated: 49.5 x 20.4 mm pad pitch, 54 x 24 mm outline) }
+        Comp := BeginFootprint(CurrentLib, 'MOD_XL4015_4P_THT', 'XL4015 5A Buck Module 4P THT (49.5x20.4mm)');
         If Comp <> Nil Then
         Begin
-            AddThtPad(Comp, '1',  0.0,   0.0, 2.8, 2.8, 1.4, True);
-            AddThtPad(Comp, '2',  0.0, -17.0, 2.8, 2.8, 1.4, False);
-            AddThtPad(Comp, '3', 47.0,   0.0, 2.8, 2.8, 1.4, False);
-            AddThtPad(Comp, '4', 47.0, -17.0, 2.8, 2.8, 1.4, False);
-            AddSilkRect(Comp, -3.5, -20.0, 50.5, 3.0, 0.15);
-            AddPlusMark(Comp, -2.0, 1.5, 0.5);
-            AddPlusMark(Comp, 49.0, 1.5, 0.5);
+            AddThtPad(Comp, '1',  0.0,   0.0, 3.2, 3.2, 1.6, True);
+            AddThtPad(Comp, '2',  0.0, -20.4, 3.2, 3.2, 1.6, False);
+            AddThtPad(Comp, '3', 49.5,   0.0, 3.2, 3.2, 1.6, False);
+            AddThtPad(Comp, '4', 49.5, -20.4, 3.2, 3.2, 1.6, False);
+            AddSilkRect(Comp, -2.25, -22.2, 51.75, 1.8, 0.15);
+            AddPlusMark(Comp,  2.5, 0.0, 0.45);
+            AddPlusMark(Comp, 47.0, 0.0, 0.45);
             LastComp := Comp;
             CreatedCount := CreatedCount + 1;
         End
         Else
             SkippedCount := SkippedCount + 1;
 
-        { 15. MOD_Mini360_4P_THT (VERIFY HOLE SPACING WITH CALIPER) }
-        Comp := BeginFootprint(CurrentLib, 'MOD_Mini360_4P_THT', 'Mini360 5V Buck Module 4P THT (Verify with caliper)');
+        { 15. MOD_Mini360_4P_THT (legacy v2.2 backward-safe) }
+        Comp := BeginFootprint(CurrentLib, 'MOD_Mini360_4P_THT', 'Mini360 5V Buck Module 4P THT (Legacy)');
         If Comp <> Nil Then
         Begin
             AddThtPad(Comp, '1',  0.0,  0.0, 2.0, 2.0, 1.0, True);
@@ -344,6 +355,33 @@ Begin
             AddSilkRect(Comp, -1.25, -9.75, 15.75, 1.25, 0.15);
             AddPlusMark(Comp,  0.0, 0.9, 0.3);
             AddPlusMark(Comp, 14.5, 0.9, 0.3);
+            LastComp := Comp;
+            CreatedCount := CreatedCount + 1;
+        End
+        Else
+            SkippedCount := SkippedCount + 1;
+
+        { 16. TERM_1x2_5.08mm_THT (v2.3 12V 2P 5.08mm terminal / direct wire pads) }
+        Comp := BeginFootprint(CurrentLib, 'TERM_1x2_5.08mm_THT', 'Terminal / Wire Pads 1x2 5.08mm THT (12V Input)');
+        If Comp <> Nil Then
+        Begin
+            AddThtPad(Comp, '1', 0.0,  0.0, 3.4, 3.4, 1.6, True);
+            AddThtPad(Comp, '2', 5.08, 0.0, 3.4, 3.4, 1.6, False);
+            AddSilkRect(Comp, -2.54, -4.0, 7.62, 4.0, 0.15);
+            AddPlusMark(Comp, 0.0, 2.6, 0.5);
+            LastComp := Comp;
+            CreatedCount := CreatedCount + 1;
+        End
+        Else
+            SkippedCount := SkippedCount + 1;
+
+        { 17. 1206 (optional SMD passive footprint for high-capacitance MLCC) }
+        Comp := BeginFootprint(CurrentLib, '1206', 'SMD 1206 Resistor/Capacitor');
+        If Comp <> Nil Then
+        Begin
+            AddSmdPad(Comp, '1', -1.5, 0.0, 1.4, 1.8);
+            AddSmdPad(Comp, '2',  1.5, 0.0, 1.4, 1.8);
+            AddSilkRect(Comp, -2.4, -1.1, 2.4, 1.1, 0.15);
             LastComp := Comp;
             CreatedCount := CreatedCount + 1;
         End

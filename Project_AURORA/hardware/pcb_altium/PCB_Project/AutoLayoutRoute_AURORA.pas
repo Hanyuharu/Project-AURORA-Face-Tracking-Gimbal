@@ -1,4 +1,5 @@
-{ Project AURORA v2.2 Carrier Board - AD26 Auto-Layout, Auto-Route, Rules & Dual GND Pour }
+{ Project AURORA v2.3 Carrier Board - AD26 Auto-Layout, Auto-Route, Rules & Dual GND Pour }
+{ Streamlined "Plan A + JLCPCB Economic Single-Sided SMT": 28 electrical components + 4 corner M3 NPTH holes }
 { Usage: Open AURORA_Carrier.PcbDoc, then File -> Run Script -> RunAURORAAutoLayoutAndRoute }
 { Matches AURORA_SI_PI_Analysis_Report.md & JLCPCB 2-layer standard manufacturing rules 100% }
 
@@ -32,7 +33,7 @@ Const
     VIA_PAD_MIN_MM       = 0.60;
     VIA_PAD_MAX_MM       = 1.20;
     HOLE_MIN_MM          = 0.30;
-    HOLE_MAX_MM          = 2.50;
+    HOLE_MAX_MM          = 3.50;
     HOLE_TO_HOLE_MM      = 0.50;
     EDGE_CLR_MM          = 0.50;
     POLY_SPOKE_W_MM      = 0.60;
@@ -40,6 +41,9 @@ Const
     MASK_SLIVER_MM       = 0.10;
     SILK_TO_SILK_MM      = 0.15;
     COMP_CLR_MM          = 0.25;
+
+    M3_DRILL_MM          = 3.20;
+    M3_KEEPOUT_R_MM      = 3.55;
 
 Function FindNetByName(Board : IPCB_Board; NetName : String) : IPCB_Net;
 Var
@@ -127,6 +131,7 @@ Begin
     Comp.BeginModify;
     Txt.BeginModify;
     Comp.NameAutoposition := eAutoPos_Manual;
+    Txt.Rotation          := 0.0;
     Txt.Size              := MMsToCoord(Sizemm);
     Txt.Width             := MMsToCoord(0.15);
     Txt.XLocation         := MMsToCoord(BOARD_OX_MM + Xmm);
@@ -149,6 +154,7 @@ Function IsScriptManagedClass(ClassName : String) : Boolean;
 Begin
     Result := SameText(ClassName, 'Power_HighCurrent')
            Or SameText(ClassName, 'Power_Logic')
+           Or SameText(ClassName, 'Signal_I2C')
            Or SameText(ClassName, 'Signal_I2C_SWD')
            Or SameText(ClassName, 'Signal_Logic');
 End;
@@ -158,6 +164,7 @@ Var
     Iter   : IPCB_BoardIterator;
     Obj    : IPCB_Primitive;
     Trk    : IPCB_Track;
+    Pad    : IPCB_Pad;
     Rule   : IPCB_Rule;
     Cls    : IPCB_ObjectClass;
     ToDel  : TInterfaceList;
@@ -182,7 +189,24 @@ Begin
             Board.BoardIterator_Destroy(Iter);
         End;
 
-        { 1b. Collect vias and polygons }
+        { 1b. Collect free pads (corner M3 NPTH mounting holes) }
+        Iter := Board.BoardIterator_Create;
+        Try
+            Iter.AddFilter_ObjectSet(MkSet(ePadObject));
+            Iter.AddFilter_LayerSet(AllLayers);
+            Iter.AddFilter_Method(eProcessAll);
+            Pad := Iter.FirstPCBObject;
+            While Pad <> Nil Do
+            Begin
+                If Not Pad.InComponent Then
+                    ToDel.Add(Pad);
+                Pad := Iter.NextPCBObject;
+            End;
+        Finally
+            Board.BoardIterator_Destroy(Iter);
+        End;
+
+        { 1c. Collect vias and polygons }
         Iter := Board.BoardIterator_Create;
         Try
             Iter.AddFilter_ObjectSet(MkSet(eViaObject, ePolyObject));
@@ -279,6 +303,47 @@ Begin
     AddVia(Board, NetObj, Xmm, Ymm, VIA_PAD_MM, VIA_HOLE_MM);
 End;
 
+Procedure AddM3MountingHole(Board : IPCB_Board; Xmm, Ymm : Double);
+Var
+    Pad : IPCB_Pad;
+    R   : Double;
+    D   : Double;
+Begin
+    Pad := PCBServer.PCBObjectFactory(ePadObject, eNoDimension, eCreate_Default);
+    Pad.Name     := 'M3';
+    Pad.X        := MMsToCoord(BOARD_OX_MM + Xmm);
+    Pad.Y        := MMsToCoord(BOARD_OY_MM + Ymm);
+    Pad.Mode     := ePadMode_Simple;
+    Pad.TopShape := eRounded;
+    Pad.TopXSize := MMsToCoord(M3_DRILL_MM);
+    Pad.TopYSize := MMsToCoord(M3_DRILL_MM);
+    Pad.HoleSize := MMsToCoord(M3_DRILL_MM);
+    Pad.Plated   := False;
+    Pad.Layer    := eMultiLayer;
+    Pad.Net      := Nil;
+    Board.AddPCBObject(Pad);
+
+    { Octagonal Keep-Out ring (R = 3.55 mm; apothem 3.28 + 0.075 + 0.25 = 3.605 mm copper pull-back) }
+    R := M3_KEEPOUT_R_MM;
+    D := R * 0.70710678;
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm + R, Ymm,     Xmm + D, Ymm + D, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm + D, Ymm + D, Xmm,     Ymm + R, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm,     Ymm + R, Xmm - D, Ymm + D, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm - D, Ymm + D, Xmm - R, Ymm,     0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm - R, Ymm,     Xmm - D, Ymm - D, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm - D, Ymm - D, Xmm,     Ymm - R, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm,     Ymm - R, Xmm + D, Ymm - D, 0.15);
+    AddTrack(Board, eKeepOutLayer, Nil, Xmm + D, Ymm - D, Xmm + R, Ymm,     0.15);
+End;
+
+Procedure PlaceCornerM3MountingHoles(Board : IPCB_Board);
+Begin
+    AddM3MountingHole(Board,  4.50,  4.50);
+    AddM3MountingHole(Board, 95.50,  4.50);
+    AddM3MountingHole(Board,  4.50, 85.50);
+    AddM3MountingHole(Board, 95.50, 85.50);
+End;
+
 Procedure SetBoardOutlineAndKeepOut(Board : IPCB_Board);
 Var
     Seg : TPolySegment;
@@ -342,66 +407,72 @@ Begin
     PCBServer.SendMessageToRobots(Comp.I_ObjectAddress, c_Broadcast, PCBM_EndModify, c_NoEventData);
 End;
 
-Procedure PlaceAll40Components(Board : IPCB_Board);
+Procedure PlaceAll28Components(Board : IPCB_Board);
 Begin
-    { High-Current Power & Servo Domain (Bottom-Left / Bottom-Right) }
-    PlaceComp(Board, 'J1',     48.00, 13.00,   0.0);
-    PlaceComp(Board, 'SW1',    36.60,  6.50, 180.0);
-    PlaceComp(Board, 'D1',     23.50,  6.50, 180.0);
-    PlaceComp(Board, 'C2',     12.00,  7.50, 180.0);
-    PlaceComp(Board, 'R9',     22.00, 12.50,   0.0);
-    PlaceComp(Board, 'LED1',   29.00, 12.50,   0.0);
-    PlaceComp(Board, 'U2',      5.00, 37.00,   0.0);
-    PlaceComp(Board, 'C3',      5.00, 41.80,   0.0);
-    PlaceComp(Board, 'C4',     52.00, 41.80,   0.0);
-    PlaceComp(Board, 'U4',     78.70, 26.50, 180.0);
-    PlaceComp(Board, 'C1',     92.00, 27.00,   0.0);
-    PlaceComp(Board, 'J2',     95.50, 13.00,  90.0);
-    PlaceComp(Board, 'C5',     91.00, 15.50,  90.0);
-    PlaceComp(Board, 'J3',     95.50,  3.50,  90.0);
-    PlaceComp(Board, 'C6',     91.00,  6.00,  90.0);
+    { High-Current Power & Servo Domain (Bottom Strip: J1 -> D1 -> U2 -> U4 -> C1/C12/C13 -> J2/J3) }
+    PlaceComp(Board, 'J1',      5.50, 19.00, 270.0);
+    PlaceComp(Board, 'D1',      5.50, 26.50,  90.0);
+    PlaceComp(Board, 'C3',     12.00, 27.30,   0.0);
+    PlaceComp(Board, 'R9',     18.00, 27.30,   0.0);
+    PlaceComp(Board, 'LED1',   24.50, 27.30,   0.0);
+    PlaceComp(Board, 'U2',     12.60, 23.70,   0.0);
+    PlaceComp(Board, 'C4',     66.15, 21.50, 270.0);
+    PlaceComp(Board, 'U4',     59.20, 48.00, 180.0);
+    PlaceComp(Board, 'C1',     72.50, 10.00,   0.0);
+    PlaceComp(Board, 'C12',    80.50, 13.00,  90.0);
+    PlaceComp(Board, 'C13',    83.50,  6.00, 270.0);
+    PlaceComp(Board, 'J2',     88.00,  6.00,  90.0);
+    PlaceComp(Board, 'C5',     84.50, 13.00,  90.0);
+    PlaceComp(Board, 'J3',     95.50, 11.50,  90.0);
+    PlaceComp(Board, 'C6',     91.80, 13.50, 270.0);
 
-    { Logic Domain & Domain-Bridging Regulators / Decoupling / UI / MCU }
-    PlaceComp(Board, 'C11',    78.70, 30.80,   0.0);
-    PlaceComp(Board, 'U3',      6.00, 49.10,  90.0);
-    PlaceComp(Board, 'C7',      6.00, 67.10,   0.0);
-    PlaceComp(Board, 'R3',     14.00, 72.00,   0.0);
-    PlaceComp(Board, 'LED2',   21.00, 72.00,   0.0);
-    PlaceComp(Board, 'SW2',    34.00, 64.00,   0.0);
-    PlaceComp(Board, 'SW3',    34.00, 55.50,   0.0);
-    PlaceComp(Board, 'R7',     43.00, 64.00,   0.0);
-    PlaceComp(Board, 'R8',     43.00, 55.50,   0.0);
-    PlaceComp(Board, 'J7',     47.50, 49.50,   0.0);
-    PlaceComp(Board, 'J6',     48.00, 72.00, 270.0);
-    PlaceComp(Board, 'R1',     56.50, 74.60,   0.0);
-    PlaceComp(Board, 'R2',     56.50, 71.50,   0.0);
+    { Logic Domain & Domain-Bridging Components (Upper Half) }
+    PlaceComp(Board, 'C11',    59.20, 52.30,   0.0);
+    PlaceComp(Board, 'R5',     53.50, 52.30,   0.0);
+    PlaceComp(Board, 'R6',     48.00, 52.30,   0.0);
 
-    { BlackPill MCU Assembly: exact 15.24 mm spacing, non-mirrored Rot=270, USB-C +Y }
-    PlaceComp(Board, 'U1_L',   62.50, 87.00, 270.0);
-    PlaceComp(Board, 'U1_R',   77.74, 87.00, 270.0);
-    PlaceComp(Board, 'U1_SWD', 66.31, 36.20,   0.0);
+    { STM32F401CCU6 19-Pin Sockets: exact 17.78 mm spacing (700 mil), Rot=270, Micro-USB +Y, >=12 mm SWD clear below }
+    PlaceComp(Board, 'U1_L',   70.90, 83.20, 270.0);
+    PlaceComp(Board, 'U1_R',   88.68, 83.20, 270.0);
 
-    PlaceComp(Board, 'C9',     66.50, 43.80, 270.0);
-    PlaceComp(Board, 'J5',     86.50, 85.00, 270.0);
-    PlaceComp(Board, 'C10',    82.50, 82.50,  90.0);
-    PlaceComp(Board, 'R5',     82.50, 77.50,  90.0);
-    PlaceComp(Board, 'R6',     82.50, 72.50,  90.0);
-    PlaceComp(Board, 'J4',     95.50, 84.00, 270.0);
-    PlaceComp(Board, 'C8',     91.00, 74.00,  90.0);
-    PlaceComp(Board, 'R4',     86.00, 46.50,   0.0);
-    PlaceComp(Board, 'LED3',   93.00, 46.50,   0.0);
+    PlaceComp(Board, 'C9',     66.40, 83.20, 270.0);
+    PlaceComp(Board, 'J4',     55.00, 82.00, 270.0);
+    PlaceComp(Board, 'C8',     50.50, 72.00,  90.0);
+    PlaceComp(Board, 'R4',     48.00, 62.00, 180.0);
+    PlaceComp(Board, 'LED3',   41.00, 62.00, 180.0);
+    PlaceComp(Board, 'J6',     95.50, 62.00, 270.0);
+    PlaceComp(Board, 'R1',     95.50, 49.50, 270.0);
+    PlaceComp(Board, 'R2',     95.50, 44.50, 270.0);
 
-    { Clear 10 overlapping silkscreen designators (fix 17 Silk-to-Silk DRC violations) }
-    MoveDesignator(Board, 'C10', 80.00, 86.80, 0.80);
-    MoveDesignator(Board, 'J1',  39.50, 13.00, 1.00);
-    MoveDesignator(Board, 'J3',  86.50,  2.20, 0.90);
-    MoveDesignator(Board, 'R2',  55.50, 68.80, 0.80);
-    MoveDesignator(Board, 'R5',  79.60, 77.20, 0.70);
-    MoveDesignator(Board, 'R6',  81.50, 68.50, 0.80);
-    MoveDesignator(Board, 'SW1', 32.50,  1.20, 0.80);
-    MoveDesignator(Board, 'SW3', 32.50, 50.50, 0.90);
-    MoveDesignator(Board, 'U2',  25.00, 28.00, 1.20);
-    MoveDesignator(Board, 'U3',   9.00, 56.00, 1.00);
+    { Explicit non-overlapping placement of all 28 designators (0 Silk-to-Silk DRC violations) }
+    MoveDesignator(Board, 'J1',    1.50,  9.50, 0.90);
+    MoveDesignator(Board, 'D1',    1.50, 26.20, 0.80);
+    MoveDesignator(Board, 'C3',   10.80, 29.20, 0.80);
+    MoveDesignator(Board, 'R9',   16.80, 29.20, 0.80);
+    MoveDesignator(Board, 'LED1', 22.80, 29.20, 0.80);
+    MoveDesignator(Board, 'U2',   33.00, 13.00, 1.00);
+    MoveDesignator(Board, 'C4',   65.30, 17.50, 0.80);
+    MoveDesignator(Board, 'U4',   50.00, 36.00, 1.00);
+    MoveDesignator(Board, 'C1',   71.50,  2.50, 0.90);
+    MoveDesignator(Board, 'C12',  79.00, 16.00, 0.80);
+    MoveDesignator(Board, 'C13',  82.00,  2.20, 0.80);
+    MoveDesignator(Board, 'J2',   87.00,  2.50, 0.90);
+    MoveDesignator(Board, 'C5',   83.50, 16.00, 0.80);
+    MoveDesignator(Board, 'J3',   94.50, 19.20, 0.90);
+    MoveDesignator(Board, 'C6',   90.80, 16.50, 0.80);
+    MoveDesignator(Board, 'C11',  58.00, 54.50, 0.80);
+    MoveDesignator(Board, 'R5',   52.50, 54.50, 0.80);
+    MoveDesignator(Board, 'R6',   47.00, 54.50, 0.80);
+    MoveDesignator(Board, 'U1_L', 69.20, 85.80, 0.90);
+    MoveDesignator(Board, 'U1_R', 87.00, 85.80, 0.90);
+    MoveDesignator(Board, 'C9',   65.20, 86.20, 0.80);
+    MoveDesignator(Board, 'J4',   54.00, 84.80, 0.90);
+    MoveDesignator(Board, 'C8',   49.50, 75.00, 0.80);
+    MoveDesignator(Board, 'R4',   46.80, 64.00, 0.80);
+    MoveDesignator(Board, 'LED3', 39.20, 64.00, 0.80);
+    MoveDesignator(Board, 'J6',   94.50, 64.50, 0.90);
+    MoveDesignator(Board, 'R1',   94.50, 52.20, 0.80);
+    MoveDesignator(Board, 'R2',   94.50, 40.80, 0.80);
 End;
 
 Procedure CreateNetClasses(Board : IPCB_Board);
@@ -411,7 +482,6 @@ Begin
     Cls := PCBServer.PCBClassFactoryByClassMember(eClassMemberKind_Net);
     Cls.Name := 'Power_HighCurrent';
     Cls.AddMemberByName('12V_RAW');
-    Cls.AddMemberByName('12V_SW');
     Cls.AddMemberByName('12V_IN');
     Cls.AddMemberByName('6V_RAW');
     Cls.AddMemberByName('6V_SERVO');
@@ -424,11 +494,9 @@ Begin
     Board.AddPCBObject(Cls);
 
     Cls := PCBServer.PCBClassFactoryByClassMember(eClassMemberKind_Net);
-    Cls.Name := 'Signal_I2C_SWD';
+    Cls.Name := 'Signal_I2C';
     Cls.AddMemberByName('I2C1_SCL');
     Cls.AddMemberByName('I2C1_SDA');
-    Cls.AddMemberByName('SWDIO');
-    Cls.AddMemberByName('SWCLK');
     Board.AddPCBObject(Cls);
 
     Cls := PCBServer.PCBClassFactoryByClassMember(eClassMemberKind_Net);
@@ -441,11 +509,8 @@ Begin
     Cls.AddMemberByName('VIS_UART1_RX');
     Cls.AddMemberByName('TEL_UART2_TX');
     Cls.AddMemberByName('TEL_UART2_RX');
-    Cls.AddMemberByName('KEY_MODE');
-    Cls.AddMemberByName('KEY_ESTOP');
     Cls.AddMemberByName('LED_FAULT');
     Cls.AddMemberByName('NetLED1_A');
-    Cls.AddMemberByName('NetLED2_A');
     Cls.AddMemberByName('NetLED3_A');
     Board.AddPCBObject(Cls);
 End;
@@ -457,10 +522,10 @@ Var
     HcScope : String;
     LgScope : String;
 Begin
-    HcScope := 'InNet(''12V_RAW'') Or InNet(''12V_SW'') Or InNet(''12V_IN'') Or InNet(''6V_RAW'') Or InNet(''6V_SERVO'')';
+    HcScope := 'InNet(''12V_RAW'') Or InNet(''12V_IN'') Or InNet(''6V_RAW'') Or InNet(''6V_SERVO'')';
     LgScope := 'InNet(''+5V'') Or InNet(''+3V3'')';
 
-    { 1. Width_Power_HighCurrent (Prio 1) }
+    { 1. Width_Power_HighCurrent }
     Rule := FindRuleByName(Board, 'Width_Power_HighCurrent');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth); Rule.Name := 'Width_Power_HighCurrent'; End;
@@ -474,7 +539,7 @@ Begin
     Rule.MaxWidth[eBottomLayer]     := MMsToCoord(W_HC_MAX_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 2. Width_Power_GND (Prio 2) }
+    { 2. Width_Power_GND }
     Rule := FindRuleByName(Board, 'Width_Power_GND');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth); Rule.Name := 'Width_Power_GND'; End;
@@ -488,7 +553,7 @@ Begin
     Rule.MaxWidth[eBottomLayer]     := MMsToCoord(W_GND_MAX_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 3. Width_Power_Logic (Prio 3) }
+    { 3. Width_Power_Logic }
     Rule := FindRuleByName(Board, 'Width_Power_Logic');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth); Rule.Name := 'Width_Power_Logic'; End;
@@ -502,7 +567,7 @@ Begin
     Rule.MaxWidth[eBottomLayer]     := MMsToCoord(W_LOGIC_MAX_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 4. Width default (Prio 4) }
+    { 4. Width default }
     Rule := FindRuleByName(Board, 'Width');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth); Rule.Name := 'Width'; End;
@@ -516,7 +581,7 @@ Begin
     Rule.MaxWidth[eBottomLayer]     := MMsToCoord(W_SIG_MAX_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 4. Clearance_HighCurrent_Domain (Prio 1) }
+    { 5. Clearance_HighCurrent_Domain }
     Rule := FindRuleByName(Board, 'Clearance_HighCurrent_Domain');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_Clearance); Rule.Name := 'Clearance_HighCurrent_Domain'; End;
@@ -527,7 +592,7 @@ Begin
     Rule.Gap              := MMsToCoord(CLR_HC_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 5. Clearance default (Prio 2) }
+    { 6. Clearance default }
     Rule := FindRuleByName(Board, 'Clearance');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_Clearance); Rule.Name := 'Clearance'; End;
@@ -538,7 +603,7 @@ Begin
     Rule.Gap              := MMsToCoord(CLR_GEN_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 6. RoutingVias (0.40 mm drill / 0.80 mm pad) }
+    { 7. RoutingVias (0.40 mm drill / 0.80 mm pad) }
     Rule := FindRuleByName(Board, 'RoutingVias');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_RoutingViaStyle); Rule.Name := 'RoutingVias'; End;
@@ -552,7 +617,7 @@ Begin
     Rule.PreferedHoleWidth := MMsToCoord(VIA_HOLE_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 7. HoleSize (0.30..2.50 mm accommodating J1 2.20 mm barrel drill) }
+    { 8. HoleSize (0.30..3.50 mm accommodating 3.20 mm M3 NPTH mounting holes) }
     Rule := FindRuleByName(Board, 'HoleSize');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MaxMinHoleSize); Rule.Name := 'HoleSize'; End;
@@ -562,7 +627,7 @@ Begin
     Rule.MaxLimit         := MMsToCoord(HOLE_MAX_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 8. HoleToHoleClearance (0.50 mm) }
+    { 9. HoleToHoleClearance (0.50 mm) }
     Rule := FindRuleByName(Board, 'HoleToHoleClearance');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_HoleToHoleClearance); Rule.Name := 'HoleToHoleClearance'; End;
@@ -571,16 +636,15 @@ Begin
     Rule.Gap              := MMsToCoord(HOLE_TO_HOLE_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 9. BoardOutlineClearance_JLCPCB (0.50 mm edge clearance) }
+    { 10. BoardOutlineClearance_JLCPCB (0.50 mm enforced by POLY_INSET_MM + Keep-Out boundary) }
     Rule := FindRuleByName(Board, 'BoardOutlineClearance_JLCPCB');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_BoardOutlineClearance); Rule.Name := 'BoardOutlineClearance_JLCPCB'; End;
     Rule.Enabled          := True;
     Rule.Scope1Expression := 'All';
-    { BoardOutlineClearance.Gap is read-only in AD26 SDK; 0.50 mm enforced by POLY_INSET_MM + Keep-Out boundary. Set 0.50 mm in D->R UI if needed. }
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 10. PolygonConnect (4 spokes, 90 deg, 0.60 mm spoke, 0.30 mm gap) }
+    { 11. PolygonConnect (4 spokes, 90 deg, 0.60 mm spoke, 0.30 mm gap) }
     Rule := FindRuleByName(Board, 'PolygonConnect');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_PolygonConnectStyle); Rule.Name := 'PolygonConnect'; End;
@@ -592,7 +656,7 @@ Begin
     Rule.ReliefEntries        := 4;
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 11. MinimumSolderMaskSliver (0.10 mm) }
+    { 12. MinimumSolderMaskSliver (0.10 mm) }
     Rule := FindRuleByName(Board, 'MinimumSolderMaskSliver');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_MinimumSolderMaskSliver); Rule.Name := 'MinimumSolderMaskSliver'; End;
@@ -601,7 +665,7 @@ Begin
     Rule.MinSolderMaskSliver := MMsToCoord(MASK_SLIVER_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 12. SilkToSilkClearance (0.15 mm) }
+    { 13. SilkToSilkClearance (0.15 mm) }
     Rule := FindRuleByName(Board, 'SilkToSilkClearance');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_SilkToSilkClearance); Rule.Name := 'SilkToSilkClearance'; End;
@@ -610,10 +674,10 @@ Begin
     Rule.SilkToSilkClearance := MMsToCoord(SILK_TO_SILK_MM);
     If IsNew Then Board.AddPCBObject(Rule);
 
-    { 13. Disable all SilkToSolderMaskClearance rules (locked AURORA.PcbLib + JLCPCB CAM clipping) }
+    { 14. Disable SilkToSolderMaskClearance (library footprints + JLCPCB CAM clipping) }
     DisableRulesByKind(Board, eRule_SilkToSolderMaskClearance);
 
-    { 14. ComponentClearance (0.25 mm) }
+    { 15. ComponentClearance (0.25 mm) }
     Rule := FindRuleByName(Board, 'ComponentClearance');
     IsNew := (Rule = Nil);
     If IsNew Then Begin Rule := PCBServer.PCBRuleFactory(eRule_ComponentClearance); Rule.Name := 'ComponentClearance'; End;
@@ -623,18 +687,17 @@ Begin
     If IsNew Then Board.AddPCBObject(Rule);
 End;
 
-Procedure RouteAll26Nets(Board : IPCB_Board);
+Procedure RouteAll20Nets(Board : IPCB_Board);
 Var
-    Net12VRaw, Net12VSw, Net12VIn, Net6VRaw, Net6VServo : IPCB_Net;
-    Net5V, Net3V3, NetGnd                                : IPCB_Net;
-    NetPwmYawMcu, NetPwmYaw, NetPwmPitMcu, NetPwmPit     : IPCB_Net;
-    NetVisTx, NetVisRx, NetTelTx, NetTelRx               : IPCB_Net;
-    NetI2cScl, NetI2cSda, NetSwdio, NetSwclk             : IPCB_Net;
-    NetKeyMode, NetKeyEstop, NetLedFault                 : IPCB_Net;
-    NetLed1A, NetLed2A, NetLed3A                         : IPCB_Net;
+    Net12VRaw, Net12VIn, Net6VRaw, Net6VServo : IPCB_Net;
+    Net5V, Net3V3, NetGnd                     : IPCB_Net;
+    NetPwmYawMcu, NetPwmYaw                   : IPCB_Net;
+    NetPwmPitMcu, NetPwmPit                   : IPCB_Net;
+    NetVisTx, NetVisRx, NetTelTx, NetTelRx    : IPCB_Net;
+    NetI2cScl, NetI2cSda                      : IPCB_Net;
+    NetLedFault, NetLed1A, NetLed3A           : IPCB_Net;
 Begin
     Net12VRaw    := FindNetByName(Board, '12V_RAW');
-    Net12VSw     := FindNetByName(Board, '12V_SW');
     Net12VIn     := FindNetByName(Board, '12V_IN');
     Net6VRaw     := FindNetByName(Board, '6V_RAW');
     Net6VServo   := FindNetByName(Board, '6V_SERVO');
@@ -651,283 +714,161 @@ Begin
     NetTelRx     := FindNetByName(Board, 'TEL_UART2_RX');
     NetI2cScl    := FindNetByName(Board, 'I2C1_SCL');
     NetI2cSda    := FindNetByName(Board, 'I2C1_SDA');
-    NetSwdio     := FindNetByName(Board, 'SWDIO');
-    NetSwclk     := FindNetByName(Board, 'SWCLK');
-    NetKeyMode   := FindNetByName(Board, 'KEY_MODE');
-    NetKeyEstop  := FindNetByName(Board, 'KEY_ESTOP');
     NetLedFault  := FindNetByName(Board, 'LED_FAULT');
     NetLed1A     := FindNetByName(Board, 'NetLED1_A');
-    NetLed2A     := FindNetByName(Board, 'NetLED2_A');
     NetLed3A     := FindNetByName(Board, 'NetLED3_A');
 
-    { 1. 12V_RAW (2.50 mm TopLayer trunk: J1-1 -> SW1-1) }
-    AddTrack(Board, eTopLayer, Net12VRaw, 48.00, 13.00, 41.50, 13.00, 2.50);
-    AddTrack(Board, eTopLayer, Net12VRaw, 41.50, 13.00, 41.50,  6.50, 2.50);
-    AddTrack(Board, eTopLayer, Net12VRaw, 41.50,  6.50, 36.60,  6.50, 2.50);
+    { 1. 12V_RAW (2.50 mm TopLayer: J1-1 -> D1-A) }
+    AddTrack(Board, eTopLayer, Net12VRaw,  5.50, 19.00,  5.50, 24.50, 2.50);
 
-    { 2. 12V_SW (2.50 mm TopLayer trunk: SW1-2 -> D1-A) }
-    AddTrack(Board, eTopLayer, Net12VSw,  31.52,  6.50, 25.50,  6.50, 2.50);
+    { 2. 12V_IN (2.50 mm TopLayer: D1-K -> U2-1; 0.80 mm taps to C3-1, R9-1) }
+    AddTrack(Board, eTopLayer, Net12VIn,   5.50, 28.50,  5.50, 31.20, 2.50);
+    AddTrack(Board, eTopLayer, Net12VIn,   5.50, 31.20,  8.80, 31.20, 2.50);
+    AddTrack(Board, eTopLayer, Net12VIn,   8.80, 31.20,  8.80, 23.70, 2.50);
+    AddTrack(Board, eTopLayer, Net12VIn,   8.80, 23.70, 12.60, 23.70, 2.50);
+    AddTrack(Board, eTopLayer, Net12VIn,   8.80, 27.30, 11.00, 27.30, 0.80);
+    AddTrack(Board, eTopLayer, Net12VIn,   8.80, 31.20, 17.00, 31.20, 0.80);
+    AddTrack(Board, eTopLayer, Net12VIn,  17.00, 31.20, 17.00, 27.30, 0.80);
 
-    { 3. 12V_IN (2.50 mm trunk D1-K -> C2-1 -> U2-1; 1.50 mm U2-1 -> U3-1; 0.80 mm taps R9-1, C3-1) }
-    AddTrack(Board, eTopLayer, Net12VIn,  21.50,  6.50, 17.00,  6.50, 2.50);
-    AddTrack(Board, eTopLayer, Net12VIn,  17.00,  6.50, 17.00,  7.50, 2.50);
-    AddTrack(Board, eTopLayer, Net12VIn,  17.00,  7.50, 13.75,  7.50, 2.50);
-    AddTrack(Board, eTopLayer, Net12VIn,  13.75,  7.50, 13.75, 29.00, 2.50);
-    AddTrack(Board, eTopLayer, Net12VIn,  13.75, 29.00,  5.00, 29.00, 2.50);
-    AddTrack(Board, eTopLayer, Net12VIn,   5.00, 29.00,  5.00, 37.00, 2.50);
-    { U2-1 -> U3-1 around left of C3-1 (0805 tap <= 1 mm) }
-    AddTrack(Board, eTopLayer, Net12VIn,   5.00, 37.00,  3.20, 37.00, 1.50);
-    AddTrack(Board, eTopLayer, Net12VIn,   3.20, 37.00,  3.20, 45.00, 1.50);
-    AddTrack(Board, eTopLayer, Net12VIn,   3.20, 45.00,  6.00, 45.00, 1.50);
-    AddTrack(Board, eTopLayer, Net12VIn,   6.00, 45.00,  6.00, 49.10, 1.50);
-    AddTrack(Board, eTopLayer, Net12VIn,   3.20, 41.80,  4.00, 41.80, 0.80);
-    { R9-1 short tap }
-    AddTrack(Board, eTopLayer, Net12VIn,  21.50,  6.50, 21.00,  6.50, 0.80);
-    AddTrack(Board, eTopLayer, Net12VIn,  21.00,  6.50, 21.00, 12.50, 0.80);
+    { 3. 6V_RAW (2.50 mm BottomLayer: U2-3 -> U4-6 via THT barrels, 1.70 mm centered stub at U4-6; TopLayer 0.80 mm tap C4-1) }
+    AddTrack(Board, eBottomLayer, Net6VRaw, 62.10, 23.70, 62.10, 33.50, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VRaw, 62.10, 33.50, 46.50, 33.50, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VRaw, 46.50, 33.50, 46.50, 45.20, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VRaw, 46.50, 45.20, 46.50, 48.00, 1.70);
+    AddTrack(Board, eTopLayer,    Net6VRaw, 62.10, 23.70, 65.00, 23.70, 0.80);
+    AddTrack(Board, eTopLayer,    Net6VRaw, 65.00, 23.70, 66.15, 22.50, 0.80);
 
-    { 4. 6V_RAW (2.50 mm trunk U2-3 -> (65.60, 23.50); centered 1.70 mm stub to U4-6; 0.80 mm tap C4-1) }
-    AddTrack(Board, eTopLayer, Net6VRaw,  52.00, 37.00, 52.00, 23.50, 2.50);
-    AddTrack(Board, eTopLayer, Net6VRaw,  52.00, 23.50, 65.60, 23.50, 2.50);
-    AddTrack(Board, eTopLayer, Net6VRaw,  65.60, 23.50, 66.00, 23.50, 1.70);
-    AddTrack(Board, eTopLayer, Net6VRaw,  66.00, 23.50, 66.00, 26.50, 1.70);
-    AddTrack(Board, eTopLayer, Net6VRaw,  52.00, 37.00, 51.00, 38.50, 0.80);
-    AddTrack(Board, eTopLayer, Net6VRaw,  51.00, 38.50, 51.00, 41.80, 0.80);
+    { 4. 6V_SERVO (TopLayer 1.70 mm stub U4-5 -> 2.50 mm trunk -> C1-1; 3-via array -> BottomLayer 2.50 mm -> J2-2 & J3-2; 0.80 mm taps C12/C13/C5/C6) }
+    AddTrack(Board, eTopLayer,    Net6VServo, 49.04, 48.00, 49.04, 45.20, 1.70);
+    AddTrack(Board, eTopLayer,    Net6VServo, 49.04, 45.20, 49.04, 27.80, 2.50);
+    AddTrack(Board, eTopLayer,    Net6VServo, 49.04, 27.80, 70.00, 27.80, 2.50);
+    AddTrack(Board, eTopLayer,    Net6VServo, 70.00, 27.80, 70.00, 10.00, 2.50);
+    { 3 parallel 0.40/0.80 mm vias + C1-1 THT barrel along X=70.00 for Top->Bottom 5A transition }
+    AddStdVia(Board, Net6VServo, 70.00, 14.20);
+    AddStdVia(Board, Net6VServo, 70.00, 15.50);
+    AddStdVia(Board, Net6VServo, 70.00, 16.80);
+    AddTrack(Board, eBottomLayer, Net6VServo, 70.00, 16.80, 70.00,  7.20, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 70.00,  7.20, 81.80,  7.20, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 81.80,  7.20, 81.80,  8.54, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 81.80,  8.54, 88.00,  8.54, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 88.00,  8.54, 91.80,  8.54, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 91.80,  8.54, 91.80, 14.04, 2.50);
+    AddTrack(Board, eBottomLayer, Net6VServo, 91.80, 14.04, 95.50, 14.04, 2.50);
+    { Short 0.80 mm TopLayer decoupling taps via local vias into BottomLayer 6V_SERVO }
+    AddStdVia(Board, Net6VServo, 80.50,  8.54);
+    AddTrack(Board, eTopLayer,    Net6VServo, 80.50,  8.54, 80.50, 12.00, 0.80);
+    AddStdVia(Board, Net6VServo, 83.50,  8.54);
+    AddTrack(Board, eTopLayer,    Net6VServo, 83.50,  8.54, 83.50,  7.00, 0.80);
+    AddTrack(Board, eTopLayer,    Net6VServo, 83.50,  8.54, 84.50,  9.54, 0.80);
+    AddTrack(Board, eTopLayer,    Net6VServo, 84.50,  9.54, 84.50, 12.00, 0.80);
+    AddStdVia(Board, Net6VServo, 91.80, 14.50);
 
-    { 5. 6V_SERVO (centered 1.70 mm stub U4-5 -> (68.54, 23.60); 2.50 mm TopLayer -> C1-1 + 3-via array -> BottomLayer 2.50 mm -> J2-2 & J3-2) }
-    AddTrack(Board, eTopLayer, Net6VServo, 68.54, 26.50, 68.54, 23.60, 1.70);
-    AddTrack(Board, eTopLayer, Net6VServo, 68.54, 23.60, 69.00, 23.00, 2.50);
-    AddTrack(Board, eTopLayer, Net6VServo, 69.00, 23.00, 90.00, 23.00, 2.50);
-    AddTrack(Board, eTopLayer, Net6VServo, 88.80, 23.00, 89.50, 27.00, 2.50);
-    { 3 parallel 0.40/0.80 mm vias + C1-1 THT barrel for Top->Bottom 5A transition }
-    AddStdVia(Board, Net6VServo, 87.60, 23.00);
-    AddStdVia(Board, Net6VServo, 88.80, 23.00);
-    AddStdVia(Board, Net6VServo, 90.00, 23.00);
-    AddTrack(Board, eBottomLayer, Net6VServo, 87.60, 23.00, 90.00, 23.00, 2.50);
-    AddTrack(Board, eBottomLayer, Net6VServo, 89.50, 27.00, 90.00, 23.00, 2.50);
-    AddTrack(Board, eBottomLayer, Net6VServo, 90.00, 23.00, 90.00, 15.54, 2.50);
-    AddTrack(Board, eBottomLayer, Net6VServo, 90.00, 15.54, 95.50, 15.54, 2.50);
-    AddTrack(Board, eBottomLayer, Net6VServo, 90.00, 15.54, 90.00,  6.04, 2.50);
-    AddTrack(Board, eBottomLayer, Net6VServo, 90.00,  6.04, 95.50,  6.04, 2.50);
-    { C5-1 & C6-1 short 0.80 mm taps via local vias straight into BottomLayer 6V_SERVO trunk }
-    AddStdVia(Board, Net6VServo, 89.20, 14.50);
-    AddTrack(Board, eTopLayer,    Net6VServo, 89.20, 14.50, 91.00, 14.50, 0.80);
-    AddStdVia(Board, Net6VServo, 89.20,  5.20);
-    AddTrack(Board, eTopLayer,    Net6VServo, 89.20,  5.20, 91.00,  5.00, 0.80);
+    { 7. GND explicit 2.50 mm High-Current Power Return Trunk (J1-2 <-> U2-2 <-> U2-4 <-> C1-2 <-> J2-3 <-> J3-3) }
+    AddTrack(Board, eTopLayer,    NetGnd,  5.50, 13.92,  5.50, 10.50, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd,  5.50, 10.50, 12.60, 10.50, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 12.60, 10.50, 12.60,  3.30, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 12.60,  3.30, 62.10,  3.30, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 62.10,  3.30, 75.00,  3.30, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 75.00,  3.30, 75.00, 10.00, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 75.00, 10.00, 75.00, 17.50, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 75.00, 17.50, 95.50, 17.50, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 88.00, 17.50, 88.00, 11.08, 2.50);
+    AddTrack(Board, eTopLayer,    NetGnd, 95.50, 17.50, 95.50, 16.58, 2.50);
 
-    { 8. GND explicit 2.50 mm High-Current Return Trunk + SW2/SW3 bridges }
-    AddTrack(Board, eTopLayer,    NetGnd, 48.00,  7.00, 48.00,  3.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 48.00,  3.00, 52.70,  3.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 52.70,  3.00, 52.70, 10.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 52.70, 10.00, 52.70, 18.50, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 52.70, 18.50, 52.00, 20.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 48.00,  3.00, 10.25,  3.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 10.25,  3.00, 10.25,  7.50, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 10.25,  7.50,  6.50,  7.50, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd,  6.50,  7.50,  6.50, 20.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd,  6.50, 20.00,  5.00, 20.00, 2.50);
-    { U2-2 <-> U2-4 on BottomLayer to avoid TopLayer 12V_IN crossing at X=13.75 }
-    AddTrack(Board, eBottomLayer, NetGnd,  5.00, 20.00, 52.00, 20.00, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 52.00, 20.00, 55.00, 19.80, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 55.00, 19.80, 84.00, 19.80, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 84.00, 19.80, 84.00, 18.08, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 84.00, 18.08, 95.50, 18.08, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 84.00, 18.08, 84.00,  8.58, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 84.00,  8.58, 95.50,  8.58, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 95.50, 18.08, 94.50, 18.08, 2.50);
-    AddTrack(Board, eTopLayer,    NetGnd, 94.50, 18.08, 94.50, 27.00, 2.50);
-    { SW2-2 & SW3-2 duplicate GND pad bridges }
-    AddTrack(Board, eTopLayer, NetGnd, 30.75, 61.75, 37.25, 61.75, 0.50);
-    AddTrack(Board, eTopLayer, NetGnd, 30.75, 53.25, 37.25, 53.25, 0.50);
+    { 5. +5V Logic Power Rail (0.80 mm TopLayer: U1_R-1 -> top corridor Y=87.6 -> J4-5 & C8-1) }
+    AddTrack(Board, eTopLayer, Net5V, 88.68, 83.20, 88.68, 87.60, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 88.68, 87.60, 51.00, 87.60, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 51.00, 87.60, 51.00, 76.50, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 51.00, 76.50, 47.20, 76.50, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 47.20, 76.50, 47.20, 71.00, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 47.20, 71.00, 50.50, 71.00, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 50.50, 71.00, 53.00, 71.00, 0.80);
+    AddTrack(Board, eTopLayer, Net5V, 53.00, 71.00, 55.00, 71.84, 0.80);
 
-    { 6. +5V Logic Power Rail (0.80 mm) }
-    AddTrack(Board, eTopLayer,    Net5V,  6.00, 63.60,  5.00, 63.60, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V,  5.00, 63.60,  5.00, 67.10, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V,  5.00, 67.10,  5.00, 72.00, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V,  5.00, 72.00, 13.00, 72.00, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 13.00, 72.00, 13.00, 75.50, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 13.00, 75.50, 25.50, 75.50, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 25.50, 75.50, 25.50, 44.80, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 25.50, 44.80, 56.50, 44.80, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 56.50, 44.80, 56.50, 38.74, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 56.50, 38.74, 62.50, 38.74, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 62.50, 38.74, 77.74, 38.74, 0.80);
-    { U1_R-20 -> BottomLayer -> C8-1 / J4-5 }
-    AddTrack(Board, eBottomLayer, Net5V, 77.74, 38.74, 86.50, 38.74, 0.80);
-    AddTrack(Board, eBottomLayer, Net5V, 86.50, 38.74, 86.50, 71.00, 0.80);
-    AddTrack(Board, eBottomLayer, Net5V, 86.50, 71.00, 91.00, 71.00, 0.80);
-    AddTrack(Board, eBottomLayer, Net5V, 91.00, 71.00, 91.00, 69.80, 0.80);
-    AddStdVia(Board, Net5V, 91.00, 71.00);
-    AddStdVia(Board, Net5V, 91.00, 69.80);
-    AddTrack(Board, eTopLayer,    Net5V, 91.00, 69.80, 91.00, 71.00, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 91.00, 71.00, 91.00, 73.00, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 91.00, 73.00, 93.50, 73.00, 0.80);
-    AddTrack(Board, eTopLayer,    Net5V, 93.50, 73.00, 95.50, 73.84, 0.80);
+    { 6. +3V3 Logic Power Rail (0.80 mm trunk, 0.60 mm taps: U1_L-1 -> C9-1 -> BottomLayer X=58.00 -> U4-1, via -> TopLayer C11-1, R5-1, R6-1) }
+    AddTrack(Board, eTopLayer,    Net3V3, 70.90, 83.20, 68.50, 84.20, 0.80);
+    AddTrack(Board, eTopLayer,    Net3V3, 68.50, 84.20, 66.40, 84.20, 0.80);
+    AddTrack(Board, eBottomLayer, Net3V3, 70.90, 83.20, 58.00, 83.20, 0.80);
+    AddTrack(Board, eBottomLayer, Net3V3, 58.00, 83.20, 58.00, 54.80, 0.80);
+    AddTrack(Board, eBottomLayer, Net3V3, 58.00, 54.80, 59.20, 54.80, 0.80);
+    AddTrack(Board, eBottomLayer, Net3V3, 59.20, 54.80, 59.20, 48.00, 0.80);
+    AddStdVia(Board, Net3V3, 58.00, 54.80);
+    AddTrack(Board, eTopLayer,    Net3V3, 58.00, 54.80, 58.20, 54.80, 0.60);
+    AddTrack(Board, eTopLayer,    Net3V3, 58.20, 54.80, 58.20, 52.30, 0.60);
+    AddTrack(Board, eTopLayer,    Net3V3, 58.00, 54.80, 52.50, 54.80, 0.60);
+    AddTrack(Board, eTopLayer,    Net3V3, 52.50, 54.80, 52.50, 52.30, 0.60);
+    AddTrack(Board, eTopLayer,    Net3V3, 52.50, 54.80, 47.00, 54.80, 0.60);
+    AddTrack(Board, eTopLayer,    Net3V3, 47.00, 54.80, 47.00, 52.30, 0.60);
 
-    { 7. +3V3 Logic Power Rail (0.80 mm trunk, 0.60 mm taps) }
-    AddTrack(Board, eTopLayer, Net3V3, 62.50, 43.82, 66.50, 44.80, 0.80);
-    AddTrack(Board, eTopLayer, Net3V3, 66.50, 44.80, 77.74, 44.80, 0.80);
-    AddTrack(Board, eTopLayer, Net3V3, 77.74, 44.80, 77.74, 43.82, 0.80);
-    { Left branch to R8-1, R7-1 (BottomLayer hop under KEY_ESTOP between R8-1 and R7-1) }
-    AddTrack(Board, eTopLayer,    Net3V3, 62.50, 43.82, 59.50, 43.82, 0.80);
-    AddTrack(Board, eTopLayer,    Net3V3, 59.50, 43.82, 59.50, 46.60, 0.80);
-    AddTrack(Board, eTopLayer,    Net3V3, 59.50, 46.60, 42.00, 46.60, 0.80);
-    AddTrack(Board, eTopLayer,    Net3V3, 42.00, 46.60, 42.00, 55.50, 0.80);
-    AddTrack(Board, eTopLayer,    Net3V3, 42.00, 55.50, 40.30, 55.50, 0.60);
-    AddStdVia(Board, Net3V3, 40.30, 55.50);
-    AddTrack(Board, eBottomLayer, Net3V3, 40.30, 55.50, 40.30, 64.00, 0.80);
-    AddStdVia(Board, Net3V3, 40.30, 64.00);
-    AddTrack(Board, eTopLayer,    Net3V3, 40.30, 64.00, 42.00, 64.00, 0.60);
-    { Downward branch to C11-1, U4-1 via X=80.20 clear of U1_R-20 }
-    AddTrack(Board, eTopLayer, Net3V3, 77.74, 43.82, 80.20, 43.82, 0.80);
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 43.82, 80.20, 33.00, 0.80);
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 33.00, 77.70, 33.00, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 77.70, 33.00, 77.70, 30.80, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 77.70, 30.80, 77.70, 28.50, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 77.70, 28.50, 78.70, 28.50, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 78.70, 28.50, 78.70, 26.50, 0.60);
-    { Rightward/Upward branch to R6-1, R5-1, J5-2, C10-1 }
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 43.82, 80.20, 76.50, 0.80);
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 71.50, 82.50, 71.50, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 76.50, 82.50, 76.50, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 80.20, 69.80, 89.00, 69.80, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 89.00, 69.80, 89.00, 82.46, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 89.00, 82.46, 86.50, 82.46, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 86.50, 82.46, 84.50, 81.50, 0.60);
-    AddTrack(Board, eTopLayer, Net3V3, 84.50, 81.50, 82.50, 81.50, 0.60);
+    { 8. PWM_YAW_MCU (0.30 mm TopLayer: U1_R-14 PA0 -> R1-1) }
+    AddTrack(Board, eTopLayer, NetPwmYawMcu, 88.68, 50.18, 93.00, 50.18, 0.30);
+    AddTrack(Board, eTopLayer, NetPwmYawMcu, 93.00, 50.18, 93.00, 50.50, 0.30);
+    AddTrack(Board, eTopLayer, NetPwmYawMcu, 93.00, 50.50, 95.50, 50.50, 0.30);
 
-    { 9. PWM_YAW_MCU (0.30 mm TopLayer: U1_L-6 -> R1-1) }
-    AddTrack(Board, eTopLayer, NetPwmYawMcu, 62.50, 74.30, 60.60, 74.30, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmYawMcu, 60.60, 74.30, 60.60, 76.40, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmYawMcu, 60.60, 76.40, 55.50, 76.40, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmYawMcu, 55.50, 76.40, 55.50, 74.60, 0.30);
+    { 9. PWM_YAW (0.30 mm: R1-2 -> TopLayer -> BottomLayer hop under Y=17.50 GND -> TopLayer X=86.00 lane -> J2-1) }
+    AddTrack(Board, eTopLayer,    NetPwmYaw, 95.50, 48.50, 92.50, 48.50, 0.30);
+    AddTrack(Board, eTopLayer,    NetPwmYaw, 92.50, 48.50, 92.50, 20.50, 0.30);
+    AddTrack(Board, eTopLayer,    NetPwmYaw, 92.50, 20.50, 86.00, 20.50, 0.30);
+    AddStdVia(Board, NetPwmYaw, 86.00, 20.50);
+    AddTrack(Board, eBottomLayer, NetPwmYaw, 86.00, 20.50, 86.00, 15.00, 0.30);
+    AddStdVia(Board, NetPwmYaw, 86.00, 15.00);
+    AddTrack(Board, eTopLayer,    NetPwmYaw, 86.00, 15.00, 86.00,  6.00, 0.30);
+    AddTrack(Board, eTopLayer,    NetPwmYaw, 86.00,  6.00, 88.00,  6.00, 0.30);
 
-    { 10. PWM_YAW (0.30 mm: R1-2 -> BottomLayer -> TopLayer -> J2-1) }
-    AddTrack(Board, eTopLayer,    NetPwmYaw, 57.50, 74.60, 59.70, 74.60, 0.30);
-    AddStdVia(Board, NetPwmYaw, 59.70, 74.60);
-    AddTrack(Board, eBottomLayer, NetPwmYaw, 59.70, 74.60, 59.70, 11.80, 0.30);
-    AddTrack(Board, eBottomLayer, NetPwmYaw, 59.70, 11.80, 87.00, 11.80, 0.30);
-    AddStdVia(Board, NetPwmYaw, 87.00, 11.80);
-    AddTrack(Board, eTopLayer,    NetPwmYaw, 87.00, 11.80, 94.00, 11.80, 0.30);
-    AddTrack(Board, eTopLayer,    NetPwmYaw, 94.00, 11.80, 95.50, 13.00, 0.30);
+    { 10. PWM_PITCH_MCU (0.30 mm: U1_R-13 PA1 -> BottomLayer -> via -> TopLayer -> R2-1) }
+    AddTrack(Board, eBottomLayer, NetPwmPitMcu, 88.68, 52.72, 93.40, 52.72, 0.30);
+    AddTrack(Board, eBottomLayer, NetPwmPitMcu, 93.40, 52.72, 93.40, 45.50, 0.30);
+    AddStdVia(Board, NetPwmPitMcu, 93.40, 45.50);
+    AddTrack(Board, eTopLayer,    NetPwmPitMcu, 93.40, 45.50, 95.50, 45.50, 0.30);
 
-    { 11. PWM_PITCH_MCU (0.30 mm TopLayer: U1_L-7 -> R2-1 between R1 and R2) }
-    AddTrack(Board, eTopLayer, NetPwmPitMcu, 62.50, 71.76, 60.60, 71.76, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmPitMcu, 60.60, 71.76, 60.60, 73.05, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmPitMcu, 60.60, 73.05, 55.50, 73.05, 0.30);
-    AddTrack(Board, eTopLayer, NetPwmPitMcu, 55.50, 73.05, 55.50, 71.50, 0.30);
+    { 11. PWM_PITCH (0.30 mm TopLayer: R2-2 -> X=97.80 right corridor -> J3-1, 3W clear of PWM_YAW) }
+    AddTrack(Board, eTopLayer, NetPwmPit, 95.50, 43.50, 97.80, 43.50, 0.30);
+    AddTrack(Board, eTopLayer, NetPwmPit, 97.80, 43.50, 97.80, 11.50, 0.30);
+    AddTrack(Board, eTopLayer, NetPwmPit, 97.80, 11.50, 95.50, 11.50, 0.30);
 
-    { 12. PWM_PITCH (0.30 mm: R2-2 -> BottomLayer -> TopLayer -> J3-1) }
-    AddTrack(Board, eTopLayer,    NetPwmPit, 57.50, 71.50, 58.80, 71.50, 0.30);
-    AddStdVia(Board, NetPwmPit, 58.80, 71.50);
-    AddTrack(Board, eBottomLayer, NetPwmPit, 58.80, 71.50, 58.80,  3.50, 0.30);
-    AddTrack(Board, eBottomLayer, NetPwmPit, 58.80,  3.50, 86.50,  3.50, 0.30);
-    AddStdVia(Board, NetPwmPit, 86.50,  3.50);
-    AddTrack(Board, eTopLayer,    NetPwmPit, 86.50,  3.50, 95.50,  3.50, 0.30);
+    { 12. VIS_UART1_TX (0.30 mm TopLayer: U1_L-16 PB6 -> J4-2) }
+    AddTrack(Board, eTopLayer, NetVisTx, 70.90, 45.10, 64.50, 45.10, 0.30);
+    AddTrack(Board, eTopLayer, NetVisTx, 64.50, 45.10, 64.50, 79.46, 0.30);
+    AddTrack(Board, eTopLayer, NetVisTx, 64.50, 79.46, 55.00, 79.46, 0.30);
 
-    { 13. VIS_UART1_TX (0.30 mm TopLayer: U1_R-4 -> J4-2) }
-    AddTrack(Board, eTopLayer, NetVisTx, 77.74, 79.38, 80.60, 79.38, 0.30);
-    AddTrack(Board, eTopLayer, NetVisTx, 80.60, 79.38, 80.60, 87.20, 0.30);
-    AddTrack(Board, eTopLayer, NetVisTx, 80.60, 87.20, 92.40, 87.20, 0.30);
-    AddTrack(Board, eTopLayer, NetVisTx, 92.40, 87.20, 92.40, 81.46, 0.30);
-    AddTrack(Board, eTopLayer, NetVisTx, 92.40, 81.46, 95.50, 81.46, 0.30);
+    { 13. VIS_UART1_RX (0.30 mm TopLayer: U1_L-17 PB7 -> J4-3, >=0.90 mm 3W clear of TX) }
+    AddTrack(Board, eTopLayer, NetVisRx, 70.90, 42.56, 63.40, 42.56, 0.30);
+    AddTrack(Board, eTopLayer, NetVisRx, 63.40, 42.56, 63.40, 76.92, 0.30);
+    AddTrack(Board, eTopLayer, NetVisRx, 63.40, 76.92, 55.00, 76.92, 0.30);
 
-    { 14. VIS_UART1_RX (0.30 mm: U1_R-3 -> TopLayer -> via -> BottomLayer -> J4-3) }
-    AddTrack(Board, eTopLayer,    NetVisRx, 77.74, 81.92, 79.60, 81.92, 0.30);
-    AddTrack(Board, eTopLayer,    NetVisRx, 79.60, 81.92, 79.60, 88.40, 0.30);
-    AddTrack(Board, eTopLayer,    NetVisRx, 79.60, 88.40, 89.00, 88.40, 0.30);
-    AddStdVia(Board, NetVisRx, 89.00, 88.40);
-    AddTrack(Board, eBottomLayer, NetVisRx, 89.00, 88.40, 91.00, 88.40, 0.30);
-    AddTrack(Board, eBottomLayer, NetVisRx, 91.00, 88.40, 91.00, 78.92, 0.30);
-    AddTrack(Board, eBottomLayer, NetVisRx, 91.00, 78.92, 95.50, 78.92, 0.30);
+    { 14. TEL_UART2_RX (0.30 mm TopLayer: U1_R-11 PA3 -> J6-2) }
+    AddTrack(Board, eTopLayer, NetTelRx, 88.68, 57.80, 92.20, 57.80, 0.30);
+    AddTrack(Board, eTopLayer, NetTelRx, 92.20, 57.80, 92.20, 59.46, 0.30);
+    AddTrack(Board, eTopLayer, NetTelRx, 92.20, 59.46, 95.50, 59.46, 0.30);
 
-    { 15. TEL_UART2_TX (0.30 mm TopLayer: U1_L-8 -> J6-3) }
-    AddTrack(Board, eTopLayer, NetTelTx, 62.50, 69.22, 54.00, 69.22, 0.30);
-    AddTrack(Board, eTopLayer, NetTelTx, 54.00, 69.22, 54.00, 66.92, 0.30);
-    AddTrack(Board, eTopLayer, NetTelTx, 54.00, 66.92, 48.00, 66.92, 0.30);
+    { 15. TEL_UART2_TX (0.30 mm TopLayer: U1_R-12 PA2 -> J6-3, 3W clear of RX) }
+    AddTrack(Board, eTopLayer, NetTelTx, 88.68, 55.26, 92.20, 55.26, 0.30);
+    AddTrack(Board, eTopLayer, NetTelTx, 92.20, 55.26, 92.20, 56.92, 0.30);
+    AddTrack(Board, eTopLayer, NetTelTx, 92.20, 56.92, 95.50, 56.92, 0.30);
 
-    { 16. TEL_UART2_RX (0.30 mm: U1_L-9 -> via -> BottomLayer -> J6-2) }
-    AddTrack(Board, eTopLayer,    NetTelRx, 62.50, 66.68, 56.50, 66.68, 0.30);
-    AddStdVia(Board, NetTelRx, 56.50, 66.68);
-    AddTrack(Board, eBottomLayer, NetTelRx, 56.50, 66.68, 52.50, 66.68, 0.30);
-    AddTrack(Board, eBottomLayer, NetTelRx, 52.50, 66.68, 52.50, 69.46, 0.30);
-    AddTrack(Board, eBottomLayer, NetTelRx, 52.50, 69.46, 48.00, 69.46, 0.30);
+    { 16. I2C1_SCL (0.30 mm: U1_L-18 PB8 -> BottomLayer -> U4-3; TopLayer U4-3 -> R5-2) }
+    AddTrack(Board, eBottomLayer, NetI2cScl, 70.90, 40.02, 54.12, 40.02, 0.30);
+    AddTrack(Board, eBottomLayer, NetI2cScl, 54.12, 40.02, 54.12, 48.00, 0.30);
+    AddTrack(Board, eTopLayer,    NetI2cScl, 54.12, 48.00, 54.50, 49.50, 0.30);
+    AddTrack(Board, eTopLayer,    NetI2cScl, 54.50, 49.50, 54.50, 52.30, 0.30);
 
-    { 17. I2C1_SCL (0.30 mm: U1_R-2 -> J5-3 & U4-3 on BottomLayer, J5-3 -> R5-2 on TopLayer) }
-    AddTrack(Board, eBottomLayer, NetI2cScl, 77.74, 84.46, 79.30, 84.46, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cScl, 79.30, 84.46, 79.30, 79.92, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cScl, 79.30, 79.92, 86.50, 79.92, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cScl, 86.50, 79.92, 84.30, 79.92, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cScl, 84.30, 79.92, 84.30, 78.50, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cScl, 84.30, 78.50, 82.50, 78.50, 0.30);
-    { Downward trunk to U4-3 }
-    AddTrack(Board, eBottomLayer, NetI2cScl, 77.74, 84.46, 76.20, 84.46, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cScl, 76.20, 84.46, 76.20, 30.80, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cScl, 76.20, 30.80, 73.62, 30.80, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cScl, 73.62, 30.80, 73.62, 26.50, 0.30);
+    { 17. I2C1_SDA (0.30 mm: U1_L-19 PB9 -> BottomLayer -> U4-4; TopLayer U4-4 -> R6-2, >=2.54 mm 3W+ from SCL) }
+    AddTrack(Board, eBottomLayer, NetI2cSda, 70.90, 37.48, 51.58, 37.48, 0.30);
+    AddTrack(Board, eBottomLayer, NetI2cSda, 51.58, 37.48, 51.58, 48.00, 0.30);
+    AddTrack(Board, eTopLayer,    NetI2cSda, 51.58, 48.00, 49.00, 49.80, 0.30);
+    AddTrack(Board, eTopLayer,    NetI2cSda, 49.00, 49.80, 49.00, 52.30, 0.30);
 
-    { 18. I2C1_SDA (0.30 mm: U1_R-1 -> J5-4 & U4-4 on BottomLayer, J5-4 -> R6-2 on TopLayer) }
-    AddTrack(Board, eBottomLayer, NetI2cSda, 77.74, 87.00, 88.80, 87.00, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cSda, 88.80, 87.00, 88.80, 77.38, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cSda, 88.80, 77.38, 86.50, 77.38, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cSda, 86.50, 77.38, 84.30, 77.38, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cSda, 84.30, 77.38, 84.30, 73.50, 0.30);
-    AddTrack(Board, eTopLayer,    NetI2cSda, 84.30, 73.50, 82.50, 73.50, 0.30);
-    { Downward trunk to U4-4 }
-    AddTrack(Board, eBottomLayer, NetI2cSda, 77.74, 87.00, 75.30, 87.00, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cSda, 75.30, 87.00, 75.30, 32.50, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cSda, 75.30, 32.50, 71.08, 32.50, 0.30);
-    AddTrack(Board, eBottomLayer, NetI2cSda, 71.08, 32.50, 71.08, 26.50, 0.30);
+    { 18. LED_FAULT (0.30 mm: U1_L-3 PB12 -> BottomLayer X=61.00 -> via -> TopLayer -> R4-1, clear of +3V3 X=58.00) }
+    AddTrack(Board, eBottomLayer, NetLedFault, 70.90, 78.12, 61.00, 78.12, 0.30);
+    AddTrack(Board, eBottomLayer, NetLedFault, 61.00, 78.12, 61.00, 62.00, 0.30);
+    AddStdVia(Board, NetLedFault, 61.00, 62.00);
+    AddTrack(Board, eTopLayer,    NetLedFault, 61.00, 62.00, 49.00, 62.00, 0.30);
 
-    { 19. SWDIO (0.30 mm: U1_SWD-2 -> BottomLayer inter-pin Y=50.17 -> via (60.90,50.17) -> TopLayer -> J7-2) }
-    AddTrack(Board, eBottomLayer, NetSwdio, 68.85, 36.20, 68.85, 50.17, 0.30);
-    AddTrack(Board, eBottomLayer, NetSwdio, 68.85, 50.17, 60.90, 50.17, 0.30);
-    AddStdVia(Board, NetSwdio, 60.90, 50.17);
-    AddTrack(Board, eTopLayer,    NetSwdio, 60.90, 50.17, 57.30, 50.17, 0.30);
-    AddTrack(Board, eTopLayer,    NetSwdio, 57.30, 50.17, 57.30, 51.60, 0.30);
-    AddTrack(Board, eTopLayer,    NetSwdio, 57.30, 51.60, 50.04, 51.60, 0.30);
-    AddTrack(Board, eTopLayer,    NetSwdio, 50.04, 51.60, 50.04, 49.50, 0.30);
+    { 19. NetLED1_A (0.30 mm TopLayer: R9-2 -> LED1-A) }
+    AddTrack(Board, eTopLayer, NetLed1A, 19.00, 27.30, 23.50, 27.30, 0.30);
 
-    { 20. SWCLK (0.30 mm: U1_SWD-3 -> BottomLayer below U1_SWD -> inter-pin Y=47.63 -> via (60.90,47.63) -> TopLayer -> J7-3) }
-    AddTrack(Board, eBottomLayer, NetSwclk, 71.39, 36.20, 71.39, 33.50, 0.30);
-    AddTrack(Board, eBottomLayer, NetSwclk, 71.39, 33.50, 65.00, 33.50, 0.30);
-    AddTrack(Board, eBottomLayer, NetSwclk, 65.00, 33.50, 65.00, 47.63, 0.30);
-    AddTrack(Board, eBottomLayer, NetSwclk, 65.00, 47.63, 60.90, 47.63, 0.30);
-    AddStdVia(Board, NetSwclk, 60.90, 47.63);
-    AddTrack(Board, eTopLayer,    NetSwclk, 60.90, 47.63, 52.58, 47.63, 0.30);
-    AddTrack(Board, eTopLayer,    NetSwclk, 52.58, 47.63, 52.58, 49.50, 0.30);
-
-    { 21. KEY_MODE (0.30 mm TopLayer: SW2-1(x2) -> R7-2 -> U1_L-14) }
-    AddTrack(Board, eTopLayer, NetKeyMode, 30.75, 66.25, 37.25, 66.25, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 37.25, 66.25, 44.00, 66.25, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 44.00, 66.25, 44.00, 64.00, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 44.00, 64.00, 45.50, 64.00, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 45.50, 64.00, 45.50, 59.50, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 45.50, 59.50, 57.50, 59.50, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 57.50, 59.50, 57.50, 53.98, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyMode, 57.50, 53.98, 62.50, 53.98, 0.30);
-
-    { 22. KEY_ESTOP (0.30 mm TopLayer: SW3-1(x2) -> R8-2 -> U1_L-15) }
-    AddTrack(Board, eTopLayer, NetKeyEstop, 30.75, 57.75, 37.25, 57.75, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 37.25, 57.75, 44.00, 57.75, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 44.00, 57.75, 44.00, 55.50, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 44.00, 55.50, 44.00, 53.00, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 44.00, 53.00, 59.20, 53.00, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 59.20, 53.00, 59.20, 51.44, 0.30);
-    AddTrack(Board, eTopLayer, NetKeyEstop, 59.20, 51.44, 62.50, 51.44, 0.30);
-
-    { 23. LED_FAULT (0.30 mm: U1_R-17 -> BottomLayer -> via -> TopLayer -> R4-1) }
-    AddTrack(Board, eBottomLayer, NetLedFault, 77.74, 46.36, 82.80, 46.36, 0.30);
-    AddStdVia(Board, NetLedFault, 82.80, 46.36);
-    AddTrack(Board, eTopLayer,    NetLedFault, 82.80, 46.36, 85.00, 46.50, 0.30);
-
-    { 24. NetLED1_A (0.30 mm TopLayer: R9-2 -> LED1-A) }
-    AddTrack(Board, eTopLayer, NetLed1A, 23.00, 12.50, 28.00, 12.50, 0.30);
-
-    { 25. NetLED2_A (0.30 mm TopLayer: R3-2 -> LED2-A) }
-    AddTrack(Board, eTopLayer, NetLed2A, 15.00, 72.00, 20.00, 72.00, 0.30);
-
-    { 26. NetLED3_A (0.30 mm TopLayer: R4-2 -> LED3-A) }
-    AddTrack(Board, eTopLayer, NetLed3A, 87.00, 46.50, 92.00, 46.50, 0.30);
+    { 20. NetLED3_A (0.30 mm TopLayer: R4-2 -> LED3-A) }
+    AddTrack(Board, eTopLayer, NetLed3A, 47.00, 62.00, 42.00, 62.00, 0.30);
 End;
 
 Procedure PlaceGNDStitchingVias(Board : IPCB_Board);
@@ -936,33 +877,34 @@ Var
 Begin
     NetGnd := FindNetByName(Board, 'GND');
 
-    { Decoupling cap GND return vias (right beside C3..C11 cathode/GND pads) }
-    AddStdVia(Board, NetGnd,  8.00, 41.80);  { C3-2 }
-    AddStdVia(Board, NetGnd, 54.50, 41.80);  { C4-2 }
-    AddStdVia(Board, NetGnd, 92.50, 18.20);  { C5-2 }
-    AddStdVia(Board, NetGnd, 92.50,  8.60);  { C6-2 }
-    AddStdVia(Board, NetGnd,  9.00, 67.10);  { C7-2 }
-    AddStdVia(Board, NetGnd, 91.00, 76.80);  { C8-2 }
-    AddStdVia(Board, NetGnd, 66.50, 41.00);  { C9-2 }
-    AddStdVia(Board, NetGnd, 82.50, 85.20);  { C10-2 }
-    AddStdVia(Board, NetGnd, 82.20, 30.80);  { C11-2 }
+    { Decoupling cap GND return vias (adjacent to SMD GND pads, clear of BottomLayer 6V_SERVO) }
+    AddStdVia(Board, NetGnd, 14.50, 27.30);  { C3-2 }
+    AddStdVia(Board, NetGnd, 66.15, 18.80);  { C4-2 }
+    AddStdVia(Board, NetGnd, 80.50, 15.60);  { C12-2 }
+    AddStdVia(Board, NetGnd, 83.50,  3.50);  { C13-2 }
+    AddStdVia(Board, NetGnd, 84.50, 15.60);  { C5-2 }
+    AddStdVia(Board, NetGnd, 93.80, 17.50);  { C6-2 / J3-3 }
+    AddStdVia(Board, NetGnd, 50.50, 74.80);  { C8-2 }
+    AddStdVia(Board, NetGnd, 66.40, 80.50);  { C9-2 }
+    AddStdVia(Board, NetGnd, 61.80, 52.30);  { C11-2 }
 
-    { Power zone & domain boundary stitching vias }
-    AddStdVia(Board, NetGnd, 20.00,  3.00);
-    AddStdVia(Board, NetGnd, 35.00,  3.00);
-    AddStdVia(Board, NetGnd, 65.00, 19.80);
-    AddStdVia(Board, NetGnd, 84.00, 14.00);
-    AddStdVia(Board, NetGnd, 20.00, 43.20);
-    AddStdVia(Board, NetGnd, 35.00, 43.20);
-    AddStdVia(Board, NetGnd, 46.50, 43.20);
+    { Power return & domain boundary stitching vias }
+    AddStdVia(Board, NetGnd, 25.00,  3.30);
+    AddStdVia(Board, NetGnd, 40.00,  3.30);
+    AddStdVia(Board, NetGnd, 55.00,  3.30);
+    AddStdVia(Board, NetGnd, 25.00, 33.50);
+    AddStdVia(Board, NetGnd, 38.00, 33.50);
+    AddStdVia(Board, NetGnd, 75.00, 17.50);
 
-    { MCU perimeter & board edge stitching vias }
-    AddStdVia(Board, NetGnd, 65.00, 62.00);
-    AddStdVia(Board, NetGnd, 72.50, 62.00);
-    AddStdVia(Board, NetGnd, 65.00, 76.00);
-    AddStdVia(Board, NetGnd, 72.50, 76.00);
-    AddStdVia(Board, NetGnd,  3.00, 87.00);
-    AddStdVia(Board, NetGnd, 35.00, 87.00);
+    { MCU interior & board perimeter stitching vias (all clear of M3 Keep-Out rings) }
+    AddStdVia(Board, NetGnd, 76.00, 75.00);
+    AddStdVia(Board, NetGnd, 83.00, 75.00);
+    AddStdVia(Board, NetGnd, 76.00, 55.00);
+    AddStdVia(Board, NetGnd, 83.00, 55.00);
+    AddStdVia(Board, NetGnd, 15.00, 85.50);
+    AddStdVia(Board, NetGnd, 35.00, 85.50);
+    AddStdVia(Board, NetGnd, 15.00, 55.00);
+    AddStdVia(Board, NetGnd, 30.00, 55.00);
 End;
 
 Procedure AddGNDPour(Board : IPCB_Board; Layer : TLayer; PolyName : String; NetGnd : IPCB_Net);
@@ -1040,10 +982,11 @@ Begin
     Try
         CleanPreviousScriptObjects(Board);
         SetBoardOutlineAndKeepOut(Board);
-        PlaceAll40Components(Board);
+        PlaceCornerM3MountingHoles(Board);
+        PlaceAll28Components(Board);
         CreateNetClasses(Board);
         ConfigureDesignRules(Board);
-        RouteAll26Nets(Board);
+        RouteAll20Nets(Board);
         PlaceGNDStitchingVias(Board);
         CreateDualLayerGNDPours(Board);
 
@@ -1053,5 +996,5 @@ Begin
     End;
 
     Client.SendMessage('PCB:Zoom', 'Action=All', 255, Client.CurrentView);
-    ShowMessage('Project AURORA Auto-Layout, Auto-Route, JLCPCB Rules, and Dual-Layer GND Pour completed! Press T->G->A to verify pours, T->D for DRC, and Ctrl+S to save.');
+    ShowMessage('Project AURORA v2.3 Auto-Layout, Auto-Route, M3 Holes, JLCPCB Rules, and Dual-Layer GND Pour completed! Press T->G->A to verify pours, T->D for DRC, and Ctrl+S to save.');
 End;

@@ -1,0 +1,13 @@
+Output: NC Drill Files
+Type  : NC Drill
+From  : Project [PCB_Project.PrjPcb]
+   Generated File[AURORA_Carrier-Plated.TXT]
+   Generated File[AURORA_Carrier-NonPlated.TXT]
+   Generated File[AURORA_Carrier.LDP]
+   Generated File[AURORA_Carrier.DRR]
+
+
+Files Generated   : 4
+Documents Printed : 0
+
+Finished Output Generation At 1:09:02 AM On 12/27/2026
