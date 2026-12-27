@@ -12,15 +12,15 @@
 <body>
   <header class="topbar">
     <div>
-      <h1>Project AURORA <span class="badge">v2.2 离线版</span></h1>
-      <p class="subtitle">MediaPipe JS 本地人脸追踪 + 13字节 BLE 协议</p>
+      <h1>Project AURORA <span class="badge">v2.5 离线版</span></h1>
+      <p class="subtitle">全分辨率广角 · 远距智能 ROI 变焦关键点追踪</p>
     </div>
     <span id="bleBadge" class="pill pill-sim">模拟模式</span>
   </header>
 
   <main class="container">
-    <!-- 摄像头与叠加画布区域 -->
-    <section class="video-stage">
+    <!-- 摄像头与叠加画布区域（按真实摄像头纵横比自动适配横/竖屏） -->
+    <section id="videoStage" class="video-stage">
       <video id="video" class="mirrored" playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div id="stageHint" class="stage-hint">点击下方「启动摄像头」开始本地 AI 识别</div>
@@ -37,10 +37,18 @@
       </label>
     </section>
 
-    <!-- BLE 高级参数（默认折叠，保持界面简洁） -->
+    <!-- 摄像头与 BLE 高级参数（默认折叠，保持界面简洁） -->
     <details class="advanced">
-      <summary>BLE 模块 UUID 设置（默认适配 DX-BT24 / JDY-23）</summary>
+      <summary>摄像头分辨率 &amp; BLE 参数设置（默认适配小米 4:3 全视野 / DX-BT24）</summary>
       <div class="uuid-row">
+        <label>摄像头分辨率（自动适配横/竖屏）
+          <select id="selectRes">
+            <option value="max" selected>全分辨率（最大广角视野推荐）</option>
+            <option value="1920x1440">1920×1440（4:3 高清）</option>
+            <option value="960x720">960×720（4:3 均衡）</option>
+            <option value="640x480">640×480（极速省电）</option>
+          </select>
+        </label>
         <label>Service UUID <input id="inputServiceUuid" type="text" value="0xFFE0" /></label>
         <label>Char UUID <input id="inputCharUuid" type="text" value="0xFFE1" /></label>
       </div>
@@ -53,8 +61,8 @@
         <div id="valStatus" class="card-value muted">待机</div>
       </div>
       <div class="card">
-        <div class="card-label">帧率 / 推理耗时</div>
-        <div id="valPerf" class="card-value">-- fps / -- ms</div>
+        <div class="card-label">分辨率 / 帧率 / 推理耗时</div>
+        <div id="valPerf" class="card-value">-- / -- fps / -- ms</div>
       </div>
       <div class="card">
         <div class="card-label">虚拟坐标 (640×480)</div>

@@ -185,20 +185,20 @@ void StartDefaultTask(void *argument)
   /* 1. 开机协议与控制自检 */
   Aurora_Control_Init(&s_ctrl);
   s_self_test_ok = Aurora_Protocol_SelfTest() &&
-                   (Aurora_YawAngleToPulseUs(AURORA_YAW_CENTER_DEG) == AURORA_SERVO_CENTER_US) &&
+                   (Aurora_YawAngleToPulseUs(AURORA_YAW_CENTER_DEG) == AURORA_YAW_CENTER_PULSE_US) &&
                    (Aurora_PitchAngleToPulseUs(AURORA_PITCH_CENTER_DEG) == AURORA_SERVO_CENTER_US);
 
-  /* 2. 启动 TIM2 两路 50 Hz 舵机 PWM 输出（初始 1500 µs 回中） */
+  /* 2. 启动 TIM2 两路 21 MHz 亚微秒级 PWM 输出（初始 1500.00 µs 回中） */
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, Aurora_YawAngleToPulseUs(AURORA_YAW_CENTER_DEG));
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, Aurora_PitchAngleToPulseUs(AURORA_PITCH_CENTER_DEG));
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, Aurora_YawAngleToCompare(AURORA_YAW_CENTER_DEG));
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, Aurora_PitchAngleToCompare(AURORA_PITCH_CENTER_DEG));
 
-  /* 3. 严格 20 ms (50 Hz) 控制主循环 */
+  /* 3. 严格按 AURORA_CTRL_FREQ_HZ (100 Hz / 10 ms 或 50 Hz / 20 ms) 运行控制主循环 */
   uint32_t tick = osKernelGetTickCount();
   for(;;)
   {
-    tick += 20U;
+    tick += AURORA_CTRL_PERIOD_MS;
 
     bool estop_event = Aurora_Gpio_ConsumeEstopEvent();
     AuroraCtrlOutput_t ctrl_out;
@@ -236,16 +236,16 @@ void StartDefaultTask(void *argument)
 
       Aurora_Control_Step(&s_ctrl,
                           target_fresh ? &active_target : NULL,
-                          0.02f,
+                          AURORA_CTRL_DT_S,
                           s_current_ma,
                           trigger_estop,
                           &ctrl_out);
       s_last_ctrl_out = ctrl_out;
       osMutexRelease(stateMutexHandle);
 
-      /* 更新 TIM2 硬件 PWM 脉宽（1 tick = 1 µs） */
-      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ctrl_out.yaw_pulse_us);
-      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, ctrl_out.pitch_pulse_us);
+      /* 更新 TIM2 硬件 PWM 亚微秒级 CCR 计数值（21 ticks = 1 µs） */
+      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ctrl_out.yaw_ccr);
+      __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, ctrl_out.pitch_ccr);
     }
 
     osDelayUntil(tick);

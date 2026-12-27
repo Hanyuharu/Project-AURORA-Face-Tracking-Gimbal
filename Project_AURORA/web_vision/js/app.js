@@ -10,6 +10,7 @@ import { VisionEngine } from './vision.js';
 import { BleClient } from './ble.js';
 
 // 页面元素引用
+const videoStageEl = document.getElementById('videoStage');
 const videoEl = document.getElementById('video');
 const canvasEl = document.getElementById('overlay');
 const stageHintEl = document.getElementById('stageHint');
@@ -17,6 +18,7 @@ const btnStart = document.getElementById('btnStart');
 const btnSwitchCam = document.getElementById('btnSwitchCam');
 const btnBle = document.getElementById('btnBle');
 const chkMirror = document.getElementById('chkMirror');
+const selectRes = document.getElementById('selectRes');
 const inputServiceUuid = document.getElementById('inputServiceUuid');
 const inputCharUuid = document.getElementById('inputCharUuid');
 
@@ -44,7 +46,7 @@ const btnSimReset = document.getElementById('btnSimReset');
 // 实例化核心模块
 const vision = new VisionEngine();
 const ble = new BleClient({
-  minIntervalMs: 33, // 30 Hz 节流发送
+  minIntervalMs: 22, // 最高 ~45 Hz 节流发送（匹配 100 Hz STM32，且有防拥塞保护绝不堆积延迟）
   onStatusChange: (text, connected) => {
     setLog(text);
     bleBadge.textContent = connected ? 'BLE 已连接' : '模拟模式';
@@ -126,6 +128,12 @@ function syncMirrorUI() {
   videoEl.classList.toggle('mirrored', chkMirror.checked);
 }
 
+function syncStageAspect(vw, vh) {
+  if (videoStageEl && vw > 0 && vh > 0) {
+    videoStageEl.style.aspectRatio = `${vw} / ${vh}`;
+  }
+}
+
 /**
  * 主循环：每一帧执行「检测 -> 画框 -> 打包 -> 发包/刷新仪表盘」
  */
@@ -156,15 +164,20 @@ function loop() {
     ble.sendFrame(frame).catch((err) => setLog(`BLE 发送异常: ${err.message}`));
     sendToSimBridge(frame);
 
-    // 5. 刷新界面仪表盘
+    // 5. 刷新界面仪表盘（含实际相机像素与关键点锚定状态）
+    if (target.videoWidth && target.videoHeight) {
+      syncStageAspect(target.videoWidth, target.videoHeight);
+    }
     if (target.valid) {
-      valStatus.textContent = `锁定人脸 (${(target.score * 100).toFixed(0)}%)`;
+      const modeTag = `${target.usedKeypoints ? '关键点' : '框'}${target.usedRoiZoom ? '·远距ROI' : ''}`;
+      valStatus.textContent = `${modeTag} (${(target.score * 100).toFixed(0)}%)`;
       valStatus.className = 'card-value ok';
     } else {
       valStatus.textContent = '未检测到人脸';
       valStatus.className = 'card-value warn';
     }
-    valPerf.textContent = `${currentFps} fps / ${target.inferMs.toFixed(1)} ms (${vision.delegate})`;
+    const resStr = target.videoWidth ? `${target.videoWidth}×${target.videoHeight}` : '--';
+    valPerf.textContent = `${resStr} · ${currentFps}fps / ${target.inferMs.toFixed(1)}ms`;
     valCoord.textContent = `CX: ${target.cx}, CY: ${target.cy}`;
     valErr.textContent = `errX: ${target.errX >= 0 ? '+' : ''}${target.errX}, errY: ${target.errY >= 0 ? '+' : ''}${target.errY}`;
     valHex.textContent = formatHex(frame);
@@ -181,7 +194,8 @@ async function startTracking() {
     await vision.init();
 
     setLog(`正在打开${facingMode === 'user' ? '前置' : '后置'}摄像头...`);
-    await vision.startCamera(videoEl, facingMode);
+    const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
+    syncStageAspect(camInfo.width, camInfo.height);
 
     running = true;
     stageHintEl.classList.add('hidden');
@@ -189,7 +203,9 @@ async function startTracking() {
     btnStart.classList.remove('btn-primary');
     btnStart.classList.add('btn-danger');
     btnSwitchCam.disabled = false;
-    setLog(`运行中（后端: ${vision.delegate}，本地离线模式）`);
+    setLog(
+      `运行中（${camInfo.width}×${camInfo.height}@${camInfo.fps}fps · ${vision.delegate} · 本地离线）`
+    );
 
     fpsFrameCount = 0;
     fpsLastTs = performance.now();
@@ -233,11 +249,45 @@ btnSwitchCam.addEventListener('click', async () => {
   syncMirrorUI();
   try {
     setLog(`正在切换为${facingMode === 'user' ? '前置' : '后置'}摄像头...`);
-    await vision.startCamera(videoEl, facingMode);
-    setLog(`已切换为${facingMode === 'user' ? '前置' : '后置'}摄像头`);
+    const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
+    syncStageAspect(camInfo.width, camInfo.height);
+    setLog(`已切换${facingMode === 'user' ? '前置' : '后置'}（${camInfo.width}×${camInfo.height}）`);
   } catch (err) {
     setLog(`切换摄像头失败: ${err.message}`);
   }
+});
+
+if (selectRes) {
+  selectRes.addEventListener('change', async () => {
+    if (!running) return;
+    try {
+      setLog(`正在切换分辨率至 ${selectRes.value}...`);
+      const camInfo = await vision.startCamera(videoEl, facingMode, selectRes.value);
+      syncStageAspect(camInfo.width, camInfo.height);
+      setLog(`分辨率已切换：${camInfo.width}×${camInfo.height}@${camInfo.fps}fps`);
+    } catch (err) {
+      setLog(`分辨率切换失败: ${err.message}`);
+    }
+  });
+}
+
+// 仅在手机真实发生横/竖屏方向切换时重适配摄像头（避免地址栏伸缩触发误重启）
+let lastIsPortrait = window.innerHeight > window.innerWidth;
+let orientTimer = null;
+window.addEventListener('resize', () => {
+  const nowIsPortrait = window.innerHeight > window.innerWidth;
+  if (nowIsPortrait === lastIsPortrait) return;
+  lastIsPortrait = nowIsPortrait;
+  if (!running) return;
+  clearTimeout(orientTimer);
+  orientTimer = setTimeout(async () => {
+    try {
+      const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
+      syncStageAspect(camInfo.width, camInfo.height);
+    } catch {
+      // 忽略偶发重连冲突
+    }
+  }, 350);
 });
 
 chkMirror.addEventListener('change', syncMirrorUI);

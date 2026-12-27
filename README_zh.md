@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — Milestone 1（机械结构与 3D 打印件）、Milestone 2（`web_vision/` 离线 MediaPipe AI + 独立 PWA）、Milestone 3（Python 50 Hz 虚拟云台仿真与网页联调）、Milestone 4（`STM32F401CCU6` FreeRTOS 4 任务实时固件）与 **Milestone 5（Altium Designer 26 `100 × 90 mm` 双电源载板原理图、封装库、SI/PI 解析报告与全自动布局布线，AD26 原生 DRC 17 项电气/布线/间距/钻孔/天线规则全 `0` 违例）** 均已完成；阶段 2 硬件联调亦已跑通无线双 20kg 舵机闭环。下一步：游标卡尺核对 4 处实物模块孔距 → 嘉立创免费打样焊接装机 → 阶段 4 量化遥测分析。
+> **项目当前状态**：🚀 持续开发中 — **Milestone 1–6 已全部完成**：机械总装实机落地、**STM32 固件升级至 `100 Hz` + `21 MHz` 亚微秒级 PWM（`0.0476 µs` 分辨率）+ Smith 延时预估提前收油 + 非对称 S 曲线 + 中心正圆静默区（`R = 22 px`）+ `45°` 巡航与 `2.5 s` 惯性预测**、**手机端离线 PWA 升级至 v2.5（小米 15 Pro 全分辨率最广角 FOV + 远距 `2.2×` 智能 ROI 局部变焦 + 眼鼻关键点锚定 + 横屏分栏 UI）**，实机已达成丝滑无线闭环追踪；同时 Altium v2.3 双电源载板与嘉立创经济型 SMT 下单包 100% 校验通过。下一步：收到打样载板手焊 10 处排母/排针与 `1000 µF` 电容装机 → 阶段 4 量化遥测 A/B 分析报告。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -34,11 +34,11 @@
 
 ---
 
-## 3. 手机端全离线 AI 视觉与独立 PWA 成果（Milestone 2 已完成）
+## 3. 手机端全离线 AI 视觉与独立 PWA 成果（Milestone 2 & Milestone 6 持续升级至 v2.5）
 
-* **100% 离线 MediaPipe 人脸追踪（`web_vision/js/vision.js`）**：将 `@mediapipe/tasks-vision` WASM 引擎与 `blaze_face_short_range.tflite` 模型本地托管于 `web_vision/vendor/`（已入 `.gitignore`），优先使用 **WASM SIMD (`CPU`)** 避开部分 Android Adreno GPU 的 WebGL 纹理兼容坑，自动锁定画面中面积最大的人脸并实时绘制中心准星、蓝框与偏移连线。
-* **13 字节二进制通信协议（`web_vision/js/protocol.js`）**：将所有摄像头坐标统一映射至 **`640×480` 虚拟坐标系**（中心恒为 `(320, 240)`），按小端序打包 `uint16` 并附加 **CRC-8/MAXIM** 校验（`Poly=0x31`，反射 `0x8C`），配套 Node 自动化单元测试（`test_protocol.mjs`，4/4 通过）。
-* **Web Bluetooth 透传与脱离电脑独立 PWA（`ble.js`、`manifest.webmanifest`、`sw.js`）**：默认兼容 `0xFFE0 / 0xFFE1`、30 Hz 节流防拥塞，无硬件时自动进入模拟报文监控模式；通过 Service Worker 预缓存全部代码与 9.5 MB WASM/模型，已在 **电脑 Chrome 与小米 15 Pro** 真机验证通过，拔掉 USB 线即可从手机桌面一键离线启动。
+* **全分辨率广角与远距智能 ROI 变焦（`web_vision/js/vision.js`）**：本地托管 `@mediapipe/tasks-vision` WASM 与 `blaze_face_short_range.tflite`（`CPU` WASM SIMD 避开 Adreno WebGL 兼容坑）；默认向小米 15 Pro 请求**最高原生 `4:3` 全分辨率 + 最小物理 `zoom` 最大广角 FOV**，超清画面经离屏等比缩放至 `960 px` 推理保持 `30~60 fps`；新增**无人脸 `1.8×` 中心补扫 + 远距小脸 `2.2×` 局部 ROI 跟踪放大**，显著提升 2.5~4.5 米远距离识别成功率。
+* **眼鼻关键点锚定与正圆静默区（`vision.js`、`style.css`）**：改用 **双眼中心 65% + 鼻尖 35%** 关键点锚定替代抖动的外接框中心，结合目标连续性粘性锁人与自适应速度平滑；新增**横屏专属左右分栏 UI** 与按画布短边绘制的横/竖屏**标准正圆绿叉静默区（`R = 22 px`）**，落入圆内亮绿锁稳不动。
+* **13 字节协议与 45 Hz 无线独立 PWA（`protocol.js`、`ble.js`、`sw.js` `v9`）**：统一映射至 `640×480` 虚拟坐标系并附 **CRC-8/MAXIM** 校验（`test_protocol.mjs` 4/4 通过）；Web Bluetooth 上限提至 `~45 Hz` 防拥塞透传，Service Worker 预缓存全量代码与 9.5 MB WASM/模型，小米 15 Pro 拔线独立离线运行。
 
 ---
 
@@ -52,11 +52,11 @@
 
 ---
 
-## 5. STM32F401 FreeRTOS 实时控制固件核心（Milestone 4 已完成）
+## 5. STM32F401 FreeRTOS 实时控制固件核心（Milestone 4 & Milestone 6 实机丝滑升级）
 
-* **全外设与时钟树定型（`AURORA_Gimbal.ioc`、`Core/Src/`）**：外部 `25 MHz` HSE 倍频至 **`84 MHz`**、`TIM1` HAL 时基、`TIM2 CH1/CH2`（`PA0/PA1`）精确 `50 Hz` 舵机 PWM（`1 µs/tick`，`500 ~ 2500 µs`）、`USART1`（`DMA2_Stream2` 环形 + `IDLE` 空闲中断接 BLE）、`USART2`（`DMA1_Stream6` 发遥测）、`I2C1`（`400 kHz` 开漏）及 `PB1` 下降沿 `EXTI1` 硬件急停中断。
-* **三端一致 C 协议与 50 Hz 丝滑控制核心（`aurora_protocol.c`、`aurora_control.c`）**：1:1 移植 `CRC-8/MAXIM` 13 字节四关校验（内建 `"123456789" -> 0xA1`、中心帧 `0xD6` 与单比特篡改开机自检）；针对实机升级为 **独立双轴行程映射（Yaw `270°` 中位 `135°`、Pitch 垂直零度 `±45°`）**、**连续软死区（`±8 px`）**、**带低通滤波的 D 项 + 二次输出平滑** 与 **5 状态机（`IDLE / SEARCH / TRACK / PREDICT / PROTECT`）**。
-* **FreeRTOS 4 任务与零阻塞 DMA / I2C 接口（`freertos.c`、`aurora_comm.c`、`aurora_i2c_dev.c`）**：解耦实现 `Control_Task`（`osDelayUntil` 严格 50 Hz 最高优先级）、`Vision_Rx_Task`（`visionRxSem` 二值信号量事件唤醒 + 滑动窗口免疫 BLE 拆包/粘包 + `200 ms` DMA 自愈巡检）、`Monitor_Task`（10 Hz 按键扫描 + `10 ms` 短超时非阻塞探测 `OLED 0x3C` / `INA219 0x40`）与 `Telemetry_Task`（50 Hz `VOFA+ JustFloat` / 定点 `CSV` DMA 发送），通过 `stateMutex` 互斥锁保护共享状态；已实机跑通 **Android 手机离线 PWA → `DX-BT24` BLE (`PB6/PB7`) → `STM32F401` → `XL4015` `6.0V` 双 20kg 舵机云台** 无线追踪闭环。
+* **全外设与 `100 Hz` 亚微秒 PWM 架构（`AURORA_Gimbal.ioc`、`tim.c`、`Core/Src/`）**：外部 `25 MHz` HSE 倍频至 **`84 MHz`**、`TIM1` HAL 时基、32 位 **`TIM2 CH1/CH2`（`PA0/PA1`）升级至 `21 MHz (PSC=3)` / `100 Hz (ARR=209999)` 亚微秒 PWM（`0.0476 µs` 分辨率，精度提升 21 倍，保留 `100U/50U` 一键切换）**、`USART1`（`PB6/PB7`，`DMA2_Stream2` 环形 + `IDLE` 接 BLE）、`USART2`（`DMA1_Stream6` 发遥测）、`I2C1`（`PB8/PB9`，`400 kHz`）及 `PB1` 下降沿 `EXTI1` 急停。
+* **Smith 延时预估 + 非对称 S 曲线 `100 Hz` 丝滑控制核心（`aurora_protocol.c`、`aurora_control.c`）**：1:1 移植 `CRC-8/MAXIM` 13 字节四关校验与开机自检；实机标定双轴行程（无挡块防扫齿 **Yaw `270°`** 中位 `135°`、**Pitch `±90°`** 垂直零度 `0°`）；通过 **移除双重积分（`ki=0`）与微分台阶毛刺（`kd=0`）+ Smith 延时预估提前收油（`lead_px`）+ 非对称 S 曲线 + 远距 `1.35×` Turbo + `R = 22 px` 中心正圆静默区 + `45°` 寻人巡航与 `2.5 s` 惯性预测（衰减 `0.992`）**，在真实手机 BLE 延时下实现无振荡丝滑跟拍。
+* **FreeRTOS 4 任务与零阻塞 DMA / I2C 接口（`freertos.c`、`aurora_comm.c`、`aurora_i2c_dev.c`）**：解耦实现 `Control_Task`（`osDelayUntil` 严格 `100 Hz` 最高优先级）、`Vision_Rx_Task`（`visionRxSem` 事件唤醒 + 滑动窗口免疫拆包/粘包 + `200 ms` DMA 自愈巡检）、`Monitor_Task`（10 Hz 按键 + 非阻塞探测 `OLED 0x3C` / `INA219 0x40`）与 `Telemetry_Task`（50 Hz `VOFA+ JustFloat` / `CSV` DMA 发送），已实机跑通 **小米 15 Pro v2.5 离线 PWA → `DX-BT24` BLE → `STM32F401` → `XL4015` `6.0V` 实体总装云台** 无线丝滑追踪闭环。
 
 ![2026-12-19 二自由度云台 6.0V 独立供电与 STM32 + BLE 实机联调台架](Project_AURORA/docs/gimbal_servo_bringup_2026-12-19.jpg)
 
@@ -68,11 +68,8 @@
 
 ![2026-12-26 Altium Designer 26 双层双电源载板全自动布局布线与双面 GND 铺铜成品](Project_AURORA/docs/aurora_pcb_2layer_layout_2026-12-26.png)
 
-* **现成模块插装载板原理图（`Principle_Graph.SchDoc`）**：严格基于 `hardware_wiring.md` 与 `electronic_bom.md` 搭建 “板插” 载板——**40 个器件 / 139 个逻辑引脚 / 26 条网络**（23 条命名网络 + `NetLED1_A..3_A`），实现 `12V_IN → XL4015 6V_RAW → INA219 → 6V_SERVO` 舵机动力轨与 `Mini360 +5V / +3V3` 逻辑轨物理隔离、全板共地、USB-TTL/SWD 电源 `No-ERC` 防倒灌；贴片阻容/LED 统一 `0805`，其余模块/接插件/按键/开关均为直插封装。
-* **AD26 一键封装库与 0 报错 ECO 导入（`Create_AURORA_Footprints.pas/.PrjScr` → `AURORA.PcbLib`）**：通过 DelphiScript 一键生成全部 **15/15 个封装**（含区分正负极 `A/K` 的 `0805_LED` 与 `DO-214AC(SMA)`、`DC-005_THT`、`SW_POWER_THT`、`HDR-1x3/1x4/1x6/1x20_2.54mm_THT` 及 `XL4015`/`Mini360`/`INA219` 模块封装），同步 `LED1–LED3` 至 `0805_LED` 并以 **0 错误** 完成 ECO 导入 `AURORA_Carrier.PcbDoc`。
-* **SI/PI 解析计算与工艺报告（`AURORA_SI_PI_Analysis_Report.md`）**：按 IPC-2221 完成 `2.50 mm` 大电流干线载流温升与压降推导（3 A 温升 `3.70 °C`、5 A 温升 `11.81 °C < 12 °C`、压降 `80.21 mV < 100 mV`）、双层微带线阻抗（`Z0 = 125.42 Ω` 与 `100 Ω` 源端 PWM 匹配）、`3W` 串扰、I2C 上拉边沿、`C1~C11` 退耦与 `f_SRF` 计算，规则参数与脚本 100% 一致。
-* **全自动双层布局布线与双面 GND 覆铜（`AutoLayoutRoute_AURORA.pas/.PrjScr`）**：构建 **`100.0 × 90.0 mm`** 嘉立创免费打样黄金尺寸双层板，BlackPill `U1_L`/`U1_R` 平行非镜像精确间距 **`15.24 mm`**、动力域与逻辑域隔离 **`5.10 mm`**、**186 段走线 + 40 颗过孔**（含 `6V_SERVO` 3 颗并联 5 A 换层过孔 + 22 颗 GND 缝合过孔）、全板双面 `GND` 实体覆铜与 `TInterfaceList` 幂等重跑清理；已完成 AD26 `26.12.2` 真机兼容调试（`TPolySegment` 初始化、只读规则属性、`eReliefConnectToPlane`、`NameAutoposition` 与 `(25.4, 25.4) mm` 板区域原点对齐）。
-* **自动化验证与 AD26 原生 DRC 验收**：通过无依赖 Python 黑盒校验套件（`tests/verify_aurora_pcb.py`）与 AD26 原生 `Tools → Design Rule Check`（`Design Rule Check - AURORA_Carrier.drc`）验证——**全部 17 项电气、短路、未布通、间距、线宽、钻孔、孔距、阻焊桥、板边与天线规则均为 `0` 违例**（仅余 13 条不影响电气与打样的位号丝印边距提示）。
+* **v2.3 实板校准 + 嘉立创经济型 SMT 一条龙方案（`Principle_Graph.SchDoc`、`JLCPCB_SMT/`）**：对照带直尺实拍照片像素标定，由 v2.2 精简重构为 **28 个电气器件（10 处直插手焊 + 18 颗顶层嘉立创基础库贴片，0 换料费）+ 4 颗四角 `Ø3.20 mm` M3 非金属化安装孔 / 103 引脚 / 20 网络**；精准修正 `STM32` 为实板 **`19 针 × 2`、`17.78 mm` 排距（Micro-USB 朝顶边、尾部留 `≥12 mm` 水平 SWD 插线净空、Micro-USB 供逻辑轨）**、`XL4015` 为 **`49.5 × 20.4 mm`** 大焊盘、`J1` 为 `5.08 mm` 2P 通用大孔、新增 `C12/C13` `22µF/25V` 贴片保底储能并保留 `C1 1000µF` 预留孔；配套直接可上传嘉立创的 `JLCPCB_SMT/{BOM.csv, CPL.csv, README_JLCPCB_SMT.md}`。
+* **AD26 一键封装库、全自动布局布线与全量自动化校验（`Create_AURORA_Footprints.pas`、`AutoLayoutRoute_AURORA.pas`、`verify_aurora_pcb.py`）**：一键生成 **18 个封装**（新增 `HDR-1x19_2.54mm_THT`、`TERM_1x2_5.08mm_THT`、`1206` 并更新 `MOD_XL4015_4P_THT`）；构建 **`100.0 × 90.0 mm`** 2 层板（动力/逻辑域隔离 **`5.47 mm`**、`2.50 mm` 粗铜干线 + 3 颗并联 `6V_SERVO` 换层过孔 + 23 颗 GND 缝合过孔 + 双面 `GND` 覆铜 + 四角 M3 八边形 Keep-Out 隔离环 + 全部 28 个位号丝印零压线），通过无依赖 Python 自动化校验套件（`verify_aurora_pcb.py` 与 `--self-test`）5/5 全量 PASS。
 
 ---
 
@@ -109,10 +106,11 @@ phoneholder_project/
     │   ├── bill_of_materials.md           # 机械与 3D 打印件 BOM
     │   ├── electronic_bom.md              # 电子模块、PCB 元器件、线材与工具 BOM
     │   ├── hardware_wiring.md             # 面包板与载板接线参考
-    │   └── pcb_altium/                    # Milestone 5：Altium Designer 26 双层载板工程、SI/PI 报告与脚本
+    │   └── pcb_altium/                    # Milestone 5：Altium Designer 26 v2.3 双层载板工程、SI/PI 报告、脚本与嘉立创 SMT
     │       ├── PCB_Project/               # PCB_Project.PrjPcb、Principle_Graph.SchDoc、AURORA.PcbLib、AURORA_Carrier.PcbDoc
     │       │                              # AURORA_SI_PI_Analysis_Report.md、AD26 .pas/.PrjScr 脚本与 DRC 报告
-    │       └── tests/verify_aurora_pcb.py # 自动化几何、网表一致性与 JLCPCB 规则校验脚本
+    │       ├── JLCPCB_SMT/                # 嘉立创基础库经济型 SMT 下单包：BOM.csv、CPL.csv 与操作指引
+    │       └── tests/verify_aurora_pcb.py # 自动化几何、网表、丝印、M3 与嘉立创 SMT 一致性校验脚本
     └── docs/                              # 架构文档、通信协议、开发日志与实验报告
         ├── architecture.md                # 双电源域、STM32 引脚分配表与 FreeRTOS 任务设计
         ├── communication_protocol.md      # 13 字节 BLE 视觉协议与 VOFA+/CSV 遥测规范
@@ -130,5 +128,6 @@ phoneholder_project/
 - [x] **Milestone 3 — Python 50 Hz 虚拟云台仿真与网页实时闭环联调（`milestone-3`）**：完成 JS↔Python 跨端协议一致性验证、2-DOF 虚拟云台 50 Hz 滤波/抗饱和 PID/5 状态机 A/B 仿真出图，以及浏览器人脸识别直连 Python 虚拟云台的实时闭环联调与抗误检优化。
 - [x] **Milestone 4 — STM32F401 FreeRTOS 实时控制固件核心（`milestone-4`）**：完成 `STM32F401CCU6` 全外设配置（84 MHz HSE、`TIM2` 50 Hz PWM、`USART1/2` DMA、`I2C1`、`EXTI1`）、4 任务 FreeRTOS 架构（`Control / Vision_Rx / Monitor / Telemetry` + `stateMutex` + `visionRxSem`）、`CRC-8/MAXIM` 协议与滤波/抗饱和 PID/5 状态机 C 移植、`VOFA+ JustFloat`/CSV 遥测、非阻塞 `OLED`/`INA219` 探测及 USB DFU 真机 `1 Hz` 自检验证。
 - [x] **阶段 2 — 面包板硬件与双舵机实机闭环（已完成核心联调）**：完成核心板排针焊接、`XL4015` `6.0V` 稳压实测、`DX-BT24` BLE `115200 bps` 手机无线 AI 追踪、双 20kg 舵机（`270°` Yaw / 垂直零度 `±45°` Pitch）实机驱动与连续软死区/输出平滑优化；后续装上 3D 打印抓架后微调实载 PID。
-- [x] **Milestone 5 — Altium 自研双层双电源载板（`milestone-5`）**：完成现成模块插装原理图（`40` 器件 / `139` 引脚 / `26` 网络）、`15/15` AD26 一键封装库（`AURORA.PcbLib`）、SI/PI 解析报告、`100 × 90 mm` 全自动布局布线与双面 GND 铺铜脚本（`AutoLayoutRoute_AURORA.pas`）、Python 校验套件及 **AD26 原生 DRC 17 项电气规则全 `0` 违例**；下一步卡尺核对实物孔距并提交嘉立创打样。
-- [ ] **阶段 4 — 量化数据分析与作品集收尾**：录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。
+- [x] **Milestone 5 — Altium 自研双层双电源载板 v2.3（`milestone-5`）**：完成实板精校原理图（`28` 器件 + `4` M3 孔 / `103` 引脚 / `20` 网络，`19` 针 `17.78 mm` STM32、`49.5 × 20.4 mm` XL4015、`5.08 mm` `12V` 输入）、`18` 封装脚本、全自动布局布线（含丝印零压线与 M3 隔离环）、**嘉立创基础库经济型 SMT `BOM.csv` / `CPL.csv`** 及 100% PASS 自动化校验。
+- [x] **Milestone 6 — 实体总装、`100 Hz` 亚微秒 Smith 预估控制与 v2.5 广角远距视觉（`milestone-6`）**：完成 360° 阻尼背板手机支架与云台实体总装；实测标定双轴行程（`270°` Yaw / `±90°` Pitch）并定位杜邦线压降与瞬态供电打嗝根因；STM32 升级至 **`100 Hz` + `21 MHz` 亚微秒 PWM（`0.0476 µs`）+ Smith 延时预估提前收油 + 非对称 S 曲线 + 双端同步 `R = 22 px` 正圆静默区 + `45°` 寻人巡航与 `2.5 s` 惯性预测**；手机 PWA 升级至 **v2.5（小米 15 Pro 全分辨率最广角 FOV + 远距 `2.2×` ROI 局部变焦 + 眼鼻关键点锚定 + 横屏分栏 UI）**，实机达成丝滑稳定无线跟拍。
+- [ ] **阶段 4 — 载板装机、量化数据分析与作品集收尾**：手焊 v2.3 载板 10 处排母/排针与 `1000 µF` 电容，录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。

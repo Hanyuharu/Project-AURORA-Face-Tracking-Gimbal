@@ -21,7 +21,7 @@
 #include "tim.h"
 
 /* USER CODE BEGIN 0 */
-
+#include "aurora_control.h"
 /* USER CODE END 0 */
 
 TIM_HandleTypeDef htim2;
@@ -69,7 +69,12 @@ void MX_TIM2_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM2_Init 2 */
-
+  /* 升级 32 位 TIM2 至 21 MHz (PSC=3，0.0476 µs 亚微秒分辨率)，消除 1 µs 整数台阶 */
+  __HAL_TIM_SET_PRESCALER(&htim2, AURORA_SERVO_PWM_PSC);
+  __HAL_TIM_SET_AUTORELOAD(&htim2, AURORA_SERVO_PWM_ARR);
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, AURORA_SERVO_CENTER_CCR);
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, AURORA_SERVO_CENTER_CCR);
+  HAL_TIM_GenerateEvent(&htim2, TIM_EVENTSOURCE_UPDATE);
   /* USER CODE END TIM2_Init 2 */
   HAL_TIM_MspPostInit(&htim2);
 

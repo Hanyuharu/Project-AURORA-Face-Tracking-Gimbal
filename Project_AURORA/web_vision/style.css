@@ -74,6 +74,8 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
+  max-height: 62vh;
+  margin: 0 auto;
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 12px;
@@ -190,7 +192,8 @@ body {
   flex: 1 1 140px;
 }
 
-.uuid-row input {
+.uuid-row input,
+.uuid-row select {
   background: #0d1117;
   color: #e6edf3;
   border: 1px solid #30363d;
@@ -333,4 +336,64 @@ body {
 
 .bar-fill.bar-pitch {
   background: #388bfd;
+}
+
+/* 手机横屏专属分栏布局（左画面、右按钮与遥测，一屏看完无需上下滑动） */
+@media (orientation: landscape) and (max-height: 540px) {
+  body {
+    padding: 8px 12px;
+  }
+
+  .topbar {
+    max-width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .topbar h1 {
+    font-size: 1rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .container {
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 10px;
+  }
+
+  .video-stage {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    width: 100%;
+    height: calc(100vh - 58px);
+    height: calc(100dvh - 58px);
+    min-height: 200px;
+    max-height: none;
+    aspect-ratio: auto !important;
+  }
+
+  .controls,
+  .advanced,
+  .grid-cards,
+  .packet-box,
+  .sim-box {
+    grid-column: 2;
+  }
+
+  .btn {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  .card {
+    padding: 7px 10px;
+  }
+
+  .card-value {
+    font-size: 0.86rem;
+  }
 }
