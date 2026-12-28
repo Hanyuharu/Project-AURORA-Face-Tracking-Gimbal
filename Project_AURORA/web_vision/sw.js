@@ -7,7 +7,7 @@
  *   - 网页/JS 代码走 Network-First + 断网回退缓存（开发调试改代码立即生效，断网也能离线启动）
  */
 
-const CACHE_NAME = 'aurora-vision-v9';
+const CACHE_NAME = 'aurora-vision-v15';
 
 const PRECACHE_ASSETS = [
   './',
@@ -68,9 +68,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 网页与业务脚本：有网优先拿最新，断网/脱离电脑时无缝读缓存
+  // 网页与业务脚本：有网强制向服务器校验最新（跳过磁盘旧缓存），断网/脱离电脑时无缝读缓存
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));

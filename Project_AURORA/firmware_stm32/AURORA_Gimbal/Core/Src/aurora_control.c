@@ -41,7 +41,7 @@ static void lpf_reset(AuroraLpf_t *lpf)
   lpf->initialized = false;
 }
 
-static float lpf_update(AuroraLpf_t *lpf, float x)
+static float lpf_update_asym(AuroraLpf_t *lpf, float x, float alpha_approach)
 {
   if (!lpf->initialized)
   {
@@ -50,7 +50,10 @@ static float lpf_update(AuroraLpf_t *lpf, float x)
   }
   else
   {
-    lpf->y = lpf->alpha * x + (1.0f - lpf->alpha) * lpf->y;
+    /* 人脸向中心回落或跨零时提高滤波穿透率，提前 20~30 ms 感知到位以便瞬间死刹 */
+    bool  approaching = (fabsf(x) < fabsf(lpf->y)) || ((x * lpf->y) < 0.0f);
+    float a           = approaching ? alpha_approach : lpf->alpha;
+    lpf->y            = a * x + (1.0f - a) * lpf->y;
   }
   return lpf->y;
 }
@@ -64,64 +67,89 @@ static float lpf_update(AuroraLpf_t *lpf, float x)
 #define AURORA_SOFT_DEADBAND_PX (0.0f)
 
 /* 根据控制环刷新率 (100 Hz vs 50 Hz) 自动折算每拍物理参数
- * 架构：高增益快追 + Smith 延时预估提前刹车（扣除近 ~120 ms 自身已走行程）+ 柔顺 S 曲线
- * 同时实现「更快跟手」与「更丝滑不冲过头」。
+ * 架构：三阶加加速度平滑提速 + 渐退式速度前馈 + 防反冲 Smith 预估 + 迟滞归心一脚死刹
+ *   - 加速/巡航段：三阶 Jerk 平滑 + 柔顺输出滤波（把 30 Hz 手机帧融成 100 Hz 丝滑曲线）
+ *   - 临近/刹停段：Smith 预估防反冲归零 + 前馈自动退场 + 瞬间切直通强刹，彻底杜绝过冲来回修正
  */
 #if (AURORA_CTRL_FREQ_HZ == 100U)
-  /* Yaw 横向：快追 + Smith 预估提前柔刹 */
-  #define AURORA_YAW_KP          (0.0042f * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_YAW_OUT_LIM     (1.80f   * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_YAW_LEAD_PX     (135.0f)
-  #define AURORA_YAW_IN_LPF      (0.30f)
-  #define AURORA_YAW_OUT_LPF     (0.58f)
-  #define AURORA_YAW_A_ACC       (0.38f)
-  #define AURORA_YAW_A_DEC       (0.65f)
-  #define AURORA_YAW_MAX_ACC     (0.055f)
-  #define AURORA_YAW_MAX_DEC     (0.140f)
-  /* Pitch 纵向：快追 + 柔顺抑振 */
-  #define AURORA_PITCH_KP        (0.0045f * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_PITCH_OUT_LIM   (1.80f   * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_PITCH_LEAD_PX   (120.0f)
-  #define AURORA_PITCH_IN_LPF    (0.30f)
-  #define AURORA_PITCH_OUT_LPF   (0.60f)
-  #define AURORA_PITCH_A_ACC     (0.40f)
-  #define AURORA_PITCH_A_DEC     (0.65f)
-  #define AURORA_PITCH_MAX_ACC   (0.065f)
-  #define AURORA_PITCH_MAX_DEC   (0.150f)
+  /* Yaw 横向：极速跟人 + 高速丝滑 + 到位瞬间死刹 */
+  #define AURORA_YAW_KP            (0.0115f * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_YAW_OUT_LIM       (3.95f   * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_YAW_LEAD_PX       (235.0f)
+  #define AURORA_YAW_FF_GAIN       (0.54f)
+  #define AURORA_YAW_IN_LPF        (0.44f)
+  #define AURORA_YAW_IN_LPF_FAST   (0.78f)  /* 误差回落趋零时快速感知到位 */
+  #define AURORA_YAW_OUT_LPF       (0.68f)
+  #define AURORA_YAW_A_ACC         (0.52f)
+  #define AURORA_YAW_A_DEC         (0.96f)
+  #define AURORA_YAW_MAX_ACC       (0.190f)
+  #define AURORA_YAW_MAX_DEC       (1.450f)
+  /* Pitch 纵向：对抗手机重力惯性，加强预估提前刹车 + 瞬时强刹，干脆利落不点头 */
+  #define AURORA_PITCH_KP          (0.0124f * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_PITCH_OUT_LIM     (3.95f   * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_PITCH_LEAD_PX     (265.0f)
+  #define AURORA_PITCH_FF_GAIN     (0.36f)
+  #define AURORA_PITCH_IN_LPF      (0.46f)
+  #define AURORA_PITCH_IN_LPF_FAST (0.88f)
+  #define AURORA_PITCH_OUT_LPF     (0.76f)
+  #define AURORA_PITCH_A_ACC       (0.54f)
+  #define AURORA_PITCH_A_DEC       (1.00f)
+  #define AURORA_PITCH_MAX_ACC     (0.210f)
+  #define AURORA_PITCH_MAX_DEC     (2.400f)
+  #define AURORA_PITCH_AXIS_SNAP_PX (10.0f) /* 纵向独立到位即死刹（不等横向完成） */
 
-  #define AURORA_SCURVE_ZERO_EPS (0.0020f)
-  #define AURORA_PREDICT_DECAY   (0.992f)
-  #define AURORA_IDLE_YAW_STEP   (0.50f)
-  #define AURORA_IDLE_PITCH_STEP (0.40f)
-  #define AURORA_SRCH_YAW_STEP   (0.40f)
-  #define AURORA_SRCH_PITCH_STEP (0.30f)
+  #define AURORA_JERK_ACC_ALPHA    (0.46f)  /* 加速段三阶加加速度平滑系数 */
+  #define AURORA_BRAKE_OUT_ACTIVE  (0.92f)  /* 主动减速段直通输出 */
+  #define AURORA_BRAKE_CIRCLE_A    (1.00f)  /* 归心锁停瞬时响应 */
+  #define AURORA_BRAKE_CIRCLE_D    (4.000f) /* 归心锁停一拍刹死 */
+  #define AURORA_BRAKE_OUT_LPF     (1.00f)  /* 锁停态 100% 锚定当前角，零滑行前冲 */
+  #define AURORA_FF_LPF_ALPHA      (0.11f)
+  #define AURORA_FF_MAX_VEL        (0.95f)
+  #define AURORA_SCURVE_ZERO_EPS   (0.0030f)
+  #define AURORA_PREDICT_DECAY     (0.992f)
+  #define AURORA_IDLE_YAW_STEP     (0.50f)
+  #define AURORA_IDLE_PITCH_STEP   (0.40f)
+  #define AURORA_SRCH_YAW_STEP     (0.40f)
+  #define AURORA_SRCH_PITCH_STEP   (0.30f)
 #else
-  #define AURORA_YAW_KP          (0.0080f * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_YAW_OUT_LIM     (3.00f   * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_YAW_LEAD_PX     (68.0f)
-  #define AURORA_YAW_IN_LPF      (0.50f)
-  #define AURORA_YAW_OUT_LPF     (0.80f)
-  #define AURORA_YAW_A_ACC       (0.60f)
-  #define AURORA_YAW_A_DEC       (0.82f)
-  #define AURORA_YAW_MAX_ACC     (0.200f)
-  #define AURORA_YAW_MAX_DEC     (0.400f)
+  #define AURORA_YAW_KP            (0.0210f * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_YAW_OUT_LIM       (6.60f   * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_YAW_LEAD_PX       (112.0f)
+  #define AURORA_YAW_FF_GAIN       (0.54f)
+  #define AURORA_YAW_IN_LPF        (0.62f)
+  #define AURORA_YAW_IN_LPF_FAST   (0.88f)
+  #define AURORA_YAW_OUT_LPF       (0.80f)
+  #define AURORA_YAW_A_ACC         (0.68f)
+  #define AURORA_YAW_A_DEC         (0.98f)
+  #define AURORA_YAW_MAX_ACC       (0.600f)
+  #define AURORA_YAW_MAX_DEC       (3.000f)
 
-  #define AURORA_PITCH_KP        (0.0086f * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_PITCH_OUT_LIM   (3.00f   * AURORA_TRACK_SPEED_SCALE)
-  #define AURORA_PITCH_LEAD_PX   (60.0f)
-  #define AURORA_PITCH_IN_LPF    (0.50f)
-  #define AURORA_PITCH_OUT_LPF   (0.82f)
-  #define AURORA_PITCH_A_ACC     (0.62f)
-  #define AURORA_PITCH_A_DEC     (0.82f)
-  #define AURORA_PITCH_MAX_ACC   (0.220f)
-  #define AURORA_PITCH_MAX_DEC   (0.420f)
+  #define AURORA_PITCH_KP          (0.0225f * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_PITCH_OUT_LIM     (6.60f   * AURORA_TRACK_SPEED_SCALE)
+  #define AURORA_PITCH_LEAD_PX     (128.0f)
+  #define AURORA_PITCH_FF_GAIN     (0.36f)
+  #define AURORA_PITCH_IN_LPF      (0.64f)
+  #define AURORA_PITCH_IN_LPF_FAST (0.94f)
+  #define AURORA_PITCH_OUT_LPF     (0.86f)
+  #define AURORA_PITCH_A_ACC       (0.70f)
+  #define AURORA_PITCH_A_DEC       (1.00f)
+  #define AURORA_PITCH_MAX_ACC     (0.640f)
+  #define AURORA_PITCH_MAX_DEC     (4.600f)
+  #define AURORA_PITCH_AXIS_SNAP_PX (10.0f)
 
-  #define AURORA_SCURVE_ZERO_EPS (0.0040f)
-  #define AURORA_PREDICT_DECAY   (0.984f)
-  #define AURORA_IDLE_YAW_STEP   (1.00f)
-  #define AURORA_IDLE_PITCH_STEP (0.80f)
-  #define AURORA_SRCH_YAW_STEP   (0.80f)
-  #define AURORA_SRCH_PITCH_STEP (0.60f)
+  #define AURORA_JERK_ACC_ALPHA    (0.65f)
+  #define AURORA_BRAKE_OUT_ACTIVE  (0.94f)
+  #define AURORA_BRAKE_CIRCLE_A    (1.00f)
+  #define AURORA_BRAKE_CIRCLE_D    (6.500f)
+  #define AURORA_BRAKE_OUT_LPF     (1.00f)
+  #define AURORA_FF_LPF_ALPHA      (0.20f)
+  #define AURORA_FF_MAX_VEL        (1.80f)
+  #define AURORA_SCURVE_ZERO_EPS   (0.0060f)
+  #define AURORA_PREDICT_DECAY     (0.984f)
+  #define AURORA_IDLE_YAW_STEP     (1.00f)
+  #define AURORA_IDLE_PITCH_STEP   (0.80f)
+  #define AURORA_SRCH_YAW_STEP     (0.80f)
+  #define AURORA_SRCH_PITCH_STEP   (0.60f)
 #endif
 
 static void pid_init_axis(AuroraPid_t *pid, float kp, float out_lim)
@@ -142,10 +170,20 @@ static void pid_init_axis(AuroraPid_t *pid, float kp, float out_lim)
 
 static float pid_update(AuroraPid_t *pid, float err_px, float dt_s);
 
+static void ff_observer_reset(AuroraController_t *ctrl)
+{
+  ctrl->yaw_tgt_vel_est   = 0.0f;
+  ctrl->pitch_tgt_vel_est = 0.0f;
+  ctrl->prev_filt_err_x   = 0.0f;
+  ctrl->prev_filt_err_y   = 0.0f;
+  ctrl->has_prev_filt     = false;
+}
+
 static float smooth_axis_target_vel(AuroraPid_t *pid,
                                     float eff_err_px,
                                     float dir_vel,
                                     float lead_px,
+                                    float tgt_vel_ff,
                                     bool inside_circle,
                                     bool *locked,
                                     float dt_s)
@@ -159,10 +197,28 @@ static float smooth_axis_target_vel(AuroraPid_t *pid,
   }
   *locked = false;
 
-  /* 2) Smith 延时预估补偿：扣除云台近 ~120 ms 已走但手机尚未回传的角位移，
-   *    允许用更高增益快追，同时在抵达中心圆前提前柔顺收油不冲过头 */
-  float pred_err = eff_err_px - (lead_px * dir_vel);
-  return pid_update(pid, pred_err, dt_s);
+  /* 2) 防反冲 Smith 延时预估 + 临近渐退速度前馈：
+   *    - 将 pred_err 钳位为绝不跨零反号：高速逼近中心时只提前收油归零刹停，绝不反向踢一脚导致来回修正；
+   *    - 远处人走动时给足速度前馈补齐滞后，进入 70 px 落点区或已触发预估刹车时前馈自动退场，零过冲落稳！ */
+  float raw_pred = eff_err_px - (lead_px * dir_vel);
+  float pred_err = 0.0f;
+  if (eff_err_px > 0.0f)
+  {
+    pred_err = (raw_pred > 0.0f) ? raw_pred : 0.0f;
+  }
+  else if (eff_err_px < 0.0f)
+  {
+    pred_err = (raw_pred < 0.0f) ? raw_pred : 0.0f;
+  }
+
+  float base_vel = pid_update(pid, pred_err, dt_s);
+  float ff_term  = 0.0f;
+  if ((pred_err != 0.0f) && ((tgt_vel_ff * eff_err_px) > 0.0f))
+  {
+    float ff_taper = clampf((fabsf(eff_err_px) - 22.0f) / 48.0f, 0.0f, 1.0f);
+    ff_term        = tgt_vel_ff * ff_taper;
+  }
+  return clampf(base_vel + ff_term, -pid->output_limit_deg, pid->output_limit_deg);
 }
 
 static float scurve_vel_step(float current_vel,
@@ -170,14 +226,43 @@ static float scurve_vel_step(float current_vel,
                              float alpha_acc,
                              float alpha_dec,
                              float max_acc,
-                             float max_dec)
+                             float max_dec,
+                             float *acc_filt,
+                             bool *is_braking)
 {
   bool  braking = (fabsf(target_vel) < fabsf(current_vel)) ||
                   ((target_vel * current_vel) < 0.0f);
-  float alpha   = braking ? alpha_dec : alpha_acc;
-  float limit   = braking ? max_dec   : max_acc;
-  float dv      = clampf((target_vel - current_vel) * alpha, -limit, limit);
-  float next_v  = current_vel + dv;
+  if (is_braking != NULL)
+  {
+    *is_braking = braking;
+  }
+
+  float dv = 0.0f;
+  if (braking)
+  {
+    /* 刹车段：立即清零加速平滑缓存并全额施加减速度，一脚利落刹住 */
+    if (acc_filt != NULL)
+    {
+      *acc_filt = 0.0f;
+    }
+    dv = clampf((target_vel - current_vel) * alpha_dec, -max_dec, max_dec);
+  }
+  else
+  {
+    /* 加速段：三阶加加速度平滑滤波，速度更快的同时起步与跟拍更丝滑无顿挫 */
+    float raw_dv = clampf((target_vel - current_vel) * alpha_acc, -max_acc, max_acc);
+    if (acc_filt != NULL)
+    {
+      *acc_filt = AURORA_JERK_ACC_ALPHA * raw_dv + (1.0f - AURORA_JERK_ACC_ALPHA) * (*acc_filt);
+      dv        = *acc_filt;
+    }
+    else
+    {
+      dv = raw_dv;
+    }
+  }
+
+  float next_v = current_vel + dv;
   if ((target_vel == 0.0f) && (fabsf(next_v) < AURORA_SCURVE_ZERO_EPS))
   {
     next_v = 0.0f;
@@ -209,8 +294,8 @@ static float pid_update(AuroraPid_t *pid, float err_px, float dt_s)
   float eff_err = (err_px > 0.0f) ? (err_px - pid->deadband_px)
                                   : (err_px + pid->deadband_px);
 
-  /* 2. 比例项 P + 远距平滑提速（偏离 >70 px 渐进提速最高 1.35×，靠近中心自动回落 1.0× 稳稳刹车） */
-  float turbo  = 1.0f + 0.35f * clampf((fabsf(eff_err) - 70.0f) / 130.0f, 0.0f, 1.0f);
+  /* 2. 比例项 P + 远距平滑提速（偏离 >45 px 渐进提速最高 1.65×，靠近中心自动回落 1.0× 稳稳落点） */
+  float turbo  = 1.0f + 0.65f * clampf((fabsf(eff_err) - 45.0f) / 115.0f, 0.0f, 1.0f);
   float p_term = pid->kp * turbo * eff_err;
 
   /* 3. 带低通滤波的微分项 D（抑制 BLE 30 Hz -> 50 Hz 重复帧阶梯噪声） */
@@ -328,8 +413,14 @@ void Aurora_Control_Init(AuroraController_t *ctrl)
   ctrl->pitch_out_deg        = AURORA_PITCH_CENTER_DEG;
   ctrl->yaw_vel_cmd          = 0.0f;
   ctrl->pitch_vel_cmd        = 0.0f;
-  ctrl->yaw_locked           = false;
-  ctrl->pitch_locked         = false;
+  ctrl->yaw_acc_filt         = 0.0f;
+  ctrl->pitch_acc_filt       = 0.0f;
+  ctrl->yaw_braking          = false;
+  ctrl->pitch_braking        = false;
+  ctrl->center_locked        = true;
+  ctrl->yaw_locked           = true;
+  ctrl->pitch_locked         = true;
+  ff_observer_reset(ctrl);
   ctrl->yaw_out_lpf_alpha    = AURORA_YAW_OUT_LPF;
   ctrl->pitch_out_lpf_alpha  = AURORA_PITCH_OUT_LPF;
 
@@ -361,8 +452,14 @@ void Aurora_Control_ResetProtection(AuroraController_t *ctrl)
   ctrl->lost_time_s          = 0.0f;
   ctrl->yaw_vel_cmd          = 0.0f;
   ctrl->pitch_vel_cmd        = 0.0f;
-  ctrl->yaw_locked           = false;
-  ctrl->pitch_locked         = false;
+  ctrl->yaw_acc_filt         = 0.0f;
+  ctrl->pitch_acc_filt       = 0.0f;
+  ctrl->yaw_braking          = false;
+  ctrl->pitch_braking        = false;
+  ctrl->center_locked        = true;
+  ctrl->yaw_locked           = true;
+  ctrl->pitch_locked         = true;
+  ff_observer_reset(ctrl);
   yaw_burst_reset(ctrl);
   pid_reset(&ctrl->yaw_pid);
   pid_reset(&ctrl->pitch_pid);
@@ -438,8 +535,14 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
     ctrl->pitch_cmd_deg = ctrl->pitch_out_deg;
     ctrl->yaw_vel_cmd   = 0.0f;
     ctrl->pitch_vel_cmd = 0.0f;
-    ctrl->yaw_locked    = false;
-    ctrl->pitch_locked  = false;
+    ctrl->yaw_acc_filt  = 0.0f;
+    ctrl->pitch_acc_filt = 0.0f;
+    ctrl->yaw_braking   = true;
+    ctrl->pitch_braking = true;
+    ctrl->center_locked = true;
+    ctrl->yaw_locked    = true;
+    ctrl->pitch_locked  = true;
+    ff_observer_reset(ctrl);
     out->fsm_state      = AURORA_STATE_PROTECT;
     out->yaw_cmd_deg    = ctrl->yaw_out_deg;
     out->pitch_cmd_deg  = ctrl->pitch_out_deg;
@@ -479,8 +582,14 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
       ctrl->pitch_cmd_deg        = ctrl->pitch_out_deg;
       ctrl->yaw_vel_cmd          = 0.0f;
       ctrl->pitch_vel_cmd        = 0.0f;
-      ctrl->yaw_locked           = false;
-      ctrl->pitch_locked         = false;
+      ctrl->yaw_acc_filt         = 0.0f;
+      ctrl->pitch_acc_filt       = 0.0f;
+      ctrl->yaw_braking          = false;
+      ctrl->pitch_braking        = false;
+      ctrl->center_locked        = true;
+      ctrl->yaw_locked           = true;
+      ctrl->pitch_locked         = true;
+      ff_observer_reset(ctrl);
       yaw_burst_reset(ctrl);
     }
     ctrl->state       = AURORA_STATE_TRACK;
@@ -523,8 +632,13 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
   switch (ctrl->state)
   {
     case AURORA_STATE_IDLE:
-      ctrl->yaw_vel_cmd   = 0.0f;
-      ctrl->pitch_vel_cmd = 0.0f;
+      ctrl->yaw_vel_cmd    = 0.0f;
+      ctrl->pitch_vel_cmd  = 0.0f;
+      ctrl->yaw_acc_filt   = 0.0f;
+      ctrl->pitch_acc_filt = 0.0f;
+      ctrl->yaw_braking    = false;
+      ctrl->pitch_braking  = false;
+      ff_observer_reset(ctrl);
 #if (AURORA_YAW_IS_CONTINUOUS == 1)
       ctrl->yaw_cmd_deg          = AURORA_YAW_CENTER_DEG; /* 立即停转 */
       yaw_burst_reset(ctrl);
@@ -539,34 +653,126 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
     case AURORA_STATE_TRACK:
       if (target != NULL)
       {
-        filt_err_x = lpf_update(&ctrl->yaw_lpf, (float)target->err_x);
-        filt_err_y = lpf_update(&ctrl->pitch_lpf, (float)target->err_y);
+        float raw_ex = (float)target->err_x;
+        float raw_ey = (float)target->err_y;
+        filt_err_x = lpf_update_asym(&ctrl->yaw_lpf, raw_ex, AURORA_YAW_IN_LPF_FAST);
+        filt_err_y = lpf_update_asym(&ctrl->pitch_lpf, raw_ey, AURORA_PITCH_IN_LPF_FAST);
 
-        /* 中心圆形静默区判定：落在绿叉圆 (R = AURORA_CENTER_DEADZONE_R_PX) 以内双轴不动；
-         * 超出圆外时按径向连续扣除圆半径，保证跨过圆边界时速度零阶跃、丝滑启动 */
-        float radial_err    = sqrtf(filt_err_x * filt_err_x + filt_err_y * filt_err_y);
-        bool  inside_circle = (radial_err <= AURORA_CENTER_DEADZONE_R_PX);
+        /* 估计人脸真实世界角速度（云台当前角速度 + 画面误差变化率），用于运动前馈消除拖尾 */
+        float dir_vel_x = AURORA_YAW_DIR   * ctrl->yaw_vel_cmd;
+        float dir_vel_y = AURORA_PITCH_DIR * ctrl->pitch_vel_cmd;
+        if (!ctrl->has_prev_filt)
+        {
+          ctrl->prev_filt_err_x = filt_err_x;
+          ctrl->prev_filt_err_y = filt_err_y;
+          ctrl->has_prev_filt   = true;
+        }
+        else
+        {
+          float raw_vx = dir_vel_x + (filt_err_x - ctrl->prev_filt_err_x) / 10.5f;
+          float raw_vy = dir_vel_y + (filt_err_y - ctrl->prev_filt_err_y) / 10.5f;
+          ctrl->prev_filt_err_x   = filt_err_x;
+          ctrl->prev_filt_err_y   = filt_err_y;
+          ctrl->yaw_tgt_vel_est   = clampf(
+            AURORA_FF_LPF_ALPHA * raw_vx + (1.0f - AURORA_FF_LPF_ALPHA) * ctrl->yaw_tgt_vel_est,
+            -AURORA_FF_MAX_VEL, AURORA_FF_MAX_VEL);
+          ctrl->pitch_tgt_vel_est = clampf(
+            AURORA_FF_LPF_ALPHA * raw_vy + (1.0f - AURORA_FF_LPF_ALPHA) * ctrl->pitch_tgt_vel_est,
+            -AURORA_FF_MAX_VEL, AURORA_FF_MAX_VEL);
+        }
+
+        /* 中心迟滞归心双圆逻辑（+10% 舒适容差 + 瞬时锚定死刹）：
+         *  - 已锁稳时：滤波后误差超出外圆 (26.5 px) 才解锁启动舵机（抗单帧噪声）；
+         *  - 追焦中：原始误差或滤波误差任一进入正中心内圆 (12.0 px) 立刻死刹锁稳，零延迟！ */
+        float radial_err     = sqrtf(filt_err_x * filt_err_x + filt_err_y * filt_err_y);
+        float raw_radial_err = sqrtf(raw_ex * raw_ex + raw_ey * raw_ey);
+        if (ctrl->center_locked)
+        {
+          if (radial_err > AURORA_CENTER_UNLOCK_R_PX)
+          {
+            ctrl->center_locked = false;
+          }
+        }
+        else
+        {
+          if ((radial_err <= AURORA_CENTER_LOCK_R_PX) ||
+              (raw_radial_err <= AURORA_CENTER_LOCK_R_PX))
+          {
+            ctrl->center_locked = true;
+          }
+        }
+
+        bool  inside_circle = ctrl->center_locked;
         float eff_err_x     = 0.0f;
         float eff_err_y     = 0.0f;
-        if (!inside_circle && (radial_err > 1e-4f))
+        if (inside_circle)
         {
-          float radial_scale = (radial_err - AURORA_CENTER_DEADZONE_R_PX) / radial_err;
+          /* 进内圆当拍立即清零速度/前馈，并将指令角直接锚定到当前输出角，彻底消除 LPF 残余前冲！ */
+          ctrl->yaw_tgt_vel_est   = 0.0f;
+          ctrl->pitch_tgt_vel_est = 0.0f;
+          ctrl->yaw_vel_cmd       = 0.0f;
+          ctrl->pitch_vel_cmd     = 0.0f;
+          ctrl->yaw_acc_filt      = 0.0f;
+          ctrl->pitch_acc_filt    = 0.0f;
+          ctrl->yaw_braking       = true;
+          ctrl->pitch_braking     = true;
+#if (AURORA_YAW_IS_CONTINUOUS == 0)
+          ctrl->yaw_cmd_deg       = ctrl->yaw_out_deg;
+#endif
+          ctrl->pitch_cmd_deg     = ctrl->pitch_out_deg;
+        }
+        else if (radial_err > AURORA_CENTER_LOCK_R_PX)
+        {
+          /* 仅扣除 12 px 归心锁停半径，保证一直有力地把人脸精准拉回正中心 */
+          float radial_scale = (radial_err - AURORA_CENTER_LOCK_R_PX) / radial_err;
           eff_err_x          = filt_err_x * radial_scale;
           eff_err_y          = filt_err_y * radial_scale;
         }
 
-        float target_vel_y  = AURORA_PITCH_DIR * smooth_axis_target_vel(&ctrl->pitch_pid,
-                                                                        eff_err_y,
-                                                                        AURORA_PITCH_DIR * ctrl->pitch_vel_cmd,
-                                                                        AURORA_PITCH_LEAD_PX,
-                                                                        inside_circle,
-                                                                        &ctrl->pitch_locked,
-                                                                        dt_s);
-        ctrl->pitch_vel_cmd = scurve_vel_step(ctrl->pitch_vel_cmd, target_vel_y,
-                                              AURORA_PITCH_A_ACC, AURORA_PITCH_A_DEC,
-                                              AURORA_PITCH_MAX_ACC, AURORA_PITCH_MAX_DEC);
-        pid_out_y           = ctrl->pitch_vel_cmd;
-        ctrl->pitch_cmd_deg += pid_out_y;
+        /* 纵向独立到位死刹：即使横向还在追焦，只要上下误差已落入 ±10 px 内，上舵机立即原地刹死不点头 */
+        bool pitch_settled = inside_circle ||
+                             ((fabsf(raw_ey) <= AURORA_PITCH_AXIS_SNAP_PX) &&
+                              (fabsf(filt_err_y) <= AURORA_CENTER_LOCK_R_PX));
+        if (pitch_settled)
+        {
+          ctrl->pitch_tgt_vel_est = 0.0f;
+          ctrl->pitch_vel_cmd     = 0.0f;
+          ctrl->pitch_acc_filt    = 0.0f;
+          ctrl->pitch_braking     = true;
+          ctrl->pitch_locked      = true;
+          ctrl->pitch_cmd_deg     = ctrl->pitch_out_deg;
+          (void)pid_update(&ctrl->pitch_pid, 0.0f, dt_s);
+          pid_out_y = 0.0f;
+        }
+        else
+        {
+          float pitch_a_dec   = AURORA_PITCH_A_DEC;
+          float pitch_max_dec = AURORA_PITCH_MAX_DEC;
+          float target_vel_y  = AURORA_PITCH_DIR * smooth_axis_target_vel(
+                                                     &ctrl->pitch_pid,
+                                                     eff_err_y,
+                                                     dir_vel_y,
+                                                     AURORA_PITCH_LEAD_PX,
+                                                     AURORA_PITCH_FF_GAIN * ctrl->pitch_tgt_vel_est,
+                                                     false,
+                                                     &ctrl->pitch_locked,
+                                                     dt_s);
+          ctrl->pitch_vel_cmd = scurve_vel_step(ctrl->pitch_vel_cmd, target_vel_y,
+                                                AURORA_PITCH_A_ACC, pitch_a_dec,
+                                                AURORA_PITCH_MAX_ACC, pitch_max_dec,
+                                                &ctrl->pitch_acc_filt,
+                                                &ctrl->pitch_braking);
+          pid_out_y           = ctrl->pitch_vel_cmd;
+          if ((target_vel_y == 0.0f) && (fabsf(ctrl->pitch_vel_cmd) < 0.04f))
+          {
+            /* 预估刹停到位时消除残余 cmd-out 滞后，杜绝点头微冲 */
+            ctrl->pitch_cmd_deg = ctrl->pitch_out_deg;
+          }
+          else
+          {
+            ctrl->pitch_cmd_deg += pid_out_y;
+          }
+        }
 
 #if (AURORA_YAW_IS_CONTINUOUS == 1)
         /* 360° 连续旋转舵机：三级脉冲点动 + 刹车冷却 + 防卡死自升压 */
@@ -640,18 +846,27 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
         }
         ctrl->yaw_cmd_deg = pid_out_x;
 #else
-        float target_vel_x = AURORA_YAW_DIR * smooth_axis_target_vel(&ctrl->yaw_pid,
-                                                                     eff_err_x,
-                                                                     AURORA_YAW_DIR * ctrl->yaw_vel_cmd,
-                                                                     AURORA_YAW_LEAD_PX,
-                                                                     inside_circle,
-                                                                     &ctrl->yaw_locked,
-                                                                     dt_s);
+        float yaw_a_dec    = inside_circle ? AURORA_BRAKE_CIRCLE_A : AURORA_YAW_A_DEC;
+        float yaw_max_dec  = inside_circle ? AURORA_BRAKE_CIRCLE_D : AURORA_YAW_MAX_DEC;
+        float target_vel_x = AURORA_YAW_DIR * smooth_axis_target_vel(
+                                                &ctrl->yaw_pid,
+                                                eff_err_x,
+                                                dir_vel_x,
+                                                AURORA_YAW_LEAD_PX,
+                                                AURORA_YAW_FF_GAIN * ctrl->yaw_tgt_vel_est,
+                                                inside_circle,
+                                                &ctrl->yaw_locked,
+                                                dt_s);
         ctrl->yaw_vel_cmd  = scurve_vel_step(ctrl->yaw_vel_cmd, target_vel_x,
-                                             AURORA_YAW_A_ACC, AURORA_YAW_A_DEC,
-                                             AURORA_YAW_MAX_ACC, AURORA_YAW_MAX_DEC);
+                                             AURORA_YAW_A_ACC, yaw_a_dec,
+                                             AURORA_YAW_MAX_ACC, yaw_max_dec,
+                                             &ctrl->yaw_acc_filt,
+                                             &ctrl->yaw_braking);
         pid_out_x          = ctrl->yaw_vel_cmd;
-        ctrl->yaw_cmd_deg += pid_out_x;
+        if (!inside_circle)
+        {
+          ctrl->yaw_cmd_deg += pid_out_x;
+        }
 #endif
 
         ctrl->last_vel_yaw   = ctrl->yaw_vel_cmd;
@@ -683,6 +898,11 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
       ctrl->search_phase_s += dt_s;
       ctrl->yaw_vel_cmd     = 0.0f;
       ctrl->pitch_vel_cmd   = 0.0f;
+      ctrl->yaw_acc_filt    = 0.0f;
+      ctrl->pitch_acc_filt  = 0.0f;
+      ctrl->yaw_braking     = false;
+      ctrl->pitch_braking   = false;
+      ff_observer_reset(ctrl);
 #if (AURORA_YAW_IS_CONTINUOUS == 1)
       yaw_burst_reset(ctrl);
       /* 低速对称正弦往复，每个周期净转角为 0，防止连续单向转圈绞断舵机线 */
@@ -708,8 +928,20 @@ void Aurora_Control_Step(AuroraController_t *ctrl,
   ctrl->yaw_cmd_deg   = clampf(ctrl->yaw_cmd_deg, AURORA_YAW_MIN_DEG, AURORA_YAW_MAX_DEG);
   ctrl->pitch_cmd_deg = clampf(ctrl->pitch_cmd_deg, AURORA_PITCH_MIN_DEG, AURORA_PITCH_MAX_DEG);
 
-  float yaw_out_alpha   = clampf(ctrl->yaw_out_lpf_alpha, 0.05f, 1.0f);
-  float pitch_out_alpha = clampf(ctrl->pitch_out_lpf_alpha, 0.05f, 1.0f);
+  /* 输出滤波按工况动态切换：
+   *  - 归心锁停：0.96 直通一脚死刹（零滑行拖尾）
+   *  - 主动减速：0.88 快速跟刹（绝不因平滑滞后冲过头）
+   *  - 加速/跟拍：0.64 丝滑融合（把 30 Hz 手机视觉帧融成 100 Hz 无顿挫曲线） */
+  float yaw_out_alpha   = ctrl->yaw_locked
+                            ? AURORA_BRAKE_OUT_LPF
+                            : (ctrl->yaw_braking
+                                 ? AURORA_BRAKE_OUT_ACTIVE
+                                 : clampf(ctrl->yaw_out_lpf_alpha, 0.05f, 1.0f));
+  float pitch_out_alpha = ctrl->pitch_locked
+                            ? AURORA_BRAKE_OUT_LPF
+                            : (ctrl->pitch_braking
+                                 ? AURORA_BRAKE_OUT_ACTIVE
+                                 : clampf(ctrl->pitch_out_lpf_alpha, 0.05f, 1.0f));
 #if (AURORA_YAW_IS_CONTINUOUS == 1)
   /* 脉冲点动模式直通输出，确保脉宽精准、刹车拍瞬间回到 1500 µs 无拖尾 */
   ctrl->yaw_out_deg = ctrl->yaw_cmd_deg;

@@ -12,8 +12,8 @@
 <body>
   <header class="topbar">
     <div>
-      <h1>Project AURORA <span class="badge">v2.5 离线版</span></h1>
-      <p class="subtitle">全分辨率广角 · 远距智能 ROI 变焦关键点追踪</p>
+      <h1>Project AURORA <span class="badge">v2.6 离线版</span></h1>
+      <p class="subtitle">6 关键点防误检 · 远距 2.5× 变焦验真 · 归心强刹</p>
     </div>
     <span id="bleBadge" class="pill pill-sim">模拟模式</span>
   </header>
@@ -21,7 +21,7 @@
   <main class="container">
     <!-- 摄像头与叠加画布区域（按真实摄像头纵横比自动适配横/竖屏） -->
     <section id="videoStage" class="video-stage">
-      <video id="video" class="mirrored" playsinline muted></video>
+      <video id="video" class="mirrored" autoplay playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div id="stageHint" class="stage-hint">点击下方「启动摄像头」开始本地 AI 识别</div>
     </section>
@@ -47,6 +47,12 @@
             <option value="1920x1440">1920×1440（4:3 高清）</option>
             <option value="960x720">960×720（4:3 均衡）</option>
             <option value="640x480">640×480（极速省电）</option>
+          </select>
+        </label>
+        <label>AI 推理后端
+          <select id="selectDelegate">
+            <option value="CPU" selected>CPU (WASM SIMD 极速稳妥)</option>
+            <option value="GPU">GPU (WebGL 加速实验)</option>
           </select>
         </label>
         <label>Service UUID <input id="inputServiceUuid" type="text" value="0xFFE0" /></label>

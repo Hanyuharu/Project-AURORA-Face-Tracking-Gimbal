@@ -19,6 +19,7 @@ const btnSwitchCam = document.getElementById('btnSwitchCam');
 const btnBle = document.getElementById('btnBle');
 const chkMirror = document.getElementById('chkMirror');
 const selectRes = document.getElementById('selectRes');
+const selectDelegate = document.getElementById('selectDelegate');
 const inputServiceUuid = document.getElementById('inputServiceUuid');
 const inputCharUuid = document.getElementById('inputCharUuid');
 
@@ -61,6 +62,19 @@ let facingMode = 'user'; // 'user'=前置, 'environment'=后置
 let fpsFrameCount = 0;
 let fpsLastTs = performance.now();
 let currentFps = 0;
+
+// 跨标签页摄像头互斥通道：新标签页启动摄像头时，自动通知旧标签页立即释放硬件前摄
+const TAB_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const camLockChannel =
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('aurora-camera-lock') : null;
+if (camLockChannel) {
+  camLockChannel.onmessage = (ev) => {
+    if (ev.data?.type === 'acquire-camera' && ev.data.tabId !== TAB_ID && running) {
+      stopTracking();
+      setLog('摄像头已被新打开的 AURORA 标签页接管，当前页已自动释放');
+    }
+  };
+}
 
 // 本地 Python 虚拟云台桥接状态（离线 PWA 时自动静默关闭，零报错）
 let simBridgeEnabled = true;
@@ -169,7 +183,7 @@ function loop() {
       syncStageAspect(target.videoWidth, target.videoHeight);
     }
     if (target.valid) {
-      const modeTag = `${target.usedKeypoints ? '关键点' : '框'}${target.usedRoiZoom ? '·远距ROI' : ''}`;
+      const modeTag = `6点验真${target.usedRoiZoom ? '·远距ROI' : ''}`;
       valStatus.textContent = `${modeTag} (${(target.score * 100).toFixed(0)}%)`;
       valStatus.className = 'card-value ok';
     } else {
@@ -177,7 +191,7 @@ function loop() {
       valStatus.className = 'card-value warn';
     }
     const resStr = target.videoWidth ? `${target.videoWidth}×${target.videoHeight}` : '--';
-    valPerf.textContent = `${resStr} · ${currentFps}fps / ${target.inferMs.toFixed(1)}ms`;
+    valPerf.textContent = `${resStr} · ${currentFps}fps / ${target.inferMs.toFixed(1)}ms (${vision.delegate})`;
     valCoord.textContent = `CX: ${target.cx}, CY: ${target.cy}`;
     valErr.textContent = `errX: ${target.errX >= 0 ? '+' : ''}${target.errX}, errY: ${target.errY >= 0 ? '+' : ''}${target.errY}`;
     valHex.textContent = formatHex(frame);
@@ -190,10 +204,19 @@ function loop() {
 async function startTracking() {
   try {
     btnStart.disabled = true;
-    setLog('正在加载本地离线 MediaPipe 引擎...');
-    await vision.init();
-
-    setLog(`正在打开${facingMode === 'user' ? '前置' : '后置'}摄像头...`);
+    const wantDelegate = selectDelegate?.value || 'CPU';
+    setLog(`正在加载离线 AI 引擎 (${wantDelegate})...`);
+    const actualDelegate = await vision.init(wantDelegate);
+    if (selectDelegate && actualDelegate !== wantDelegate) {
+      selectDelegate.value = actualDelegate;
+      setLog(`${wantDelegate} 不兼容/超时，已自动回退 ${actualDelegate} 极速模式，正在打开摄像头...`);
+    } else {
+      setLog(`正在打开${facingMode === 'user' ? '前置' : '后置'}摄像头...`);
+    }
+    if (camLockChannel) {
+      camLockChannel.postMessage({ type: 'acquire-camera', tabId: TAB_ID });
+      await new Promise((r) => setTimeout(r, 120));
+    }
     const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
     syncStageAspect(camInfo.width, camInfo.height);
 
@@ -246,9 +269,17 @@ btnSwitchCam.addEventListener('click', async () => {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   // 切到后置摄像头时默认关闭镜像，切回前置默认开启
   chkMirror.checked = facingMode === 'user';
-  syncMirrorUI();
+  window.addEventListener('pagehide', () => {
+  if (running) stopTracking();
+});
+
+syncMirrorUI();
   try {
     setLog(`正在切换为${facingMode === 'user' ? '前置' : '后置'}摄像头...`);
+    if (camLockChannel) {
+      camLockChannel.postMessage({ type: 'acquire-camera', tabId: TAB_ID });
+      await new Promise((r) => setTimeout(r, 120));
+    }
     const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
     syncStageAspect(camInfo.width, camInfo.height);
     setLog(`已切换${facingMode === 'user' ? '前置' : '后置'}（${camInfo.width}×${camInfo.height}）`);
@@ -271,6 +302,39 @@ if (selectRes) {
   });
 }
 
+if (selectDelegate) {
+  selectDelegate.addEventListener('change', async () => {
+    const want = selectDelegate.value;
+    // 未启动摄像头时仅记录选择，避免提前并发初始化与点击「启动摄像头」撞车卡死
+    if (!running) {
+      setLog(`已选择 ${want} 后端，点击「启动摄像头」后生效`);
+      return;
+    }
+    const wasRunning = running;
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    selectDelegate.disabled = true;
+    try {
+      setLog(`正在切换 AI 后端至 ${want}...`);
+      const actual = await vision.init(want);
+      selectDelegate.value = actual;
+      setLog(
+        actual === want
+          ? `AI 推理后端已切换为 ${actual}（若 GPU 不出框切回 CPU 即可）`
+          : `${want} 初始化超时或不兼容，已自动切回 ${actual} 极速模式`
+      );
+    } catch (err) {
+      setLog(`后端切换失败: ${err.message}`);
+    } finally {
+      selectDelegate.disabled = false;
+      if (wasRunning && vision.detector) {
+        running = true;
+        loop();
+      }
+    }
+  });
+}
+
 // 仅在手机真实发生横/竖屏方向切换时重适配摄像头（避免地址栏伸缩触发误重启）
 let lastIsPortrait = window.innerHeight > window.innerWidth;
 let orientTimer = null;
@@ -282,7 +346,11 @@ window.addEventListener('resize', () => {
   clearTimeout(orientTimer);
   orientTimer = setTimeout(async () => {
     try {
-      const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
+      if (camLockChannel) {
+      camLockChannel.postMessage({ type: 'acquire-camera', tabId: TAB_ID });
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    const camInfo = await vision.startCamera(videoEl, facingMode, selectRes?.value || 'max');
       syncStageAspect(camInfo.width, camInfo.height);
     } catch {
       // 忽略偶发重连冲突
@@ -340,7 +408,7 @@ if (!ble.isSupported()) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       await navigator.serviceWorker.ready;
       if (!running) {
         setLog('✅ 离线缓存已全部就绪！现在可「添加到主屏幕」并安全拔线独立使用');
@@ -350,4 +418,8 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+window.addEventListener('pagehide', () => {
+  if (running) stopTracking();
+});
+
 syncMirrorUI();

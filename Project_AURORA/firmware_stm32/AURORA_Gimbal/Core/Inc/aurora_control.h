@@ -26,13 +26,17 @@ extern "C" {
 #define AURORA_YAW_IS_CONTINUOUS    0
 #endif
 
-/* 中心静默圆形死区半径（640×480 虚拟像素，与手机画面中心绿色圆圈/绿叉完全同步）：
- * 当 sqrt(err_x^2 + err_y^2) <= 此半径时，双轴舵机完全静止不移动；超出圆外才丝滑追踪。
+/* 中心静默迟滞双圆半径（640×480 虚拟像素，与手机画面绿叉圆圈同步，+10% 舒适容差）：
+ * - 已锁稳时：只有人脸偏离超出外圆 UNLOCK_R (26.5 px) 才解锁启动舵机；
+ * - 追焦过程中：一直精准追回内圆 LOCK_R (12.0 px，贴近正中心) 立即零滑行死刹并重新锁稳，
+ *   保证每次追焦都回到正中，且下次启动必须再次超出绿叉圆范围。
  */
-#define AURORA_CENTER_DEADZONE_R_PX (22.0f)
+#define AURORA_CENTER_UNLOCK_R_PX   (26.5f)
+#define AURORA_CENTER_LOCK_R_PX     (12.0f)
+#define AURORA_CENTER_DEADZONE_R_PX AURORA_CENTER_UNLOCK_R_PX
 
-/* 追脸整体速度倍率（方便按个人手感一键微调：0.95f=微收 5% 敏捷丝滑档，想更快可加回 1.0f~1.15f） */
-#define AURORA_TRACK_SPEED_SCALE    (0.95f)
+/* 追脸整体速度倍率（1.0f=极速丝滑快刹档，想更快可试 1.15f，想更柔可降到 0.85f） */
+#define AURORA_TRACK_SPEED_SCALE    (1.0f)
 
 /* 双轴闭环方向极性开关（+1.0f 或 -1.0f）：
  * 若实测某轴朝远离人脸的反方向跑，将对应宏改为 (-1.0f) 即可翻转。
@@ -199,6 +203,16 @@ typedef struct
   float            pitch_out_deg;  /*!< 经输出平滑后的实际俯仰角 */
   float            yaw_vel_cmd;        /*!< S 曲线速度规划器当前偏航速度 (deg/tick) */
   float            pitch_vel_cmd;      /*!< S 曲线速度规划器当前俯仰速度 (deg/tick) */
+  float            yaw_acc_filt;       /*!< 三阶加加速度限幅（加速段平滑滤波，刹车段直通） */
+  float            pitch_acc_filt;     /*!< 三阶加加速度限幅（加速段平滑滤波，刹车段直通） */
+  bool             yaw_braking;        /*!< Yaw 当前是否处于强刹状态（用于切换直通输出） */
+  bool             pitch_braking;      /*!< Pitch 当前是否处于强刹状态（用于切换直通输出） */
+  float            yaw_tgt_vel_est;    /*!< 观测到的人脸世界角速度前馈估计 (deg/tick) */
+  float            pitch_tgt_vel_est;  /*!< 观测到的人脸世界角速度前馈估计 (deg/tick) */
+  float            prev_filt_err_x;    /*!< 上一拍滤波后像素误差 X（用于速度观测） */
+  float            prev_filt_err_y;    /*!< 上一拍滤波后像素误差 Y（用于速度观测） */
+  bool             has_prev_filt;      /*!< 速度观测初始化标志 */
+  bool             center_locked;      /*!< 中心迟滞锁稳标志（进 10 px 锁停，出 24 px 解锁） */
   bool             yaw_locked;         /*!< 死区静默标志 */
   bool             pitch_locked;       /*!< 死区静默标志 */
   float            yaw_out_lpf_alpha;  /*!< Yaw 输出平滑系数 (0, 1] */
