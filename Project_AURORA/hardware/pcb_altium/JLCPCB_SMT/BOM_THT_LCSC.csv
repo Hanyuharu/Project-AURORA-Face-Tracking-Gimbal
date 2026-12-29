@@ -1,0 +1,5 @@
+Designator,Qty_Order,Component,Footprint,LCSC Part # / Search,Notes
+J_DC,1,DC-005 5.5x2.1mm Right-Angle Barrel Jack,DC-005_THT,C431533 (alt C720557),12V 适配器圆口直插，口朝左板边（如只焊粗线可不装）
+C1,1,1000uF/16V Radial Electrolytic (D10x16mm P5.0),CAP_ELEC_D10_P5_THT,MPN: 16ZLJ1000M10X16,立创搜 1000uF 16V 10x16；舵机储能强烈建议必焊
+"J2,J3,J6",1 strip,2.54mm 1x40P Straight Male Header,HDR-1x3,C2337,给舵机插头(J2/J3)和USB-TTL(J6)留排针（手头有排针则不用买）
+"U1_L,U1_R,U4,J4,J1,U2",Bare PTH,Direct-Solder Bare Plated Through-Holes (NO female sockets),Bare PTH,0 extra parts needed,不买塑料排母/绿端子！直接把现有 STM32(19P)/INA219(6P)/BLE(6P)/XL4015/12V粗线插进穿孔背面焊死

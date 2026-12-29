@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------------------------------------------------------------------
-NCDrill File Report For: AURORA_Carrier.PcbDoc   12/27/2026  1:09:02 AM
+NCDrill File Report For: AURORA_Carrier.PcbDoc   12/30/2026  1:14:46 AM
 ----------------------------------------------------------------------------------------------------------------------------------
 
 Layer Pair : Top Layer to Bottom Layer
@@ -8,11 +8,13 @@ ASCII Non-Plated RoundHoles File : AURORA_Carrier-NonPlated.TXT
 
 Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
 ----------------------------------------------------------------------------------------------------------------------------------
-T1      0.4mm (16mil)                                             Round             34        PTH        470.46mm (18.52inch)
-T2      1mm (39mil)                                               Round             61        PTH        288.77mm (11.37inch)
-T3      1.6mm (63mil)                                             Round             6         PTH        148.78mm (5.86inch)
-T4      3.2mm (126mil)                                            Round             4         NPTH       303.83mm (11.96inch)
+T1      0.4mm (16mil)                                             Round             44        PTH        524.36mm (20.64inch)
+T2      1mm (39mil)                                               Round             11        PTH        105.01mm (4.13inch)
+T3      1.05mm (41mil)                                            Round             50        PTH        222.94mm (8.78inch)
+T4      1.6mm (63mil)                                             Round             6         PTH        139.25mm (5.48inch)
+T5      2.2mm (87mil)                                             Round             3         PTH        11.58mm (0.46inch)
+T6      3.2mm (126mil)                                            Round             4         NPTH       303.83mm (11.96inch)
 ----------------------------------------------------------------------------------------------------------------------------------
-Totals                                                                              105
+Totals                                                                              118
 
 Total Processing Time (hh:mm:ss) : 00:00:00

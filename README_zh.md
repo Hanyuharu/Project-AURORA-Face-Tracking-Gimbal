@@ -4,7 +4,7 @@
 
 **全栈嵌入式视觉与实时舵机追踪云台** *（Android 手机本地 MediaPipe AI + BLE 无线透传 + STM32F4 FreeRTOS + Altium 自研双电源载板 + Python 遥测数据分析）*
 
-> **项目当前状态**：🚀 持续开发中 — **Milestone 1–6 及 12-28 实机深度精调已全部完成**：机械总装实机落地；**STM32 固件升级至 `100 Hz` + `21 MHz` 亚微秒 PWM（`0.0476 µs`）+ 三阶加加速度丝滑提速 + 速度前馈 + 防反冲 Smith 预估 + 1 拍零滑行死刹 + 纵向独立到位秒锁（`±10 px`）+ 迟滞双圆归心（`26.5 px / 12.0 px`）**；**手机离线 PWA 升级至 v2.6（`sw.js` `v15`，6 关键点面部拓扑防误检 + 远距 `2.5×` 无损变焦验真 + 跨标签页前摄自动释放 + 小米 15 Pro 全分辨率 `60 fps / 6.8~20 ms` 实测）**，已附双视角无线实机跟拍演示视频；同时 Altium v2.3 双电源载板与嘉立创经济型 SMT 下单包 100% 校验通过。下一步：收到打样载板手焊 10 处排母/排针与 `1000 µF` 电容装机 → 阶段 4 量化遥测 A/B 分析报告。
+> **项目当前状态**：✅ 硬件与核心实时控制阶段收官（**Milestone 1–7 已全部归档**）— **重心转向数据分析**：机械总装实机落地；**STM32 固件升级至 `100 Hz` + `21 MHz` 亚微秒 PWM（`0.0476 µs`）+ 三阶加加速度丝滑提速 + 速度前馈 + 防反冲 Smith 预估 + 1 拍零滑行死刹 + 纵向独立到位秒锁（`±10 px`）+ 迟滞双圆归心（`26.5 px / 12.0 px`）**；**手机离线 PWA 升级至 v2.6（`sw.js` `v15`，6 关键点面部拓扑防误检 + 远距 `2.5×` 无损变焦验真 + 跨标签页前摄自动释放 + 小米 15 Pro 全分辨率 `60 fps / 6.8~20 ms` 实测）**，已附双视角无线实机跟拍演示视频；**Milestone 7 已完成最终版 Altium v3.0 双电源载板设计与全套制造级验证**（板载 `12V→5V` `TPS563201` 降压 + `SS54` 防倒灌、SWD 朝外、裸焊盘直插穿孔、3D STEP/GLB 预览、AD26 原生 DRC 0 电气违例、嘉立创自动审核通过）。**经综合成本与收益评估，本项目不进行 PCB 实物打板**，仅保留完整 v3.0 PCB 工程用于**参考、后续修正与仿真**，后续重心正式转向**数据分析**。
 
 ![二自由度云台与阻尼伸缩手机抓架总装图](Project_AURORA/docs/gimbal_phone_holder_assembly.png)
 
@@ -70,12 +70,19 @@
 
 ---
 
-## 6. Altium 自研双电源载板与 SI/PI 工程成果（Milestone 5 已完成）
+## 6. Altium 自研双电源载板 v3.0 与 SI/PI 工程（Milestone 7 — 仅作参考、修正与仿真归档）
 
 ![2026-12-26 Altium Designer 26 双层双电源载板全自动布局布线与双面 GND 铺铜成品](Project_AURORA/docs/aurora_pcb_2layer_layout_2026-12-26.png)
 
-* **v2.3 实板校准 + 嘉立创经济型 SMT 一条龙方案（`Principle_Graph.SchDoc`、`JLCPCB_SMT/`）**：对照带直尺实拍照片像素标定，由 v2.2 精简重构为 **28 个电气器件（10 处直插手焊 + 18 颗顶层嘉立创基础库贴片，0 换料费）+ 4 颗四角 `Ø3.20 mm` M3 非金属化安装孔 / 103 引脚 / 20 网络**；精准修正 `STM32` 为实板 **`19 针 × 2`、`17.78 mm` 排距（Micro-USB 朝顶边、尾部留 `≥12 mm` 水平 SWD 插线净空、Micro-USB 供逻辑轨）**、`XL4015` 为 **`49.5 × 20.4 mm`** 大焊盘、`J1` 为 `5.08 mm` 2P 通用大孔、新增 `C12/C13` `22µF/25V` 贴片保底储能并保留 `C1 1000µF` 预留孔；配套直接可上传嘉立创的 `JLCPCB_SMT/{BOM.csv, CPL.csv, README_JLCPCB_SMT.md}`。
-* **AD26 一键封装库、全自动布局布线与全量自动化校验（`Create_AURORA_Footprints.pas`、`AutoLayoutRoute_AURORA.pas`、`verify_aurora_pcb.py`）**：一键生成 **18 个封装**（新增 `HDR-1x19_2.54mm_THT`、`TERM_1x2_5.08mm_THT`、`1206` 并更新 `MOD_XL4015_4P_THT`）；构建 **`100.0 × 90.0 mm`** 2 层板（动力/逻辑域隔离 **`5.47 mm`**、`2.50 mm` 粗铜干线 + 3 颗并联 `6V_SERVO` 换层过孔 + 23 颗 GND 缝合过孔 + 双面 `GND` 覆铜 + 四角 M3 八边形 Keep-Out 隔离环 + 全部 28 个位号丝印零压线），通过无依赖 Python 自动化校验套件（`verify_aurora_pcb.py` 与 `--self-test`）5/5 全量 PASS。
+> **工程决策：为什么不打 PCB 实物板（打板非必要性说明）**
+> - **现有实机台架已完整闭环**：实体 2-DOF 云台 + 360° 阻尼抓架 + `STM32F401CCU6` + `XL4015` 6V 独立供电 + `DX-BT24` BLE + 小米 15 Pro v2.6 全离线 PWA 已经在面包板/台架上稳定跑通 `100 Hz` 无线追踪闭环，核心控制与系统目标均已完成验证。
+> - **单次小批量打板性价比低**：对于单台个人 DIY 原型而言，定制打板加上元器件起购整包或 SMT 贴片费需要额外支出约 `¥75 ~ ¥140+`，并不会带来新的算法能力提升或实质性学习收益（若仅需简单整理接线，普通 `¥2` 洞洞板配合现成模块即可满足）。
+> - **PCB 工程归档定位**：因此本项目**决定不进行 PCB 实物打样与焊接**，仅将已通过全项验证的 v3.0 完整工程（`PCB_Project/` 与 `JLCPCB_SMT/`）保留在仓库中，**仅供后续参考、二次修正与 2D/3D/SI-PI 仿真使用**。
+
+* **v3.0 最终参考版硬件设计（`Principle_Graph.SchDoc`、`AURORA_Carrier.PcbDoc`、`JLCPCB_SMT/`）**：由 v2.3（`28` 器件 / `20` 网络）全面升级为 **45 个电气器件（34 颗顶层贴片 + 11 处直插/裸穿孔）+ 4 颗四角 `Ø3.20 mm` M3 非金属化安装孔 / 26 条网络**（`100.0 × 90.0 mm` 2 层 FR-4）：
+  * **板载 `12V → 5.0V` 同步降压 + 防倒灌**：新增 TI `TPS563201DDCR`（`C116592`）+ 顺络 `10µH/3.2A` 屏蔽电感（`C408412`）+ `D2 (SS54)` 肖特基防倒灌，单路 12V 即可脱机全板供电并防止插 USB/ST-Link 调试时倒灌主机。
+  * **双 12V 输入、SWD 朝外与裸焊盘直插**：左侧新增 `DC-005`（5.5×2.1 mm）并联 `J1` 裸焊盘；`STM32`（`19P × 2`、`17.78 mm` 排距）旋转 180° 使尾部 4 针水平 **SWD 朝顶边外伸（`+Y`）**；取消 `STM32`、`INA219`、`DX-BT24`、`J1` 塑料排母/端子，改为 **`Ø1.05 mm / Ø1.60 mm` 裸金属化穿孔** 供现有模块直焊。
+* **AD26 内嵌 3D STEP 封装库、自动布线与制造级验收（`Create_AURORA_Footprints.pas`、`AutoLayoutRoute_AURORA.pas`、`3D_Models/`）**：为封装库直接内嵌 **10 个 ISO-10303-21 AP214 `.step` 3D 模型** 并生成独立 2D（`AURORA_v3.0_2D_Preview.kicad_pcb`）与 3D（`AURORA_v3.0_3D_Assembly.glb`）可视化文件；改用原生 `1.50 mm` 间距规则（`IsPad And (Name = 'M3')`）替代 Keep-Out 八边形，输出干净 4 线段 `GKO` 外框；通过 **Altium Designer 26 原生 DRC（0 短路、0 未布线、0 间距/线宽/钻孔违例）** 及 **嘉立创自动工艺审核 PASS**（`AURORA_v3.0_Gerber.zip`）。
 
 ---
 
@@ -112,10 +119,10 @@ phoneholder_project/
     │   ├── bill_of_materials.md           # 机械与 3D 打印件 BOM
     │   ├── electronic_bom.md              # 电子模块、PCB 元器件、线材与工具 BOM
     │   ├── hardware_wiring.md             # 面包板与载板接线参考
-    │   └── pcb_altium/                    # Milestone 5：Altium Designer 26 v2.3 双层载板工程、SI/PI 报告、脚本与嘉立创 SMT
+    │   └── pcb_altium/                    # Milestone 5 & 7：Altium Designer 26 v3.0 载板参考/仿真归档（不打实物板）
     │       ├── PCB_Project/               # PCB_Project.PrjPcb、Principle_Graph.SchDoc、AURORA.PcbLib、AURORA_Carrier.PcbDoc
-    │       │                              # AURORA_SI_PI_Analysis_Report.md、AD26 .pas/.PrjScr 脚本与 DRC 报告
-    │       ├── JLCPCB_SMT/                # 嘉立创基础库经济型 SMT 下单包：BOM.csv、CPL.csv 与操作指引
+    │       │                              # 3D_Models/*.step、AURORA_SI_PI_Analysis_Report.md、AD26 脚本与 DRC 报告
+    │       ├── JLCPCB_SMT/                # 归档的 v3.0 Gerber.zip、2D/3D 预览(.kicad_pcb/.glb)、BOM/CPL 与参考采购清单
     │       └── tests/verify_aurora_pcb.py # 自动化几何、网表、丝印、M3 与嘉立创 SMT 一致性校验脚本
     └── docs/                              # 架构文档、通信协议、开发日志、实验报告与实机演示素材
         ├── architecture.md                # 双电源域、STM32 引脚分配表与 FreeRTOS 任务设计
@@ -139,4 +146,5 @@ phoneholder_project/
 - [x] **阶段 2 — 面包板硬件与双舵机实机闭环（已完成核心联调）**：完成核心板排针焊接、`XL4015` `6.0V` 稳压实测、`DX-BT24` BLE `115200 bps` 手机无线 AI 追踪、双 20kg 舵机（`270°` Yaw / 垂直零度 `±45°` Pitch）实机驱动与连续软死区/输出平滑优化；后续装上 3D 打印抓架后微调实载 PID。
 - [x] **Milestone 5 — Altium 自研双层双电源载板 v2.3（`milestone-5`）**：完成实板精校原理图（`28` 器件 + `4` M3 孔 / `103` 引脚 / `20` 网络，`19` 针 `17.78 mm` STM32、`49.5 × 20.4 mm` XL4015、`5.08 mm` `12V` 输入）、`18` 封装脚本、全自动布局布线（含丝印零压线与 M3 隔离环）、**嘉立创基础库经济型 SMT `BOM.csv` / `CPL.csv`** 及 100% PASS 自动化校验。
 - [x] **Milestone 6 — 实体总装、`100 Hz` 亚微秒死刹控制与 v2.6 6 点防误检视觉（`milestone-6` + 12-28 精调）**：完成 360° 阻尼背板手机支架与云台实体总装；实测标定双轴行程（`270°` Yaw / `±90°` Pitch）并定位杜邦线压降与供电打嗝根因；STM32 升级至 **`100 Hz` + `21 MHz` 亚微秒 PWM（`0.0476 µs`）+ 三阶加加速度平滑提速 + 速度前馈 + 防反冲 Smith 预估 + 1 拍零滑行死刹 + 纵向独立秒锁（`±10 px`）+ 迟滞双圆归心（`26.5 / 12.0 px`）+ `45°` 巡航与 `2.5 s` 惯性预测**；手机 PWA 升级至 **v2.6（`sw.js` `v15`：6 关键点面部拓扑防误检 + 远距 `2.5×` 变焦验真 + `60 fps / 6.8~20 ms` 全分辨率跟拍 + 跨标签页自动释放前摄）**，并归档实拍接线照与双视角同步无线跟拍演示视频。
-- [ ] **阶段 4 — 载板装机、量化数据分析与作品集收尾**：手焊 v2.3 载板 10 处排母/排针与 `1000 µF` 电容，录制多组工况 50 Hz 遥测 CSV，用 Python 生成 RMSE/超调量/延迟/功耗对比报告写入 [`test_results.md`](Project_AURORA/docs/test_results.md)，拍摄无线跟拍演示视频。
+- [x] **Milestone 7 — Altium 最终版载板 v3.0 参考与仿真归档（`milestone-7`）**：完成 v3.0 全面重构（`45` 器件 / `26` 网络、板载 `12V→5V` `TPS563201DDCR` + `D2` 防倒灌、双 12V 输入、SWD 朝外、裸焊盘直插穿孔、10 个内嵌 AP214 `.step` 3D 实体、干净 4 线段 `GKO` 外框、独立 2D `.kicad_pcb` 与 3D `.glb` 预览），通过 **AD26 原生 DRC 0 电气/布线/间距违例** 与 **嘉立创自动工艺审核**；经成本与必要性评估不打实物板，仅保留完整工程用于参考、后续修正与仿真。
+- [ ] **后续阶段 — 转向数据分析**：硬件原型与控制闭环已在现有台架完成全部验证（无需额外打板投入），项目硬件阶段到此收官，后续重心转向数据分析。
