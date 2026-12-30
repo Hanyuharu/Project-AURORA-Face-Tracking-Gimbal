@@ -115,9 +115,11 @@ extern "C" {
   #define AURORA_YAW_CENTER_PULSE_US AURORA_SERVO_CENTER_US
 #endif
 
-/* Pitch 上舵机：以垂直朝上为 0° (1500 µs)，运动范围 [-90°, +90°] */
-#define AURORA_PITCH_MIN_DEG        (-90.0f)
-#define AURORA_PITCH_MAX_DEG        (90.0f)
+/* Pitch 上舵机：以垂直朝上为 0° (1500 µs)
+ * 实测 INA219 数据显示 ~81.5° 处顶到机械限位导致堵转电流激增 (92 -> 418 -> 729 -> 1380 mA 触发掉电)；
+ * 因此将软限位精准设为 [-72°, +78°]（总行程 150°），榨干全部安全行程且绝不顶死堵转。 */
+#define AURORA_PITCH_MIN_DEG        (-72.0f)
+#define AURORA_PITCH_MAX_DEG        (78.0f)
 #define AURORA_PITCH_CENTER_DEG     (0.0f)
 
 /* 巡航模式 (STATE_SEARCH) 俯仰目标角（度）：默认 45° 平视/仰视找人（若实测朝反方向低头，改为 -45.0f 即可） */
@@ -248,6 +250,13 @@ typedef struct
  * @brief 使用默认仿真验证参数初始化控制器（回中 90°, 状态 IDLE）
  */
 void Aurora_Control_Init(AuroraController_t *ctrl);
+
+/**
+ * @brief 设定控制器初始起始角（用于热复位从备份寄存器恢复复位前位置，避免 0 ms 大阶跃抽大电流）
+ */
+void Aurora_Control_SetInitialAngles(AuroraController_t *ctrl,
+                                     float yaw_deg,
+                                     float pitch_deg);
 
 /**
  * @brief 人工按键复位：从 STATE_PROTECT 解除保护并回到 IDLE

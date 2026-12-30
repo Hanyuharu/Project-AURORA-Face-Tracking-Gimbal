@@ -63,9 +63,10 @@ function withTimeout(promise, ms, label) {
  * @param {{x:number,y:number,w:number,h:number}} normBox - 全画幅归一化人脸框
  * @param {number} vw - 视频真实宽
  * @param {number} vh - 视频真实高
+ * @param {boolean} relaxed - true = 已锁态宽守模式（支持 ±75° 大歪头与半侧脸，不误杀真人）
  * @returns {{ valid: boolean, normCx: number, normCy: number, geometryScore: number }}
  */
-export function validateFaceAnatomy(pts, normBox, vw, vh) {
+export function validateFaceAnatomy(pts, normBox, vw, vh, relaxed = false) {
   const fallback = {
     valid: false,
     normCx: normBox.x + normBox.w * 0.5,
@@ -88,9 +89,10 @@ export function validateFaceAnatomy(pts, normBox, vw, vh) {
   const bw = Math.max(1, normBox.w * vw);
   const bh = Math.max(1, normBox.h * vh);
 
-  // 1. 关键点边界核验：双眼、鼻尖、嘴巴必须落在人脸框内（留 15% 容差）
-  const marginX = bw * 0.15;
-  const marginY = bh * 0.15;
+  // 1. 关键点边界核验：双眼、鼻尖、嘴巴必须落在人脸框内（已锁宽守态留 25% 容差）
+  const marginFrac = relaxed ? 0.25 : 0.15;
+  const marginX = bw * marginFrac;
+  const marginY = bh * marginFrac;
   for (const p of [rEye, lEye, nose, mouth]) {
     if (
       p.x < bx - marginX ||
@@ -102,7 +104,7 @@ export function validateFaceAnatomy(pts, normBox, vw, vh) {
     }
   }
 
-  // 2. 两眼间距与头部倾角校验（支持最大 ±45° 歪头）
+  // 2. 两眼间距与头部倾角校验（新寻人严检 ±45°；已锁态宽守支持 ±75° 大歪头！）
   const eyeLeft = rEye.x <= lEye.x ? rEye : lEye;
   const eyeRight = rEye.x <= lEye.x ? lEye : rEye;
   const edx = eyeRight.x - eyeLeft.x;
@@ -110,10 +112,13 @@ export function validateFaceAnatomy(pts, normBox, vw, vh) {
   const eyeDist = Math.hypot(edx, edy);
 
   const eyeRatio = eyeDist / bw;
-  if (eyeRatio < 0.18 || eyeRatio > 0.72) return fallback;
+  if (relaxed ? (eyeRatio < 0.08 || eyeRatio > 0.85) : (eyeRatio < 0.18 || eyeRatio > 0.72)) {
+    return fallback;
+  }
 
+  const maxRollDeg = relaxed ? 75 : 48;
   const rollRad = Math.atan2(edy, Math.max(1e-3, edx));
-  if (Math.abs(rollRad) > (45 * Math.PI) / 180) return fallback;
+  if (Math.abs(rollRad) > (maxRollDeg * Math.PI) / 180) return fallback;
 
   // 构造随头部旋转的局部正交基：u 指向右眼→左眼（水平），v 指向脸下方（垂直）
   const ux = edx / eyeDist;
@@ -124,31 +129,39 @@ export function validateFaceAnatomy(pts, normBox, vw, vh) {
   const eyeMidX = (rEye.x + lEye.x) * 0.5;
   const eyeMidY = (rEye.y + lEye.y) * 0.5;
 
-  // 3. 三庭五眼纵向拓扑顺序校验：双眼 -> 鼻尖 -> 嘴巴 必须严格自上而下排列
+  // 3. 三庭五眼纵向拓扑顺序校验：双眼 -> 鼻尖 -> 嘴巴 自上而下排列
   const noseDown = (nose.x - eyeMidX) * vx + (nose.y - eyeMidY) * vy;
   const mouthDown = (mouth.x - eyeMidX) * vx + (mouth.y - eyeMidY) * vy;
   const noseSide = (nose.x - eyeMidX) * ux + (nose.y - eyeMidY) * uy;
   const mouthSide = (mouth.x - eyeMidX) * ux + (mouth.y - eyeMidY) * uy;
 
   const mouthSpanRatio = mouthDown / bh;
-  if (mouthSpanRatio < 0.18 || mouthSpanRatio > 0.72) return fallback;
+  if (relaxed ? (mouthSpanRatio < 0.10 || mouthSpanRatio > 0.85) : (mouthSpanRatio < 0.18 || mouthSpanRatio > 0.72)) {
+    return fallback;
+  }
   if (noseDown <= 0 || mouthDown <= noseDown) return fallback;
 
-  const noseFrac = noseDown / mouthDown; // 正常人脸鼻尖位于眼-嘴连线的 30%~75% 处
-  if (noseFrac < 0.18 || noseFrac > 0.86) return fallback;
-
-  // 4. 水平中轴对称校验（鼻尖与嘴巴不能偏离两眼中垂线太离谱，同时允许 40° 侧脸）
-  if (Math.abs(noseSide) > bw * 0.48 || Math.abs(mouthSide) > bw * 0.48) {
-    return fallback;
-  }
-  if (Math.abs(mouthSide - noseSide) > bw * 0.34) {
+  const noseFrac = noseDown / mouthDown;
+  if (relaxed ? (noseFrac < 0.08 || noseFrac > 0.94) : (noseFrac < 0.18 || noseFrac > 0.86)) {
     return fallback;
   }
 
-  // 5. 双耳跨度校验（允许半侧脸单耳贴近脸颊，但双耳不能塌成一点或飞出框外太远）
-  const earDist = Math.hypot(lEar.x - rEar.x, lEar.y - rEar.y);
-  if (earDist / bw < 0.32 || earDist / bw > 1.65) {
+  // 4. 水平中轴对称校验（已锁宽守态支持大侧脸；新寻人仍严防误检）
+  const nearEdge = normBox.x < 0.08 || normBox.x + normBox.w > 0.92;
+  const maxAxisSide = relaxed ? 0.68 : (nearEdge ? 0.56 : 0.48);
+  if (Math.abs(noseSide) > bw * maxAxisSide || Math.abs(mouthSide) > bw * maxAxisSide) {
     return fallback;
+  }
+  if (Math.abs(mouthSide - noseSide) > bw * (relaxed ? 0.50 : (nearEdge ? 0.40 : 0.34))) {
+    return fallback;
+  }
+
+  // 5. 双耳跨度校验（已锁态宽守不因侧脸遮住单耳而硬杀）
+  if (!relaxed) {
+    const earDist = Math.hypot(lEar.x - rEar.x, lEar.y - rEar.y);
+    if (earDist / bw < 0.32 || earDist / bw > 1.65) {
+      return fallback;
+    }
   }
 
   // 计算几何契合度加分（越标准的人脸分越高）
@@ -189,7 +202,8 @@ export class VisionEngine {
     this.searchZoomToggle = false; // 无人脸时奇偶帧交替全画幅/1.8×中心搜索，保证每帧单次推理不翻倍耗时
 
     // 目标连续性与多帧确认状态
-    this.lastLock = null;       // { normCx, normCy, normW, normH, areaRatio, missedFrames }
+    this.lastLock = null;       // { normCx, normCy, normW, normH, areaRatio, missedFrames, lastTarget }
+    this.recentLock = null;     // { normCx, normCy, lostAtMs } 600ms 短时记忆：高速闪断 1 帧秒重锁
     this.pendingTrack = null;   // { normCx, normCy, hits }
     this.smoothNormCx = 0.5;
     this.smoothNormCy = 0.5;
@@ -199,6 +213,7 @@ export class VisionEngine {
 
   resetTrackerState() {
     this.lastLock = null;
+    this.recentLock = null;
     this.pendingTrack = null;
     this.smoothInit = false;
     this.centerLocked = true;
@@ -247,7 +262,7 @@ export class VisionEngine {
                 delegate,
               },
               runningMode: 'VIDEO',
-              minDetectionConfidence: 0.42,
+              minDetectionConfidence: 0.28,
               minSuppressionThreshold: 0.3,
             }),
             timeoutMs,
@@ -481,8 +496,9 @@ export class VisionEngine {
 
   /**
    * 在指定 ROI 区域跑一次 MediaPipe 推理，执行 6 关键点面部拓扑校验与按需肤色软评分
+   * @param {{ normCx: number, normCy: number } | null} holdRef - 已锁/短时记忆参考位置（严进宽守）
    */
-  _runDetectPass(videoEl, vw, vh, roi, minRawScore, checkSkin = true) {
+  _runDetectPass(videoEl, vw, vh, roi, minRawScore, checkSkin = true, holdRef = null) {
     const { source, iw, ih } = this._prepareInferSource(videoEl, vw, vh, roi);
     const now = performance.now();
     const ts = Math.max(now, this.lastInferTs + 1);
@@ -509,48 +525,70 @@ export class VisionEngine {
         h: clamp(lh * roi.h, 0, 1),
       };
 
+      const boxCx = normBox.x + normBox.w * 0.5;
+      const boxCy = normBox.y + normBox.h * 0.45;
+      const nearHoldRef =
+        Boolean(holdRef) &&
+        Math.hypot(boxCx - holdRef.normCx, boxCy - holdRef.normCy) <= 0.30;
+
       const fullPxW = normBox.w * vw;
       const fullPxH = normBox.h * vh;
       const ratio = fullPxW / Math.max(1, fullPxH);
+      const minRatio = nearHoldRef ? 0.48 : 0.60;
+      const maxRatio = nearHoldRef ? 1.85 : 1.55;
       if (
         fullPxW / shortSide < 0.020 ||
         fullPxH / shortSide < 0.020 ||
-        ratio < 0.60 ||
-        ratio > 1.55
+        ratio < minRatio ||
+        ratio > maxRatio
       ) {
         continue;
       }
 
       const kps = d.keypoints;
-      if (!Array.isArray(kps) || kps.length < 6) continue;
       const fullPts = [];
-      let ptsOk = true;
-      for (let i = 0; i < 6; i++) {
-        const kp = kps[i];
-        if (!kp || typeof kp.x !== 'number' || typeof kp.y !== 'number') {
-          ptsOk = false;
-          break;
+      let ptsOk = Array.isArray(kps) && kps.length >= 6;
+      if (ptsOk) {
+        for (let i = 0; i < 6; i++) {
+          const kp = kps[i];
+          if (!kp || typeof kp.x !== 'number' || typeof kp.y !== 'number') {
+            ptsOk = false;
+            break;
+          }
+          const kx = kp.x > 1.5 ? kp.x / iw : kp.x;
+          const ky = kp.y > 1.5 ? kp.y / ih : kp.y;
+          if (!Number.isFinite(kx) || !Number.isFinite(ky)) {
+            ptsOk = false;
+            break;
+          }
+          fullPts.push({
+            x: clamp(roi.x + kx * roi.w, 0, 1),
+            y: clamp(roi.y + ky * roi.h, 0, 1),
+          });
         }
-        const kx = kp.x > 1.5 ? kp.x / iw : kp.x;
-        const ky = kp.y > 1.5 ? kp.y / ih : kp.y;
-        if (!Number.isFinite(kx) || !Number.isFinite(ky)) {
-          ptsOk = false;
-          break;
-        }
-        fullPts.push({
-          x: clamp(roi.x + kx * roi.w, 0, 1),
-          y: clamp(roi.y + ky * roi.h, 0, 1),
-        });
       }
-      if (!ptsOk) continue;
 
-      const anatomy = validateFaceAnatomy(fullPts, normBox, vw, vh);
-      if (!anatomy.valid) continue;
+      let anatomy = ptsOk ? validateFaceAnatomy(fullPts, normBox, vw, vh, nearHoldRef) : { valid: false };
+      let usedKeypoints = true;
+      if (!anatomy.valid) {
+        // 极端歪头/大幅侧脸导致个别关键点畸变，但仍在已锁目标原位置附近且置信度 >= 0.36：降级用人脸框中心稳稳续锁
+        if (nearHoldRef && rawScore >= 0.36) {
+          anatomy = {
+            valid: true,
+            normCx: clamp(boxCx, 0, 1),
+            normCy: clamp(boxCy, 0, 1),
+            geometryScore: 0.65,
+          };
+          usedKeypoints = false;
+        } else {
+          continue;
+        }
+      }
 
       // 仅对未锁定的可疑/中低分候选做极速肤色复核（锁定态或超高分直接跳过，零回读开销！）
       let skinRatio = 0.35;
       let skinAdj = 0;
-      if (checkSkin && rawScore < 0.80) {
+      if (checkSkin && !nearHoldRef && rawScore < 0.80) {
         skinRatio = this._estimateSkinRatioFromInfer(source, iw, ih, b);
         if (skinRatio < 0.06) skinAdj = -0.16;
         else if (skinRatio < 0.14) skinAdj = -0.07;
@@ -566,6 +604,7 @@ export class VisionEngine {
       candidates.push({
         score: rawScore,
         effectiveScore,
+        nearHoldRef,
         skinRatio,
         geometryScore: anatomy.geometryScore,
         normBox,
@@ -573,8 +612,8 @@ export class VisionEngine {
         anchor: {
           normCx: anatomy.normCx,
           normCy: anatomy.normCy,
-          usedKeypoints: true,
-          points: fullPts,
+          usedKeypoints,
+          points: ptsOk ? fullPts : null,
         },
       });
     }
@@ -646,9 +685,18 @@ export class VisionEngine {
 
     const t0 = performance.now();
     const isLocked = Boolean(this.lastLock);
-    // 严格有效置信度门限：未锁定需 >= 0.68（配合变焦验真不丢远距）；已锁定维持 >= 0.52
-    const minRawStage1 = isLocked ? 0.48 : 0.45;
-    const minEffConfirm = isLocked ? 0.52 : 0.68;
+    const hasRecentMemory =
+      !isLocked &&
+      Boolean(this.recentLock) &&
+      t0 - this.recentLock.lostAtMs <= 1500;
+    const holdRef = isLocked
+      ? this.lastLock
+      : (hasRecentMemory ? this.recentLock : null);
+
+    // 严进宽守：
+    //  - 未锁定且无记忆：严格门限 (raw >= 0.45, eff >= 0.68)，0 误检椅子杂物；
+    //  - 已锁定 / 1.5s 短时记忆：对原位置附近目标放宽至 (raw >= 0.28, eff >= 0.32)，大歪头/侧脸稳稳黏住！
+    const minRawStage1 = holdRef ? 0.28 : 0.45;
 
     let candidates = [];
     let usedRoiZoom = false;
@@ -668,24 +716,24 @@ export class VisionEngine {
         this.lastLock.normH,
         3.6
       );
-      candidates = this._runDetectPass(videoEl, vw, vh, activeRoi, minRawStage1, false);
+      candidates = this._runDetectPass(videoEl, vw, vh, activeRoi, minRawStage1, false, holdRef);
       if (candidates.length > 0) {
         usedRoiZoom = true;
       } else {
         activeRoi = FULL_ROI;
-        candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, false);
+        candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, false, holdRef);
       }
     } else if (isLocked) {
       // 已锁定近中距人脸：每帧仅跑 1 次 384px 全画幅，零额外回读，极速稳跑 60 fps
-      candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, false);
+      candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, false, holdRef);
     } else {
       // 无人脸搜索态：奇偶帧交替「全画幅」与「中心 1.8× 远距放大」，保证每帧只做 1 次推理不掉帧！
       this.searchZoomToggle = !this.searchZoomToggle;
-      if (this.searchZoomToggle) {
-        candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, true);
+      if (this.searchZoomToggle || hasRecentMemory) {
+        candidates = this._runDetectPass(videoEl, vw, vh, FULL_ROI, minRawStage1, true, holdRef);
       } else {
         activeRoi = { x: 0.22, y: 0.22, w: 0.56, h: 0.56 };
-        candidates = this._runDetectPass(videoEl, vw, vh, activeRoi, 0.54, true);
+        candidates = this._runDetectPass(videoEl, vw, vh, activeRoi, 0.54, true, null);
         if (candidates.length > 0) {
           usedRoiZoom = true;
         }
@@ -697,12 +745,12 @@ export class VisionEngine {
     let bestRank = -1;
     for (const c of candidates) {
       let rank = c.areaRatio * (0.5 + c.effectiveScore);
-      if (this.lastLock) {
+      if (holdRef) {
         const dist = Math.hypot(
-          c.anchor.normCx - this.lastLock.normCx,
-          c.anchor.normCy - this.lastLock.normCy
+          c.anchor.normCx - holdRef.normCx,
+          c.anchor.normCy - holdRef.normCy
         );
-        const proximityBonus = 1.0 + 2.5 * Math.exp(-(dist * dist) / 0.035);
+        const proximityBonus = 1.0 + 3.0 * Math.exp(-(dist * dist) / 0.045);
         rank *= proximityBonus;
       }
       if (rank > bestRank) {
@@ -711,10 +759,11 @@ export class VisionEngine {
       }
     }
 
-    // 仅对「尚未锁定」的小目标或中等置信度候选触发 2.5× 无损变焦验真（锁定后单次推理零降速！）
+    // 仅对「全新未知目标」触发 2.5× 无损变焦验真（已锁或刚丢脸 1.5s 内近邻直接免二次变焦，零降速！）
     if (
       best &&
       !isLocked &&
+      !best.nearHoldRef &&
       !usedRoiZoom &&
       (Math.max(best.normBox.w, best.normBox.h) < 0.18 || best.effectiveScore < 0.74)
     ) {
@@ -729,7 +778,10 @@ export class VisionEngine {
       }
     }
 
-    // 最终有效分硬过滤（综合 AI 置信度 + 6 关键点几何分 + 肤色软分）
+    // 最终有效分硬过滤：严进 (0.68) vs 宽守 (已锁近邻 0.32 / 1.5s记忆近邻 0.42)
+    const minEffConfirm = best?.nearHoldRef
+      ? (isLocked ? 0.32 : 0.42)
+      : (isLocked ? 0.50 : 0.68);
     if (best && best.effectiveScore < minEffConfirm) {
       best = null;
     }
@@ -740,7 +792,19 @@ export class VisionEngine {
       this.pendingTrack = null;
       if (this.lastLock) {
         this.lastLock.missedFrames += 1;
+        // 1~2 帧超短运动模糊偶发漏检（~33 ms）：保持上一帧锚点防 BLE 触发 20 ms 碎片化 PREDICT 闪断
+        if (this.lastLock.missedFrames <= 2 && this.lastLock.lastOutput) {
+          return {
+            ...this.lastLock.lastOutput,
+            inferMs,
+          };
+        }
         if (this.lastLock.missedFrames > 9) {
+          this.recentLock = {
+            normCx: this.lastLock.normCx,
+            normCy: this.lastLock.normCy,
+            lostAtMs: performance.now(),
+          };
           this.lastLock = null;
           this.smoothInit = false;
         }
@@ -767,9 +831,16 @@ export class VisionEngine {
       };
     }
 
-    // 未锁定新目标：要求连续 3 帧空间稳定确认（超高分 >= 0.84 放宽至 2 帧），彻底免疫瞬时假框
+    // 未锁定新目标：要求连续 3 帧空间稳定确认（超高分 >= 0.84 放宽至 2 帧）；
+    // 若在刚丢脸 1.5 s 内且出现在原位置附近（<= 0.32），1 帧免排队秒重锁！
     if (!this.lastLock) {
-      const needHits = best.effectiveScore >= 0.84 ? 2 : 3;
+      const quickRelock =
+        hasRecentMemory &&
+        Math.hypot(
+          best.anchor.normCx - this.recentLock.normCx,
+          best.anchor.normCy - this.recentLock.normCy
+        ) <= 0.32;
+      const needHits = quickRelock ? 1 : (best.effectiveScore >= 0.84 ? 2 : 3);
       if (
         this.pendingTrack &&
         Math.hypot(
@@ -811,6 +882,7 @@ export class VisionEngine {
       }
     }
     this.pendingTrack = null;
+    this.recentLock = null;
 
     this.lastLock = {
       normCx: best.anchor.normCx,
@@ -859,7 +931,7 @@ export class VisionEngine {
       this.centerLocked = true;
     }
 
-    return {
+    const output = {
       valid: true,
       cx,
       cy,
@@ -880,6 +952,8 @@ export class VisionEngine {
       videoWidth: vw,
       videoHeight: vh,
     };
+    this.lastLock.lastOutput = output;
+    return output;
   }
 
   /**

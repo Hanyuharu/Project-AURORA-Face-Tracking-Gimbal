@@ -1,0 +1,192 @@
+{
+  "sampling": {
+    "file": "final_acceptance_20261230.csv",
+    "frames": 5440,
+    "duration_s": 109.23,
+    "effective_hz": 49.8,
+    "hiccups": 0,
+    "total_energy_j": 63.85
+  },
+  "motion": {
+    "yaw_min_deg": 64.1,
+    "yaw_max_deg": 262.8,
+    "pitch_min_deg": 27.8,
+    "pitch_max_deg": 78.0,
+    "peak_yaw_vel_dps": 115.0,
+    "peak_pitch_vel_dps": 75.0
+  },
+  "power": {
+    "mean_ma": 100.2,
+    "median_ma": 78.4,
+    "p95_ma": 258.8,
+    "peak_ma": 679.1,
+    "mean_w": 0.59,
+    "peak_w": 3.89,
+    "est_2s_2000mah_hours": 22.2
+  },
+  "bus_voltage": {
+    "mean_v": 5.87,
+    "median_v": 5.89,
+    "p05_v": 5.72,
+    "hi_load_median_v": 5.86,
+    "v0_v": 5.897,
+    "r_eff_ohm": 0.214
+  },
+  "track": {
+    "frames": 3903,
+    "duration_s": 78.06,
+    "rmse_x_px": 55.54,
+    "rmse_y_px": 45.54,
+    "rmse_r_px": 71.82,
+    "mae_r_px": 46.88,
+    "median_r_px": 22.56,
+    "p90_r_px": 124.46,
+    "p95_r_px": 161.79,
+    "in_outer_pct": 56.11,
+    "in_inner_pct": 21.37
+  },
+  "dwell_summary": {
+    "count": 20,
+    "total_dwell_s": 39.84,
+    "median_yaw_std_deg": 0.0454,
+    "median_pitch_std_deg": 0.0129,
+    "min_yaw_std_deg": 0.0,
+    "mean_dwell_cur_ma": 80.7
+  },
+  "step_summary": {
+    "count": 15,
+    "median_settle_s": 0.54,
+    "mean_settle_s": 0.921,
+    "fastest_settle_s": 0.2
+  },
+  "predict_summary": {
+    "count": 7,
+    "max_yaw_coast_deg": 8.3,
+    "max_pitch_coast_deg": 6.2,
+    "examples": [
+      {
+        "t_start": 23.44,
+        "duration_s": 0.1,
+        "frames": 6,
+        "yaw_coast_deg": 0.6,
+        "pitch_coast_deg": 2.1,
+        "outcome": "TRACK"
+      },
+      {
+        "t_start": 23.7,
+        "duration_s": 0.12,
+        "frames": 7,
+        "yaw_coast_deg": 6.1,
+        "pitch_coast_deg": 0.0,
+        "outcome": "TRACK"
+      },
+      {
+        "t_start": 25.98,
+        "duration_s": 0.08,
+        "frames": 5,
+        "yaw_coast_deg": 5.0,
+        "pitch_coast_deg": 0.8,
+        "outcome": "TRACK"
+      },
+      {
+        "t_start": 46.84,
+        "duration_s": 1.14,
+        "frames": 58,
+        "yaw_coast_deg": 0.0,
+        "pitch_coast_deg": 6.2,
+        "outcome": "TRACK"
+      },
+      {
+        "t_start": 53.32,
+        "duration_s": 0.06,
+        "frames": 4,
+        "yaw_coast_deg": 0.4,
+        "pitch_coast_deg": 2.0,
+        "outcome": "TRACK"
+      },
+      {
+        "t_start": 65.22,
+        "duration_s": 2.48,
+        "frames": 125,
+        "yaw_coast_deg": 1.2,
+        "pitch_coast_deg": 0.0,
+        "outcome": "SEARCH"
+      },
+      {
+        "t_start": 74.36,
+        "duration_s": 0.44,
+        "frames": 23,
+        "yaw_coast_deg": 8.3,
+        "pitch_coast_deg": 5.9,
+        "outcome": "TRACK"
+      }
+    ]
+  },
+  "state_power": {
+    "TRACK_锁稳(≤26.5px)": {
+      "frames": 2190,
+      "duration_s": 43.8,
+      "mean_ma": 76.2,
+      "median_ma": 72.9,
+      "p95_ma": 148.2,
+      "peak_ma": 383.4,
+      "mean_w": 0.45,
+      "peak_w": 2.25
+    },
+    "TRACK_动态追焦(>26.5px)": {
+      "frames": 1713,
+      "duration_s": 34.26,
+      "mean_ma": 142.9,
+      "median_ma": 115.6,
+      "p95_ma": 351.8,
+      "peak_ma": 679.1,
+      "mean_w": 0.84,
+      "peak_w": 3.89
+    },
+    "SEARCH_自动巡航": {
+      "frames": 1159,
+      "duration_s": 23.18,
+      "mean_ma": 83.7,
+      "median_ma": 65.7,
+      "p95_ma": 191.3,
+      "peak_ma": 444.1,
+      "mean_w": 0.49,
+      "peak_w": 2.59
+    },
+    "PREDICT_防甩刹停": {
+      "frames": 228,
+      "duration_s": 4.56,
+      "mean_ma": 89.9,
+      "median_ma": 71.5,
+      "p95_ma": 272.2,
+      "peak_ma": 493.8,
+      "mean_w": 0.52,
+      "peak_w": 2.89
+    },
+    "IDLE_单轴软复位": {
+      "frames": 150,
+      "duration_s": 3.0,
+      "mean_ma": 104.1,
+      "median_ma": 85.1,
+      "p95_ma": 250.3,
+      "peak_ma": 316.9,
+      "mean_w": 0.61,
+      "peak_w": 1.86
+    },
+    "全量合计": {
+      "frames": 5440,
+      "duration_s": 108.8,
+      "mean_ma": 100.2,
+      "median_ma": 78.4,
+      "p95_ma": 258.8,
+      "peak_ma": 679.1,
+      "mean_w": 0.59,
+      "peak_w": 3.89
+    }
+  },
+  "vel_current_fit": {
+    "intercept_ma": 72.3,
+    "slope_ma_per_dps": 1.96,
+    "pearson_r": 0.464
+  }
+}

@@ -27,7 +27,7 @@ extern "C" {
 #define AURORA_TELEMETRY_MODE_CSV         1
 
 #ifndef AURORA_TELEMETRY_MODE
-#define AURORA_TELEMETRY_MODE             AURORA_TELEMETRY_MODE_JUSTFLOAT
+#define AURORA_TELEMETRY_MODE             AURORA_TELEMETRY_MODE_CSV
 #endif
 
 /* DMA 环形接收缓冲与软件解包队列容量 */

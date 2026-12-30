@@ -1,0 +1,95 @@
+{
+  "sampling": {
+    "frames": 5440,
+    "duration_s": 109.227,
+    "effective_hz": 49.8,
+    "median_dt_ms": 20.0,
+    "max_dt_ms": 468.2,
+    "source_mode": "csv"
+  },
+  "fsm_breakdown": {
+    "TRACK": {
+      "frames": 3903,
+      "ratio_pct": 71.75
+    },
+    "SEARCH": {
+      "frames": 1159,
+      "ratio_pct": 21.31
+    },
+    "PREDICT": {
+      "frames": 228,
+      "ratio_pct": 4.19
+    },
+    "IDLE": {
+      "frames": 150,
+      "ratio_pct": 2.76
+    }
+  },
+  "motion": {
+    "yaw_min_deg": 64.1,
+    "yaw_max_deg": 262.8,
+    "pitch_min_deg": 27.8,
+    "pitch_max_deg": 78.0,
+    "peak_yaw_vel_dps": 115.0,
+    "peak_pitch_vel_dps": 75.0
+  },
+  "power": {
+    "mean_ma": 100.15,
+    "median_ma": 78.4,
+    "p95_ma": 258.81,
+    "peak_ma": 679.1,
+    "min_ma": 0.0,
+    "mean_w": 0.586,
+    "peak_w": 3.892,
+    "energy_j": 63.852,
+    "energy_mwh": 17.7365,
+    "stall_margin_ma": 2820.9,
+    "bus_voltage": {
+      "mean_v": 5.87,
+      "p05_v": 5.62,
+      "min_v": 2.07
+    },
+    "by_state": {
+      "IDLE": {
+        "mean_ma": 104.11,
+        "p95_ma": 250.32,
+        "peak_ma": 316.9,
+        "mean_w": 0.611
+      },
+      "PREDICT": {
+        "mean_ma": 89.94,
+        "p95_ma": 272.21,
+        "peak_ma": 493.8,
+        "mean_w": 0.523
+      },
+      "SEARCH": {
+        "mean_ma": 83.67,
+        "p95_ma": 191.28,
+        "peak_ma": 444.1,
+        "mean_w": 0.487
+      },
+      "TRACK": {
+        "mean_ma": 105.49,
+        "p95_ma": 283.34,
+        "peak_ma": 679.1,
+        "mean_w": 0.619
+      }
+    }
+  },
+  "tracking": {
+    "track_frames": 3903,
+    "rmse_x_px": 55.54,
+    "rmse_y_px": 45.54,
+    "rmse_r_px": 71.82,
+    "mae_r_px": 46.88,
+    "p95_r_px": 161.79,
+    "max_r_px": 329.4,
+    "in_outer_circle_pct": 56.11,
+    "in_inner_lock_pct": 21.37,
+    "max_yaw_vel_dps": 115.0,
+    "max_pitch_vel_dps": 75.0,
+    "locked_dwell_count": 24,
+    "locked_yaw_std_deg": 0.0454,
+    "locked_pitch_std_deg": 0.0129
+  }
+}

@@ -259,3 +259,20 @@
 ### 下一步计划
 - 收到嘉立创 v2.3 双电源载板后完成 10 处直插手焊与 `C1 1000 µF` 储能电容装机；
 - 进入阶段 4：录制多组工况 50 Hz 遥测 CSV，用 Python 生成定量 RMSE/超调量/延迟/功耗 A/B 对比报告写入 `test_results.md`，并按需迭代高阶控制特性（新帧触发卡尔曼观测器、`box_w` 远近自适应增益、记忆方向智能巡航）。
+
+---
+
+## 2026-12-30 | Milestone 8（项目收官）：实机 `50 Hz` `INA219` 遥测闭环分析、数据驱动软硬件协同优化与终版验收
+
+### 完成事项
+1. **`INA219` 高边测流 + `CH340G` 串口遥测全链路打通与 Python 分析工具链落地**：
+   - 通过 ST-Link HotPlug 直读片内变量确认 `INA219 (0x40)` 在线且采样方向与 6V 母线自洽；
+   - 新建 [`analytics/record_telemetry.py`](../analytics/record_telemetry.py)（自动寻口、自动兼容 `JustFloat` 与 11 列 `CSV`、支持 Reset 时间轴自动展开）、[`analytics/analyze_telemetry.py`](../analytics/analyze_telemetry.py)（`NumPy + Pandas + Matplotlib` 4 联诊断图 + 连续驻留段稳态抖动 + 实测 6V 母线压降计算）与 [`analytics/generate_test_report.py`](../analytics/generate_test_report.py)（2D 误差靶心、误差 CDF、分工况箱线图与供电内阻线性拟合）。
+2. **基于实测数据的 4 项关键根因定位与精准修复**：
+   - **根治 Reset 上举 `1.80 s` 周期掉电打嗝**：通过 `INA219` 波形抓出上游 12V 电源过流打嗝特征，利用 `STM32F401` 片内备份寄存器（`RTC->BKP0R / BKP1R`）记忆复位前真实角度，并改为 **单轴分时软回中**（先 `35 °/s` 回 `Yaw`，到位后再 `20 °/s` 轻抬 `Pitch`；冷上电 `400 ms` 双轴错峰），将 Reset 峰值电流由 `1,327 ~ 3,152 mA` 直降至 **`316.9 mA`**（降幅 `76%`）；
+   - **数据标定 Pitch 软限位**：实测发现 `~81.5°` 顶到机械限位引发堵转，精准定界为 **`[-72°, +78°]`**（总行程 `150°`），`Monitor_Task` 同步提速至 `50 Hz` 采样并将 `USART2` 切为 **11 列完整 `CSV`**；
+   - **根治 `PREDICT` 盲冲甩飞**：将 `AURORA_PREDICT_DECAY` 由 `0.992` 收敛至 **`0.935`** 并限幅初速，最大滑行角由 `135°` 压降至 **`8.3° (Yaw) / 6.2° (Pitch)`**；
+   - **手机端 `web_vision` `v17`「严进宽守」防歪头丢锁**：未锁态维持严格 6 点 + `2.5×` 变焦验真防误检，已锁态放宽至 **`±75°` 歪头、侧脸、置信度 `0.32`** 及 1.5 s 短时记忆 1 帧秒重锁，实测正面与大幅歪头/侧脸段 0 丢锁。
+3. **终版标准工况验收与项目收官归档（[`docs/test_results.md`](test_results.md)）**：
+   - 清空历史临时测试数据后录制终版 11 列 CSV（`final_acceptance_20261230.csv`，**5,440 帧 / 109.23 s @ `49.80 Hz`**）：**`0` 次掉电打嗝**、全程平均 **`100.2 mA (0.59 W)`**（2S 2000 mAh 理论续航 **`22.2 h`**）、峰值 **`679.1 mA (3.89 W)`**、实测 6V 母线均值 **`5.87 V`**（$R_{\text{eff}} \approx 0.21\ \Omega$）、`RMSE_X = 55.54 px / RMSE_Y = 45.54 px`、中位径向误差 **`22.56 px`**、外圆锁稳占比 **`56.11%`**、稳态抖动 `Yaw σ = 0.0454° / Pitch σ = 0.0129°`；
+   - 同步更新 `README.md`、`README_zh.md`、`docs/test_results.md` 与 `docs/development_log.md`，**Project AURORA 圆满收官**。

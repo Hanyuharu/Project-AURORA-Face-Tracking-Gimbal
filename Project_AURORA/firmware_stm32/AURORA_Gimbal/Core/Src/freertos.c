@@ -63,6 +63,48 @@ static volatile bool        s_self_test_ok     = true;
 
 /* 视觉帧超时阈值：超过 300 ms 未收到新帧视为目标暂时不可见 */
 #define AURORA_VISION_TIMEOUT_MS 300U
+
+/* 备份寄存器角位记忆魔数（NRST 复位期间保持不丢失，实现零阶跃软回中） */
+#define AURORA_BKP_YAW_MAGIC     0xA55A0000U
+#define AURORA_BKP_PITCH_MAGIC   0x5AA50000U
+#define AURORA_BKP_MAGIC_MASK    0xFFFF0000U
+
+static void aurora_bkp_init(void)
+{
+  __HAL_RCC_PWR_CLK_ENABLE();
+  HAL_PWR_EnableBkUpAccess();
+}
+
+static bool aurora_bkp_load_angles(float *yaw_out, float *pitch_out)
+{
+  uint32_t raw_y = RTC->BKP0R;
+  uint32_t raw_p = RTC->BKP1R;
+  if (((raw_y & AURORA_BKP_MAGIC_MASK) != AURORA_BKP_YAW_MAGIC) ||
+      ((raw_p & AURORA_BKP_MAGIC_MASK) != AURORA_BKP_PITCH_MAGIC))
+  {
+    return false;
+  }
+
+  float y = (float)(int16_t)(raw_y & 0xFFFFU) * 0.1f;
+  float p = (float)(int16_t)(raw_p & 0xFFFFU) * 0.1f;
+  if ((y < AURORA_YAW_MIN_DEG - 1.0f) || (y > AURORA_YAW_MAX_DEG + 1.0f) ||
+      (p < AURORA_PITCH_MIN_DEG - 1.0f) || (p > AURORA_PITCH_MAX_DEG + 1.0f))
+  {
+    return false;
+  }
+
+  *yaw_out   = y;
+  *pitch_out = p;
+  return true;
+}
+
+static void aurora_bkp_save_angles(float yaw_deg, float pitch_deg)
+{
+  int16_t y10 = (int16_t)((yaw_deg >= 0.0f) ? (yaw_deg * 10.0f + 0.5f) : (yaw_deg * 10.0f - 0.5f));
+  int16_t p10 = (int16_t)((pitch_deg >= 0.0f) ? (pitch_deg * 10.0f + 0.5f) : (pitch_deg * 10.0f - 0.5f));
+  RTC->BKP0R  = AURORA_BKP_YAW_MAGIC   | (uint16_t)y10;
+  RTC->BKP1R  = AURORA_BKP_PITCH_MAGIC | (uint16_t)p10;
+}
 /* USER CODE END Variables */
 /* Definitions for Control_Task */
 osThreadId_t Control_TaskHandle;
@@ -182,17 +224,33 @@ void MX_FREERTOS_Init(void) {
 void StartDefaultTask(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
-  /* 1. 开机协议与控制自检 */
+  /* 1. 开机协议与控制自检，并尝试从片内备份寄存器读取热复位前的真实舵机角度 */
+  aurora_bkp_init();
   Aurora_Control_Init(&s_ctrl);
+  float init_yaw   = AURORA_YAW_CENTER_DEG;
+  float init_pitch = AURORA_PITCH_CENTER_DEG;
+  bool  warm_reset = aurora_bkp_load_angles(&init_yaw, &init_pitch);
+  if (warm_reset)
+  {
+    Aurora_Control_SetInitialAngles(&s_ctrl, init_yaw, init_pitch);
+  }
+
   s_self_test_ok = Aurora_Protocol_SelfTest() &&
                    (Aurora_YawAngleToPulseUs(AURORA_YAW_CENTER_DEG) == AURORA_YAW_CENTER_PULSE_US) &&
                    (Aurora_PitchAngleToPulseUs(AURORA_PITCH_CENTER_DEG) == AURORA_SERVO_CENTER_US);
 
-  /* 2. 启动 TIM2 两路 21 MHz 亚微秒级 PWM 输出（初始 1500.00 µs 回中） */
+  /* 2. 启动 TIM2 两路 21 MHz 亚微秒级 PWM 输出：
+   *    - 热复位 (NRST)：从复位前原角度零阶跃起播，由 STATE_IDLE 按 30°/s 柔和回中，杜绝大电流打嗝；
+   *    - 首次冷上电：先启 Yaw 回中，延迟 400 ms 待下舵机电流回落后再启 Pitch，双轴错峰消峰。 */
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, Aurora_YawAngleToCompare(s_ctrl.yaw_out_deg));
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  if (!warm_reset)
+  {
+    osDelay(400U);
+  }
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, Aurora_PitchAngleToCompare(s_ctrl.pitch_out_deg));
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, Aurora_YawAngleToCompare(AURORA_YAW_CENTER_DEG));
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, Aurora_PitchAngleToCompare(AURORA_PITCH_CENTER_DEG));
+  aurora_bkp_save_angles(s_ctrl.yaw_out_deg, s_ctrl.pitch_out_deg);
 
   /* 3. 严格按 AURORA_CTRL_FREQ_HZ (100 Hz / 10 ms 或 50 Hz / 20 ms) 运行控制主循环 */
   uint32_t tick = osKernelGetTickCount();
@@ -243,9 +301,10 @@ void StartDefaultTask(void *argument)
       s_last_ctrl_out = ctrl_out;
       osMutexRelease(stateMutexHandle);
 
-      /* 更新 TIM2 硬件 PWM 亚微秒级 CCR 计数值（21 ticks = 1 µs） */
+      /* 更新 TIM2 硬件 PWM 亚微秒级 CCR 计数值（21 ticks = 1 µs），并同步写入备份寄存器 */
       __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ctrl_out.yaw_ccr);
       __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, ctrl_out.pitch_ccr);
+      aurora_bkp_save_angles(ctrl_out.yaw_cmd_deg, ctrl_out.pitch_cmd_deg);
     }
 
     osDelayUntil(tick);
@@ -309,7 +368,7 @@ void StartMonitorTask(void *argument)
   osDelay(50U);
   Aurora_I2C_Init(NULL);
 
-  /* 10 Hz (100 ms) 系统监控循环：按键扫描、INA219 测流、故障灯与心跳灯 */
+  /* 50 Hz (20 ms) 系统监控循环：按键扫描、INA219 50 Hz 高速测流、故障灯与 1 Hz 心跳灯 */
   for(;;)
   {
     /* 1. 模式切换按键 PB0 上升沿（按下瞬间）检测 */
@@ -348,17 +407,17 @@ void StartMonitorTask(void *argument)
 
     Aurora_I2C_HeartbeatOled(cur_state, yaw_snap, pitch_snap, cur_ma);
 
-    /* 4. 更新 PB12 故障红灯与 PC13 心跳蓝灯 */
+    /* 4. 更新 PB12 故障红灯与 PC13 心跳蓝灯（25 × 20 ms = 500 ms 翻转 -> 1 Hz） */
     Aurora_Gpio_SetFaultLed(!s_self_test_ok || (cur_state == AURORA_STATE_PROTECT));
 
     hb_div_cnt++;
-    if (!s_self_test_ok || (hb_div_cnt >= 5U))
+    if (!s_self_test_ok || (hb_div_cnt >= 25U))
     {
       hb_div_cnt = 0U;
       HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
     }
 
-    osDelay(100U);
+    osDelay(20U);
   }
   /* USER CODE END StartMonitorTask */
 }
@@ -381,21 +440,23 @@ void StartTelemetryTask(void *argument)
 
     AuroraVisionTarget_t target_snap;
     AuroraCtrlOutput_t   ctrl_snap;
-    bool                 has_target_snap = false;
-    float                cur_snap        = 0.0f;
-    float                pwr_snap        = 0.0f;
+    bool                 target_fresh_snap = false;
+    float                cur_snap          = 0.0f;
+    float                pwr_snap          = 0.0f;
 
     if (osMutexAcquire(stateMutexHandle, 10U) == osOK)
     {
-      target_snap     = s_latest_target;
-      ctrl_snap       = s_last_ctrl_out;
-      has_target_snap = s_has_target;
-      cur_snap        = s_current_ma;
-      pwr_snap        = s_power_mw;
+      uint32_t now_tick  = HAL_GetTick();
+      target_snap        = s_latest_target;
+      ctrl_snap          = s_last_ctrl_out;
+      target_fresh_snap  = s_has_target &&
+                           ((now_tick - s_last_target_tick) <= AURORA_VISION_TIMEOUT_MS);
+      cur_snap           = s_current_ma;
+      pwr_snap           = s_power_mw;
       osMutexRelease(stateMutexHandle);
 
-      (void)Aurora_Comm_SendTelemetryDMA(HAL_GetTick(),
-                                         has_target_snap ? &target_snap : NULL,
+      (void)Aurora_Comm_SendTelemetryDMA(now_tick,
+                                         target_fresh_snap ? &target_snap : NULL,
                                          &ctrl_snap,
                                          cur_snap,
                                          pwr_snap);
