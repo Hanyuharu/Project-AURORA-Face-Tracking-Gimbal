@@ -275,4 +275,12 @@
    - **手机端 `web_vision` `v17`「严进宽守」防歪头丢锁**：未锁态维持严格 6 点 + `2.5×` 变焦验真防误检，已锁态放宽至 **`±75°` 歪头、侧脸、置信度 `0.32`** 及 1.5 s 短时记忆 1 帧秒重锁，实测正面与大幅歪头/侧脸段 0 丢锁。
 3. **终版标准工况验收与项目收官归档（[`docs/test_results.md`](test_results.md)）**：
    - 清空历史临时测试数据后录制终版 11 列 CSV（`final_acceptance_20261230.csv`，**5,440 帧 / 109.23 s @ `49.80 Hz`**）：**`0` 次掉电打嗝**、全程平均 **`100.2 mA (0.59 W)`**（2S 2000 mAh 理论续航 **`22.2 h`**）、峰值 **`679.1 mA (3.89 W)`**、实测 6V 母线均值 **`5.87 V`**（$R_{\text{eff}} \approx 0.21\ \Omega$）、`RMSE_X = 55.54 px / RMSE_Y = 45.54 px`、中位径向误差 **`22.56 px`**、外圆锁稳占比 **`56.11%`**、稳态抖动 `Yaw σ = 0.0454° / Pitch σ = 0.0129°`；
-   - 同步更新 `README.md`、`README_zh.md`、`docs/test_results.md` 与 `docs/development_log.md`，**Project AURORA 圆满收官**。
+   - 归档终版实机台架全景照、INA219/CH340G 通电接线特写与全套分析图表，同步更新 `README.md`、`README_zh.md`、`docs/test_results.md` 与本开发日志，**Project AURORA 全栈圆满收官**。
+
+   ![2026-12-30 Project AURORA 终版全套云台与 50 Hz 遥测台架实拍全景](final_bench_full_setup_2026-12-30.jpg)
+
+   ![2026-12-30 STM32F401 + INA219 + CH340G USB-TTL + ST-Link + XL4015 通电接线特写](final_wiring_ina219_telemetry_2026-12-30.jpg)
+
+   ![2026-12-30 终版 109.2s 50 Hz 11 列 CSV 四联时序诊断图](../analytics/output/reports/final_acceptance_20261230_report.png)
+
+   ![2026-12-30 终版 NumPy/Pandas 四联深度工程分析图](../analytics/output/reports/final_acceptance_20261230_deep_analysis.png)
